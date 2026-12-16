@@ -19,6 +19,31 @@ Hệ thống triển khai mô hình **quản lý 1 nhà hàng duy nhất** (khô
 
 ---
 
+## Giao diện Hệ thống (Ảnh chụp thực tế)
+
+### 1. Cổng Khách hàng (Customer Portal)
+| Trang chủ giới thiệu Nhà hàng Sen Việt | Thực đơn đặc sắc & Đánh giá trực tiếp theo món |
+| :---: | :---: |
+| ![Trang chủ Khách hàng](docs/screenshots/01-portal-home.png) | ![Thực đơn đặc sắc](docs/screenshots/02-portal-menu.png) |
+
+| Gửi đánh giá món ăn (1–5 sao) | Danh sách đánh giá công khai & Phân trang |
+| :---: | :---: |
+| ![Gửi đánh giá](docs/screenshots/03-portal-submit.png) | ![Danh sách đánh giá](docs/screenshots/04-portal-reviews.png) |
+
+### 2. Đăng nhập & Phân hệ Quản lý / Quản trị (Manager & Admin)
+| Trang Đăng nhập & Đăng ký (3 vai trò) | Dashboard Thống kê & Biểu đồ ECharts |
+| :---: | :---: |
+| ![Đăng nhập](docs/screenshots/05-login.png) | ![Dashboard](docs/screenshots/06-dashboard.png) |
+
+| Quản lý Đánh giá, Import CSV 2 bước & Phân tích AI | Kiểm duyệt, Hiệu chỉnh nhãn hiệu lực & So sánh AI |
+| :---: | :---: |
+| ![Quản lý Đánh giá](docs/screenshots/07-reviews-manage.png) | ![Kiểm duyệt AI](docs/screenshots/08-corrections.png) |
+
+### 3. So sánh Mô hình AI (Baseline vs LLM) & Ma trận nhầm lẫn (Confusion Matrix)
+![Thử nghiệm AI & Confusion Matrix](docs/screenshots/09-experiments.png)
+
+---
+
 ## 2. Cấu trúc thư mục dự án (`D:\DA\DATN`)
 
 ```text

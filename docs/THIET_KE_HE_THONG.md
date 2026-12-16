@@ -544,6 +544,29 @@ erDiagram
 **Chuẩn giao diện & Kiểm chứng tự động (UI Harness):**  
 Toàn bộ giao diện tuân thủ [UI_DESIGN_CONSTITUTION.md](file:///D:/DA/DATN/harness/UI_DESIGN_CONSTITUTION.md) (bảng màu Fine-Dining Luxury: Warm Ivory `#f6f4ef`, Obsidian `#121821`, Champagne Gold `#c59d5f`, Emerald `#1f6f5b`, Burgundy `#9f2b3a`; cặp font `Playfair Display` + `Be Vietnam Pro`; icon SVG nét mảnh `AppIcon.vue`; animation GPU hỗ trợ `prefers-reduced-motion`) và được kiểm chứng tự động qua 11 tiêu chí nghiệm thu bằng lệnh `npm run verify:ui` ([UI_ACCEPTANCE_SPECS.md](file:///D:/DA/DATN/docs/UI_ACCEPTANCE_SPECS.md)).
 
+### 7.1. Minh họa Giao diện thực tế của hệ thống
+
+#### A. Giao diện Khách hàng (Customer Portal)
+| Trang chủ giới thiệu Nhà hàng Sen Việt | Thực đơn đặc sắc (chọn món để đánh giá) |
+| :---: | :---: |
+| ![Trang chủ Khách hàng](screenshots/01-portal-home.png) | ![Thực đơn đặc sắc](screenshots/02-portal-menu.png) |
+
+| Form Gửi đánh giá món ăn (1–5 sao) | Danh sách đánh giá công khai & Phân trang |
+| :---: | :---: |
+| ![Form Gửi đánh giá](screenshots/03-portal-submit.png) | ![Danh sách đánh giá](screenshots/04-portal-reviews.png) |
+
+#### B. Giao diện Đăng nhập, Quản lý (Manager) & Quản trị (Admin)
+| Đăng nhập & Đăng ký | Dashboard Thống kê chất lượng dịch vụ (ECharts) |
+| :---: | :---: |
+| ![Đăng nhập](screenshots/05-login.png) | ![Dashboard](screenshots/06-dashboard.png) |
+
+| Quản lý Đánh giá, Import CSV 2 bước & Phân tích AI | Kiểm duyệt & Hiệu chỉnh kết quả AI |
+| :---: | :---: |
+| ![Quản lý Đánh giá](screenshots/07-reviews-manage.png) | ![Kiểm duyệt AI](screenshots/08-corrections.png) |
+
+#### C. Thử nghiệm Mô hình AI (Baseline vs LLM) & Ma trận nhầm lẫn (Confusion Matrix)
+![Thử nghiệm AI](screenshots/09-experiments.png)
+
 ---
 
 ## 8. Biểu đồ Triển khai (Deployment Diagram), Bảo mật và Quản trị rủi ro
