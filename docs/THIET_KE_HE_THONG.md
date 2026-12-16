@@ -15,38 +15,43 @@ Hệ thống được thiết kế theo mô hình **tách lớp 4 thành phần*
 ```mermaid
 flowchart LR
     subgraph Client["Tầng Giao diện (Vue.js 3 + Vite + Pinia + ECharts)"]
-        U["User / Khách hàng\n(4 màn hình Portal)"]
-        M["Manager\n(Dashboard, Đánh giá, Duyệt AI, Thực đơn)"]
-        A["Admin\n(Tài khoản, Quyền, Cấu hình, Thử nghiệm)"]
+        U["User / Khách hàng (4 màn hình Portal)"]
+        M["Manager (Dashboard, Đánh giá, Duyệt AI, Thực đơn)"]
+        A["Admin (Tài khoản, Quyền, Cấu hình, Thử nghiệm)"]
     end
 
     subgraph Backend["Backend Nghiệp vụ (ASP.NET Core 8 Web API :5050)"]
-        API["RESTful Controllers\nJWT Auth + RBAC"]
+        API["RESTful Controllers - JWT Auth & RBAC"]
         EF["Entity Framework Core"]
     end
 
     subgraph AI["AI Service (Python 3.12 + FastAPI :8000)"]
         PRE["Tiền xử lý & Tách câu"]
-        BASE["Baseline ML\n(TF-IDF + OvR Logistic Regression)"]
-        LLM["LLM Adapter\n(Gemini / OpenAI / Mock Fallback)"]
+        BASE["Baseline ML (TF-IDF + OvR Logistic Regression)"]
+        LLM["LLM Adapter (Gemini / OpenAI / Mock Fallback)"]
         VAL["JSON Schema & Taxonomy Validator"]
     end
 
     subgraph Storage["Lưu trữ & Dữ liệu"]
-        SQL[("Microsoft SQL Server\nRestaurantAIReviewDB")]
-        MODEL[("Model Artifacts\nbaseline_bundle.joblib")]
-        DATA[("VN-MSASar v3\nrestaurant + vi")]
+        SQL[("Microsoft SQL Server - RestaurantAIReviewDB")]
+        MODEL[("Model Artifacts - baseline_bundle.joblib")]
+        DATA[("VN-MSASar v3 - restaurant + vi")]
     end
 
-    U & M & A -->|HTTP JSON / JWT| API
-    API --> EF --> SQL
-    API -->|"POST /analyze, /analyze-batch\nGET /status"| PRE
+    U -->|"HTTP JSON / JWT"| API
+    M -->|"HTTP JSON / JWT"| API
+    A -->|"HTTP JSON / JWT"| API
+    API --> EF
+    EF --> SQL
+    API -->|"POST /analyze, /analyze-batch, GET /status"| PRE
     PRE --> BASE
     PRE --> LLM
     BASE --> MODEL
-    BASE & LLM --> VAL -->|Kết quả chuẩn hóa| API
-    DATA -->|CLI train_baseline.py & run_experiment.py| MODEL
-    DATA -->|POST /api/experiments/import| API
+    BASE --> VAL
+    LLM --> VAL
+    VAL -->|"Kết quả chuẩn hóa"| API
+    DATA -->|"CLI train_baseline.py & run_experiment.py"| MODEL
+    DATA -->|"POST /api/experiments/import"| API
 ```
 
 ### Phân vai trách nhiệm theo tầng
@@ -73,21 +78,21 @@ flowchart LR
     Customer(["User / Khách hàng"])
     Manager(["Manager / Quản lý nhà hàng"])
     Admin(["Admin / Quản trị hệ thống"])
-    LLM(["External LLM API\nGemini / OpenAI"])
+    LLM(["External LLM API - Gemini / OpenAI"])
 
     subgraph Sys["Hệ thống Quản lý Nhà hàng tích hợp AI (Nhà hàng Sen Việt)"]
-        UC1(("UC01: Đăng nhập /\nĐăng ký / Hồ sơ"))
-        UC2(("UC02: Xem Trang chủ,\nDịch vụ & Thực đơn"))
-        UC3(("UC03: Gửi đánh giá 1-5★\n& Xem phản hồi"))
-        UC4(("UC04: Quản lý &\nImport đánh giá CSV"))
-        UC5(("UC05: Phân tích AI\nBaseline / LLM / Lô"))
-        UC6(("UC06: Duyệt, Hiệu chỉnh\n& Xác nhận hàng loạt"))
-        UC7(("UC07: Gửi phản hồi\ntừ nhà hàng"))
-        UC8(("UC08: Xem Dashboard\n& Xuất báo cáo CSV"))
-        UC9(("UC09: Quản lý Thực đơn\n& Hồ sơ nhà hàng"))
-        UC10(("UC10: So sánh Mô hình\n& Xem dự đoán mẫu"))
-        UC11(("UC11: Quản lý Tài khoản\n& Ma trận phân quyền"))
-        UC12(("UC12: Cấu hình Taxonomy,\nTrạng thái AI & Nhật ký"))
+        UC1["UC01: Đăng nhập / Đăng ký / Hồ sơ"]
+        UC2["UC02: Xem Trang chủ, Dịch vụ & Thực đơn"]
+        UC3["UC03: Gửi đánh giá 1-5 sao & Xem phản hồi"]
+        UC4["UC04: Quản lý & Import đánh giá CSV"]
+        UC5["UC05: Phân tích AI Baseline / LLM / Lô"]
+        UC6["UC06: Duyệt, Hiệu chỉnh & Xác nhận hàng loạt"]
+        UC7["UC07: Gửi phản hồi từ nhà hàng"]
+        UC8["UC08: Xem Dashboard & Xuất báo cáo CSV"]
+        UC9["UC09: Quản lý Thực đơn & Hồ sơ nhà hàng"]
+        UC10["UC10: So sánh Mô hình & Xem dự đoán mẫu"]
+        UC11["UC11: Quản lý Tài khoản & Ma trận phân quyền"]
+        UC12["UC12: Cấu hình Taxonomy, Trạng thái AI & Nhật ký"]
     end
 
     Customer --- UC1
@@ -108,9 +113,9 @@ flowchart LR
     Admin --- UC10
     Admin --- UC11
     Admin --- UC12
-    Admin -.->|Kế thừa quyền nghiệp vụ| Manager
+    Admin -.->|"Kế thừa quyền nghiệp vụ"| Manager
 
-    UC3 -.->|include| UC5
+    UC3 -.->|"include"| UC5
     UC5 --- LLM
 ```
 
@@ -165,23 +170,23 @@ flowchart LR
 flowchart TD
     Start(["Bắt đầu: Có đánh giá cần phân tích"]) --> Split["AI Service: Chuẩn hóa & Tách câu (split_sentences)"]
     Split --> Choose{"Chọn phương pháp AI"}
-    Choose -->|Baseline| RunBase["TF-IDF + OvR Logistic Regression\n(threshold = 0.56)"]
-    Choose -->|LLM| RunLLM["Gọi Gemini / OpenAI API\n(Prompt 9 khía cạnh, JSON Schema)"]
+    Choose -->|"Baseline"| RunBase["TF-IDF + OvR Logistic Regression (threshold = 0.56)"]
+    Choose -->|"LLM"| RunLLM["Gọi Gemini / OpenAI API (Prompt 9 khía cạnh, JSON Schema)"]
     RunLLM --> Valid{"JSON & Taxonomy hợp lệ?"}
-    Valid -->|Sai / Timeout| Retry{"Còn lượt retry?"}
-    Retry -->|Có| RunLLM
-    Retry -->|Hết| MarkFail["Lưu AIAnalyses: Status = Failed\nGhi ErrorMessage"]
-    Valid -->|Hợp lệ| CheckEmpty
-    RunBase --> CheckEmpty{"Phát hiện >= 1 khía cạnh?"}
-    CheckEmpty -->|Không| SaveEmpty["Lưu Status = CompletedEmpty\nReview.AnalysisStatus = AnalyzedEmpty"]
-    CheckEmpty -->|Có| SaveItems["Lưu AIAnalysisItems (Bất biến)\nKhởi tạo EffectiveAnalysisLabels (AIOriginal)"]
+    Valid -->|"Sai / Timeout"| Retry{"Còn lượt retry?"}
+    Retry -->|"Có"| RunLLM
+    Retry -->|"Hết"| MarkFail["Lưu AIAnalyses: Status = Failed, ghi ErrorMessage"]
+    Valid -->|"Hợp lệ"| CheckEmpty
+    RunBase --> CheckEmpty{"Phát hiện ít nhất 1 khía cạnh?"}
+    CheckEmpty -->|"Không"| SaveEmpty["Lưu Status = CompletedEmpty, AnalysisStatus = AnalyzedEmpty"]
+    CheckEmpty -->|"Có"| SaveItems["Lưu AIAnalysisItems (Bất biến) & khởi tạo EffectiveAnalysisLabels"]
     SaveEmpty --> CheckOfficial
     SaveItems --> CheckOfficial{"Cập nhật kết quả chính thức?"}
-    CheckOfficial -->|Chưa có Official / Outdated / Pending| SetOfficial["Đặt IsOfficial = 1\nReview.ReviewStatus = PendingReview"]
-    CheckOfficial -->|Đã có Official được duyệt cùng version| KeepAlt["Lưu bản phụ (IsOfficial = 0)\nManager chọn thủ công nếu muốn"]
+    CheckOfficial -->|"Chưa có Official / Outdated / Pending"| SetOfficial["Đặt IsOfficial = 1, ReviewStatus = PendingReview"]
+    CheckOfficial -->|"Đã có Official được duyệt cùng version"| KeepAlt["Lưu bản phụ (IsOfficial = 0) để Manager chọn thủ công"]
     SetOfficial --> MgrReview{"Manager kiểm duyệt"}
-    MgrReview -->|Đúng| Confirm["Xác nhận đơn / Hàng loạt\nReviewStatus = Confirmed"]
-    MgrReview -->|Cần chỉnh| EditEff["Thêm / Sửa / Gỡ EffectiveAnalysisLabels\nGhi Audit Trail ReviewCorrections\nReviewStatus = Corrected"]
+    MgrReview -->|"Đúng"| Confirm["Xác nhận đơn / Hàng loạt (ReviewStatus = Confirmed)"]
+    MgrReview -->|"Cần chỉnh"| EditEff["Thêm / Sửa / Gỡ EffectiveAnalysisLabels & ghi ReviewCorrections"]
     Confirm --> Done(["Cập nhật Dashboard thống kê"])
     EditEff --> Done
     KeepAlt --> Done
@@ -193,20 +198,20 @@ flowchart TD
 ```mermaid
 flowchart TD
     S(["Manager tải lên file CSV"]) --> CheckHdr{"Có cột review_text / text?"}
-    CheckHdr -->|Không| ErrHdr["Trả HTTP 400: Thiếu cột nội dung"]
-    CheckHdr -->|Có| CreateBatch["Tạo bản ghi ImportBatches"]
+    CheckHdr -->|"Không"| ErrHdr["Trả HTTP 400: Thiếu cột nội dung"]
+    CheckHdr -->|"Có"| CreateBatch["Tạo bản ghi ImportBatches"]
     CreateBatch --> LoopRow["Đọc từng dòng CSV"]
     LoopRow --> EmptyCheck{"Nội dung rỗng?"}
-    EmptyCheck -->|Có| IncFail["Tăng FailedRows + Ghi lỗi dòng"]
-    EmptyCheck -->|Không| HashText["Chuẩn hóa & tính SHA-256 ContentHash"]
-    HashText --> DupCheck{"Trùng ExternalReviewKey hoặc\n(RestaurantID + ContentHash + Ngày)?"}
-    DupCheck -->|Trùng| IncDup["Tăng DuplicateRows (Bỏ qua)"]
-    DupCheck -->|Hợp lệ| InsertRev["Lưu Reviews (AnalysisStatus = NotAnalyzed)\nTăng SuccessRows"]
+    EmptyCheck -->|"Có"| IncFail["Tăng FailedRows + Ghi lỗi dòng"]
+    EmptyCheck -->|"Không"| HashText["Chuẩn hóa & tính SHA-256 ContentHash"]
+    HashText --> DupCheck{"Trùng ExternalReviewKey hoặc (RestaurantID + ContentHash + Ngày)?"}
+    DupCheck -->|"Trùng"| IncDup["Tăng DuplicateRows (Bỏ qua)"]
+    DupCheck -->|"Hợp lệ"| InsertRev["Lưu Reviews (AnalysisStatus = NotAnalyzed), tăng SuccessRows"]
     IncFail --> NextRow{"Còn dòng tiếp?"}
     IncDup --> NextRow
     InsertRev --> NextRow
-    NextRow -->|Có| LoopRow
-    NextRow -->|Hết| SaveBatch["Cập nhật thống kê ImportBatches & ActivityLogs"]
+    NextRow -->|"Có"| LoopRow
+    NextRow -->|"Hết"| SaveBatch["Cập nhật thống kê ImportBatches & ActivityLogs"]
     SaveBatch --> EndNode(["Trả báo cáo Tổng / Thành công / Trùng / Lỗi"])
 ```
 
@@ -214,18 +219,18 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
-    [*] --> NotAnalyzed : Tạo mới / Import CSV
+    [*] --> NotAnalyzed : Tạo mới hoặc Import CSV
     NotAnalyzed --> Analyzing : Kích hoạt phân tích AI
-    Analyzing --> Analyzed : Thành công (>= 1 khía cạnh)
-    Analyzing --> AnalyzedEmpty : Thành công (0 khía cạnh)
-    Analyzing --> Failed : Lỗi kết nối / JSON / Timeout
+    Analyzing --> Analyzed : Thành công - có ít nhất 1 khía cạnh
+    Analyzing --> AnalyzedEmpty : Thành công - 0 khía cạnh
+    Analyzing --> Failed : Lỗi kết nối hoặc Timeout
     Failed --> Analyzing : Thử phân tích lại
-    Analyzed --> NeedsReanalysis : Sửa nội dung ReviewText\n(IsOutdated = 1 cho bản cũ)
+    Analyzed --> NeedsReanalysis : Sửa nội dung ReviewText - đánh dấu bản cũ Outdated
     AnalyzedEmpty --> NeedsReanalysis : Sửa nội dung ReviewText
     NeedsReanalysis --> Analyzing : Phân tích lại trên ContentVersion mới
-    Analyzed --> Hidden : Manager ẩn mềm (RecordStatus = Hidden)
-    AnalyzedEmpty --> Hidden : Manager ẩn mềm
-    Hidden --> Analyzed : Khôi phục (RecordStatus = Active)
+    Analyzed --> Hidden : Manager ẩn mềm đánh giá
+    AnalyzedEmpty --> Hidden : Manager ẩn mềm đánh giá
+    Hidden --> Analyzed : Khôi phục trạng thái Active
 ```
 
 ### 4.4. Biểu đồ Tuần tự (Sequence Diagrams)
@@ -267,7 +272,7 @@ sequenceDiagram
     User->>API: POST /api/customer/reviews (reviewText, rating 1-5)
     API->>DB: Kiểm tra trùng ContentHash + Lưu Reviews (Operational)
     API->>AI: POST /analyze (text, method, 9 active aspects)
-    AI->>AI: Tách câu -> Suy luận Baseline/LLM -> Validate Schema
+    AI->>AI: Tách câu → Suy luận Baseline/LLM → Validate Schema
     AI-->>API: JSON (status, sentences, items[])
     API->>DB: Lưu AIAnalyses (IsOfficial=1), AIAnalysisItems, EffectiveAnalysisLabels
     API-->>User: Trả kết quả phân tích khía cạnh tức thì
@@ -380,13 +385,13 @@ classDiagram
         +int ReviewID
         +string ReviewText
         +string ContentHash
-        +int? Rating
+        +int Rating
         +string DataOrigin
         +int ContentVersion
         +string RecordStatus
         +string AnalysisStatus
         +string ReviewStatus
-        +int? OfficialAnalysisID
+        +int OfficialAnalysisID
     }
     class ReviewReply {
         +int ReplyID
@@ -402,18 +407,18 @@ classDiagram
         +bool IsOfficial
         +bool IsOutdated
         +int SentenceCount
-        +int? LatencyMs
+        +int LatencyMs
     }
     class AIAnalysisItem {
         +int AnalysisItemID
         +int SentenceIndex
         +int AspectID
         +string SentimentCode
-        +decimal? Confidence
+        +decimal Confidence
     }
     class EffectiveAnalysisLabel {
         +int EffectiveLabelID
-        +int? SourceAnalysisItemID
+        +int SourceAnalysisItemID
         +int AspectID
         +string SentimentCode
         +string OriginType
@@ -422,10 +427,10 @@ classDiagram
     class ReviewCorrection {
         +int CorrectionID
         +string ActionType
-        +int? OriginalAspectID
-        +string? OriginalSentimentCode
-        +int? NewAspectID
-        +string? NewSentimentCode
+        +int OriginalAspectID
+        +string OriginalSentimentCode
+        +int NewAspectID
+        +string NewSentimentCode
     }
     class ModelExperiment {
         +int ExperimentID
@@ -548,30 +553,30 @@ Toàn bộ giao diện tuân thủ [UI_DESIGN_CONSTITUTION.md](file:///D:/DA/DAT
 ```mermaid
 flowchart TB
     subgraph ClientNode["Thiết bị Người dùng (Browser)"]
-        SPA["Vue.js 3 SPA\n(Customer Portal / Manager / Admin)"]
+        SPA["Vue.js 3 SPA (Customer Portal / Manager / Admin)"]
     end
 
-    subgraph AppServer["Máy chủ Ứng dụng (Windows / Local Server)"]
-        FE["Node.js / Vite Server\nPort :5173 (Proxy /api)"]
-        BE["ASP.NET Core 8 Web API\nPort :5050 (Kestrel)"]
-        AI["Python 3.12 + FastAPI (Uvicorn)\nPort :8000 (.venv)"]
-        MODEL[("Local Disk\nmodels/baseline_bundle.joblib\npublic/images/*.jpg")]
+    subgraph AppServer["Máy chủ Ứng dụng (Docker / Local Server)"]
+        FE["Nginx / Vite Server - Port 80 / 5173"]
+        BE["ASP.NET Core 8 Web API - Port 5050"]
+        AI["Python 3.12 + FastAPI (Uvicorn) - Port 8000"]
+        MODEL[("Local Disk - baseline_bundle.joblib & images")]
     end
 
     subgraph DbServer["Máy chủ Cơ sở dữ liệu"]
-        SQL[("Microsoft SQL Server 2022\nPort :1433\nDB: RestaurantAIReviewDB")]
+        SQL[("Microsoft SQL Server 2022 - Port 1433 - RestaurantAIReviewDB")]
     end
 
     subgraph Cloud["Dịch vụ bên ngoài (Tùy chọn qua .env)"]
-        LLM["Gemini API / OpenAI-compatible API\n(HTTPS + API Key qua ENV)"]
+        LLM["Gemini API / OpenAI-compatible API (HTTPS)"]
     end
 
-    SPA -->|HTTP :5173| FE
-    FE -->|Proxy /api -> :5050| BE
-    BE -->|TDS / EF Core :1433| SQL
-    BE -->|HTTP JSON :8000| AI
+    SPA -->|"HTTP :80 / :5173"| FE
+    FE -->|"Proxy /api sang :5050"| BE
+    BE -->|"TDS / EF Core :1433"| SQL
+    BE -->|"HTTP JSON :8000"| AI
     AI --> MODEL
-    AI -.->|HTTPS khi có API Key| LLM
+    AI -.->|"HTTPS khi có API Key"| LLM
 ```
 
 ### 8.2. Thiết kế bảo mật, phi chức năng và quản trị rủi ro
