@@ -1,0 +1,66 @@
+{
+  "dataset": "phamluan/vn_msa_sar_v3",
+  "filter": {
+    "place_type": "restaurant",
+    "language": "vi"
+  },
+  "total_raw_rows": 76785,
+  "filtered_rows": 5869,
+  "unique_reviews": 1530,
+  "unique_sentences": 5316,
+  "splits": {
+    "train": {
+      "rows": 4571,
+      "reviews": 1186,
+      "sentences": 4119
+    },
+    "validation": {
+      "rows": 655,
+      "reviews": 176,
+      "sentences": 601
+    },
+    "test": {
+      "rows": 643,
+      "reviews": 168,
+      "sentences": 596
+    }
+  },
+  "review_id_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "aspects": {
+    "FOOD": 2413,
+    "SERVICE": 1031,
+    "PRICE": 878,
+    "OVERALL": 703,
+    "AMBIANCE": 483,
+    "LOCATION": 193,
+    "CLEANLINESS": 139,
+    "AMENITIES": 20,
+    "ROOM": 9
+  },
+  "sentiments": {
+    "Positive": 3714,
+    "Negative": 1861,
+    "Neutral": 294
+  },
+  "raw_sentiment_scores": {
+    "-3": 28,
+    "-2": 1292,
+    "-1": 541,
+    "0": 294,
+    "1": 474,
+    "2": 2703,
+    "3": 537
+  },
+  "sources": {
+    "foody": 5649,
+    "other": 220
+  },
+  "sarcasm": {
+    "0": 5627,
+    "1": 242
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "project": "RestaurantAI - Nhà hàng Sen Việt",
+  "version": "2.0.0",
+  "iterations": [
+    {
+      "id": "ROUND-1",
+      "name": "Design System, Luxury Palette & Anti-Slop Tokens",
+      "specs": [
+        { "id": "UI-01", "title": "Không có lỗi mã hóa tiếng Việt (Mojibake) trong toàn bộ frontend/src", "severity": "critical" },
+        { "id": "UI-02", "title": "Không còn màu AI slop/lạc tông (#2563eb, #7c3aed, #8b5cf6) trong src", "severity": "high" },
+        { "id": "UI-03", "title": "Typography pairing chuẩn: Playfair Display (Serif) + Be Vietnam Pro + tabular-nums", "severity": "high" },
+        { "id": "UI-04", "title": "Loại bỏ emoji slop trong thanh điều hướng Sidebar (App.vue) và Topbar (CustomerPortalView.vue) — dùng SVG icon đồng nhất", "severity": "high" }
+      ]
+    },
+    {
+      "id": "ROUND-2",
+      "name": "Motion, Micro-interactions & Accessibility",
+      "specs": [
+        { "id": "UI-05", "title": "Hỗ trợ @media (prefers-reduced-motion: reduce) và chỉ animate GPU properties", "severity": "high" },
+        { "id": "UI-09", "title": "Có Page Transition mượt trong App.vue và keyframe reveal animations trong style.css", "severity": "medium" }
+      ]
+    },
+    {
+      "id": "ROUND-3",
+      "name": "Layout Symmetry, Overflow & Regression Guards",
+      "specs": [
+        { "id": "UI-06", "title": "Widget Dashboard chia đều (align-items: stretch, height: 100%, min-width: 0, overflow: hidden)", "severity": "high" },
+        { "id": "UI-07", "title": "Nút Xem đánh giá trong bảng Dashboard giữ gọn 1 dòng (white-space: nowrap)", "severity": "high" },
+        { "id": "UI-08", "title": "Thanh lọc Dashboard gọn gàng (tối đa 1 ô input[type=date])", "severity": "medium" }
+      ]
+    },
+    {
+      "id": "ROUND-4",
+      "name": "Visual Assets & Production Build Verification",
+      "specs": [
+        { "id": "UI-10", "title": "Đầy đủ 7 ảnh minh họa (1 hero + 6 món ăn) tồn tại trong frontend/public/images", "severity": "high" },
+        { "id": "UI-11", "title": "Production build (vite build) thành công với 0 lỗi", "severity": "critical" }
+      ]
+    }
+  ]
+}

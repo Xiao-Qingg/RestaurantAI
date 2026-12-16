@@ -1,0 +1,51 @@
+# ============================================================
+# Dependencies & Build Outputs
+# ============================================================
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+backend/**/bin/
+backend/**/obj/
+*.user
+*.suo
+
+ai-service/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ============================================================
+# Secrets & Environment Variables
+# ============================================================
+.env
+ai-service/.env
+*.local
+
+# ============================================================
+# Datasets, Raw Data, Trained Model Binaries & DB Backups
+# (Không đẩy dữ liệu lên GitHub)
+# ============================================================
+vn_msa_sar_v3/
+ai-service/data/
+ai-service/models/
+*.parquet
+*.csv
+*.joblib
+*.pkl
+*.onnx
+*.bak
+*.mdf
+*.ldf
+*.docx
+
+# ============================================================
+# OS & Editor Artifacts
+# ============================================================
+.DS_Store
+Thumbs.db
+*.log
+.vs/
+.idea/
