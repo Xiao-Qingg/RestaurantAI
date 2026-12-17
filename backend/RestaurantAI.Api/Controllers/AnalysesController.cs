@@ -83,7 +83,8 @@ public class AnalysesController : ControllerBase
         _db.AIAnalyses.Add(analysis);
         await _db.SaveChangesAsync();
 
-        // Lưu dự đoán gốc (AIAnalysisItems - immutable) và khởi tạo nhãn hiệu lực (EffectiveAnalysisLabels)
+        // Lưu dự đoán gốc (AIAnalysisItems - immutable) và khởi tạo nhãn hiệu lực duy nhất (không trùng cặp Aspect+Sentiment)
+        var seenEffective = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var it in aiRes.Items)
         {
             if (!aspectLookup.TryGetValue(it.AspectCode, out var aspectId)) continue;
@@ -102,18 +103,21 @@ public class AnalysesController : ControllerBase
             _db.AIAnalysisItems.Add(aiItem);
             await _db.SaveChangesAsync();
 
-            _db.EffectiveAnalysisLabels.Add(new EffectiveAnalysisLabel
+            if (seenEffective.Add($"{aspectId}|{it.Sentiment}"))
             {
-                AnalysisID = analysis.AnalysisID,
-                SourceAnalysisItemID = aiItem.AnalysisItemID,
-                AspectID = aspectId,
-                SentimentCode = it.Sentiment,
-                OriginType = "AIOriginal",
-                IsRemoved = false,
-                EvidenceText = it.EvidenceText,
-                LastUpdatedBy = actorId,
-                LastUpdatedAt = DateTime.UtcNow
-            });
+                _db.EffectiveAnalysisLabels.Add(new EffectiveAnalysisLabel
+                {
+                    AnalysisID = analysis.AnalysisID,
+                    SourceAnalysisItemID = aiItem.AnalysisItemID,
+                    AspectID = aspectId,
+                    SentimentCode = it.Sentiment,
+                    OriginType = "AIOriginal",
+                    IsRemoved = false,
+                    EvidenceText = it.EvidenceText,
+                    LastUpdatedBy = actorId,
+                    LastUpdatedAt = DateTime.UtcNow
+                });
+            }
         }
         await _db.SaveChangesAsync();
 

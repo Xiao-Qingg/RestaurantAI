@@ -291,6 +291,11 @@ public class CorrectionsController : ControllerBase
         if (!await _db.AspectCategories.AnyAsync(a => a.AspectID == req.AspectID && a.IsActive))
             return BadRequest(new { message = "Khía cạnh không tồn tại hoặc đã bị tắt." });
 
+        bool exists = await _db.EffectiveAnalysisLabels.AnyAsync(e =>
+            e.AnalysisID == analysisId && !e.IsRemoved && e.AspectID == req.AspectID && e.SentimentCode == req.SentimentCode);
+        if (exists)
+            return Conflict(new { message = "Nhãn hiệu lực này đã tồn tại trên bản phân tích (không ghi trùng)." });
+
         var actorId = _current.GetUserId(User);
         var label = new EffectiveAnalysisLabel
         {

@@ -394,6 +394,7 @@ public class CustomerPortalController : ControllerBase
             _db.AIAnalyses.Add(analysis);
             await _db.SaveChangesAsync();
 
+            var seenEffective = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var it in aiRes.Items)
             {
                 if (!aspectLookup.TryGetValue(it.AspectCode, out var asp)) continue;
@@ -412,25 +413,28 @@ public class CustomerPortalController : ControllerBase
                 _db.AIAnalysisItems.Add(aiItem);
                 await _db.SaveChangesAsync();
 
-                _db.EffectiveAnalysisLabels.Add(new EffectiveAnalysisLabel
+                if (seenEffective.Add($"{asp.AspectID}|{it.Sentiment}"))
                 {
-                    AnalysisID = analysis.AnalysisID,
-                    SourceAnalysisItemID = aiItem.AnalysisItemID,
-                    AspectID = asp.AspectID,
-                    SentimentCode = it.Sentiment,
-                    OriginType = "AIOriginal",
-                    IsRemoved = false,
-                    EvidenceText = it.EvidenceText,
-                    LastUpdatedBy = userId
-                });
+                    _db.EffectiveAnalysisLabels.Add(new EffectiveAnalysisLabel
+                    {
+                        AnalysisID = analysis.AnalysisID,
+                        SourceAnalysisItemID = aiItem.AnalysisItemID,
+                        AspectID = asp.AspectID,
+                        SentimentCode = it.Sentiment,
+                        OriginType = "AIOriginal",
+                        IsRemoved = false,
+                        EvidenceText = it.EvidenceText,
+                        LastUpdatedBy = userId
+                    });
 
-                detectedLabels.Add(new
-                {
-                    aspectCode = asp.AspectCode,
-                    aspectName = asp.AspectName,
-                    sentimentCode = it.Sentiment,
-                    confidence = it.Confidence
-                });
+                    detectedLabels.Add(new
+                    {
+                        aspectCode = asp.AspectCode,
+                        aspectName = asp.AspectName,
+                        sentimentCode = it.Sentiment,
+                        confidence = it.Confidence
+                    });
+                }
             }
 
             review.OfficialAnalysisID = analysis.AnalysisID;
