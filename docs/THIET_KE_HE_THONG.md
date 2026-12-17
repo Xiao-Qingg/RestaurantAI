@@ -565,7 +565,7 @@ Toàn bộ giao diện tuân thủ [UI_DESIGN_CONSTITUTION.md](file:///D:/DA/DAT
 | ![Quản lý Đánh giá](screenshots/07-reviews-manage.png) | ![Kiểm duyệt AI](screenshots/08-corrections.png) |
 
 #### C. Thử nghiệm Mô hình AI (Baseline vs LLM) & Ma trận nhầm lẫn (Confusion Matrix)
-![Thử nghiệm AI](screenshots/09-experiments.png)
+![Thử nghiệm AI](screenshots/09-experiments-v2.png)
 
 ---
 

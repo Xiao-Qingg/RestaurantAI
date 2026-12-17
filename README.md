@@ -40,7 +40,7 @@ Hệ thống triển khai mô hình **quản lý 1 nhà hàng duy nhất** (khô
 | ![Quản lý Đánh giá](docs/screenshots/07-reviews-manage.png) | ![Kiểm duyệt AI](docs/screenshots/08-corrections.png) |
 
 ### 3. So sánh Mô hình AI (Baseline vs LLM) & Ma trận nhầm lẫn (Confusion Matrix)
-![Thử nghiệm AI & Confusion Matrix](docs/screenshots/09-experiments.png)
+![Thử nghiệm AI & Confusion Matrix](docs/screenshots/09-experiments-v2.png)
 
 ---
 
