@@ -71,6 +71,7 @@ public class ReviewsController : ControllerBase
         [FromQuery] string? source,
         [FromQuery] string? analysisStatus,
         [FromQuery] string? reviewStatus,
+        [FromQuery] string? aspectCode,
         [FromQuery] string? sentiment,
         [FromQuery] bool includeHidden = false,
         [FromQuery] DateTime? fromDate = null,
@@ -119,7 +120,19 @@ public class ReviewsController : ControllerBase
         if (toDate.HasValue)
             query = query.Where(r => r.ReviewDate <= toDate.Value.Date.AddDays(1).AddSeconds(-1));
 
-        if (!string.IsNullOrWhiteSpace(sentiment))
+        if (!string.IsNullOrWhiteSpace(aspectCode) && !string.IsNullOrWhiteSpace(sentiment))
+        {
+            var ac = aspectCode.Trim().ToUpperInvariant();
+            query = query.Where(r => r.OfficialAnalysis != null &&
+                r.OfficialAnalysis.EffectiveLabels.Any(e => !e.IsRemoved && e.Aspect.AspectCode == ac && e.SentimentCode == sentiment));
+        }
+        else if (!string.IsNullOrWhiteSpace(aspectCode))
+        {
+            var ac = aspectCode.Trim().ToUpperInvariant();
+            query = query.Where(r => r.OfficialAnalysis != null &&
+                r.OfficialAnalysis.EffectiveLabels.Any(e => !e.IsRemoved && e.Aspect.AspectCode == ac));
+        }
+        else if (!string.IsNullOrWhiteSpace(sentiment))
         {
             query = query.Where(r => r.OfficialAnalysis != null &&
                 r.OfficialAnalysis.EffectiveLabels.Any(e => !e.IsRemoved && e.SentimentCode == sentiment));

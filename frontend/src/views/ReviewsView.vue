@@ -30,6 +30,10 @@
           <option value="NeedsReanalysis">Cần phân tích lại (đã sửa)</option>
           <option value="Failed">Lỗi phân tích</option>
         </select>
+        <select v-model="filters.aspectCode" class="select" @change="applyFilters">
+          <option value="">Lọc theo khía cạnh</option>
+          <option v-for="a in aspects" :key="a.aspectID" :value="a.aspectCode">{{ a.aspectName }}</option>
+        </select>
         <select v-model="filters.sentiment" class="select" @change="applyFilters">
           <option value="">Lọc theo cảm xúc</option>
           <option value="Positive">Positive</option>
@@ -327,6 +331,7 @@ import PaginationBar from '../components/PaginationBar.vue'
 
 const route = useRoute()
 const restaurants = ref([])
+const aspects = ref([])
 const reviews = ref([])
 const totalReviews = ref(0)
 const page = ref(1)
@@ -342,6 +347,7 @@ const filters = reactive({
   restaurantId: '',
   dataOrigin: '',
   analysisStatus: '',
+  aspectCode: route.query.aspectCode || '',
   sentiment: route.query.sentiment || '',
   includeHidden: false
 })
@@ -404,6 +410,11 @@ async function loadRestaurants() {
   }
 }
 
+async function loadAspects() {
+  const { data } = await api.get('/config/aspects')
+  aspects.value = data
+}
+
 async function applyFilters() {
   page.value = 1
   await loadReviews()
@@ -415,6 +426,7 @@ async function loadReviews() {
   if (filters.restaurantId) params.restaurantId = filters.restaurantId
   if (filters.dataOrigin) params.dataOrigin = filters.dataOrigin
   if (filters.analysisStatus) params.analysisStatus = filters.analysisStatus
+  if (filters.aspectCode) params.aspectCode = filters.aspectCode
   if (filters.sentiment) params.sentiment = filters.sentiment
   if (filters.includeHidden) params.includeHidden = true
   const { data } = await api.get('/reviews', { params })
@@ -582,7 +594,7 @@ async function runBatchAnalyze() {
 }
 
 onMounted(async () => {
-  await loadRestaurants()
+  await Promise.all([loadRestaurants(), loadAspects()])
   await loadReviews()
 })
 </script>

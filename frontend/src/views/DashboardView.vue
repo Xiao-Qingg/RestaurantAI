@@ -117,7 +117,7 @@
                 <td style="text-align:center;font-weight:600;color:#9f2b3a;">{{ a.negativePct }}%</td>
                 <td style="text-align:center;">{{ a.totalMentions }}</td>
                 <td style="white-space:nowrap;text-align:right;">
-                  <router-link :to="{ path: '/reviews', query: { sentiment: 'Negative' } }" class="btn btn-sm" style="display:inline-block;white-space:nowrap;">Xem đánh giá</router-link>
+                  <router-link :to="{ path: '/reviews', query: { aspectCode: a.aspectCode, sentiment: 'Negative' } }" class="btn btn-sm" style="display:inline-block;white-space:nowrap;">Xem đánh giá</router-link>
                 </td>
               </tr>
             </tbody>
