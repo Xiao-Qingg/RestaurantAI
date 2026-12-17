@@ -13,7 +13,7 @@ Hệ thống triển khai mô hình **quản lý 1 nhà hàng duy nhất** (khô
 
 | Vai trò | Phạm vi chức năng chính |
 |---|---|
-| **User – Khách hàng (`Customer`)** | Xem Trang chủ (thông tin nhà hàng, dịch vụ, thực đơn 6 món ăn có ảnh minh họa), đăng ký/đăng nhập, gửi đánh giá kèm chấm điểm 1–5 sao (AI phân tích ngay), xem Danh sách đánh giá công khai / của bản thân và xem Chi tiết đánh giá kèm **Phản hồi chính thức từ nhà hàng**. |
+| **User – Khách hàng (`Customer`)** | Xem Trang chủ giới thiệu Nhà hàng Sen Việt (không hiển thị chỉ số phân tích nội bộ), duyệt Thực đơn 16 món có ảnh thật, chọn món để gửi đánh giá 1–5 sao, xem Danh sách đánh giá công khai/cá nhân (có phân trang) và theo dõi **Phản hồi chính thức từ nhà hàng**. |
 | **Manager – Quản lý nhà hàng (`Manager`)** | Xem Dashboard tổng quan & báo cáo theo khía cạnh/cảm xúc/thời gian, quản lý & import đánh giá (chống trùng, xử lý sửa nội dung sau phân tích), kích hoạt phân tích AI (Baseline / LLM / So sánh cả 2), kiểm duyệt & hiệu chỉnh nhãn hiệu lực (thêm/sửa/gỡ/xác nhận hàng loạt) và gửi phản hồi khách hàng. |
 | **Admin – Quản trị hệ thống (`Admin`)** | Toàn quyền quản lý tài khoản & bảng ma trận phân quyền, cập nhật hồ sơ thông tin nhà hàng, quản lý Taxonomy 9 khía cạnh, xem trạng thái kết nối AI/LLM API (read-only), theo dõi kết quả thử nghiệm & dự đoán mô hình, và xem Nhật ký hoạt động. |
 
@@ -83,20 +83,22 @@ D:\DA\DATN
 
 ---
 
-## 3. Dữ liệu nghiên cứu & Kết quả Baseline (`VN-MSASar v3`)
+## 3. Dữ liệu nghiên cứu & Kết quả Thực nghiệm (`VN-MSASar v3`)
 
 - **Nguồn dữ liệu:** `phamluan/vn_msa_sar_v3` (76.785 dòng gốc) → lọc **`place_type = restaurant` & `language = vi`**:
   - **5.869 dòng** (cặp câu–khía cạnh), **1.530 review**, **5.316 câu** (`train`: 4.571 dòng / 4.119 câu; `validation`: 655 dòng / 601 câu; `test`: 643 dòng / 596 câu; **0 rò rỉ `review_id`** giữa các split).
   - **Taxonomy 9 khía cạnh gốc:** `FOOD`, `SERVICE`, `PRICE`, `OVERALL`, `AMBIANCE`, `LOCATION`, `CLEANLINESS`, `AMENITIES`, `ROOM`.
   - **Quy tắc ánh xạ cảm xúc (`-3..+3`):** `< 0` → `Negative`, `= 0` → `Neutral`, `> 0` → `Positive`.
-- **Kết quả thực nghiệm Baseline (`baseline-tfidf-lr-vnmsasar-v3.0`, ngưỡng tối ưu `0.56` trên validation):**
+- **Kết quả thực nghiệm so sánh Baseline vs LLM (`split=test`):**
 
-| Tập đánh giá (`split=test`) | Số câu | Aspect Precision | Aspect Recall | Aspect Micro-F1 | Exact Match | Sentiment Accuracy | Sentiment Macro-F1 | Latency TB |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Test đầy đủ** | 596 | 0.8452 | 0.8149 | **0.8298** | 0.7265 | **0.8588** | 0.7209 | 10.29 ms |
-| **Test tự nhiên (`source!=other`)** | 559 | 0.8520 | 0.8267 | **0.8392** | 0.7388 | **0.8563** | 0.7196 | 9.35 ms |
+| Mô hình / Tập đánh giá | Số câu | Aspect Precision | Aspect Recall | Aspect Micro-F1 | Exact Match | Sentiment Accuracy | Sentiment Macro-F1 | Latency TB | Tỷ lệ lỗi |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Baseline TF-IDF+LR** (test đầy đủ) | 596 | 0.8452 | 0.8149 | **0.8298** | 0.7265 | 0.8588 | 0.7209 | 10.29 ms | 0% |
+| **Baseline TF-IDF+LR** (test tự nhiên) | 559 | **0.8520** | 0.8267 | **0.8392** | **0.7388** | 0.8563 | 0.7196 | **9.35 ms** | **0%** |
+| **LLM Gemini 3.5 Flash Lite** (30 câu test) | 30 | 0.8108 | **0.8571** | **0.8333** | 0.7000 | **0.9000** | 0.5687 | 1.888 ms | **0%** |
+| **LLM Gemini 3.5 Flash Lite** (100 câu test) | 100 | 0.8350 | 0.7227 | 0.7748 | 0.5700 | **0.9419** | **0.7625** | 2.460 ms | 24% *(rate-limit)* |
 
-*(Báo cáo khảo sát chi tiết xem tại `docs/dataset_survey_vn_msasar_v3.json`; quy tắc nghiệp vụ 8 module xem tại `docs/ARCHITECTURE_AND_RULES.md`.)*
+*(Tài liệu thiết kế hệ thống & 12 sơ đồ UML/ERD xem tại [docs/THIET_KE_HE_THONG.md](docs/THIET_KE_HE_THONG.md); hướng dẫn Docker Compose, TC01–TC08 & k6 xem tại [docs/KIEM_THU_VA_TRIEN_KHAI_DOCKER.md](docs/KIEM_THU_VA_TRIEN_KHAI_DOCKER.md).)*
 
 ---
 
