@@ -243,10 +243,10 @@ async function main() {
       http(`${API_BASE}/api/dashboard/summary`, { token: tokens.manager }),
       http(`${API_BASE}/api/experiments`, { token: tokens.manager })
     ])
-    assert(dash.ok && dash.json?.kpi && dash.json?.operations, `Dashboard summary lỗi: ${dash.status}`)
+    assert(dash.ok && dash.json?.kpi, `Dashboard summary lỗi: ${dash.status}`)
     assert(exp.ok && Array.isArray(exp.json) && exp.json.length > 0, `Experiments lỗi: ${exp.status}`)
 
-    return `Tổng đánh giá=${dash.json.kpi.totalReviews}, Tích cực=${dash.json.aspectLevelSentiment?.positivePct ?? 0}%, Doanh thu=${dash.json.operations.completedRevenue}đ, Thử nghiệm AI=${exp.json.length}`
+    return `Tổng đánh giá=${dash.json.kpi.totalReviews}, Điểm sao TB=${dash.json.kpi.avgRating}, Tích cực=${dash.json.aspectLevelSentiment?.positivePct ?? 0}%, Thử nghiệm AI=${exp.json.length}`
   })
 
   const passed = results.filter(r => r.status === 'PASS').length

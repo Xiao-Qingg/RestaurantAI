@@ -14,7 +14,6 @@ public static class DbInitializer
     {
         var adminRole = await db.Roles.FirstOrDefaultAsync(r => r.RoleCode == "Admin");
         var managerRole = await db.Roles.FirstOrDefaultAsync(r => r.RoleCode == "Manager");
-        var staffRole = await db.Roles.FirstOrDefaultAsync(r => r.RoleCode == "Staff");
         var customerRole = await db.Roles.FirstOrDefaultAsync(r => r.RoleCode == "Customer");
         if (adminRole == null || managerRole == null) return;
 
@@ -41,20 +40,6 @@ public static class DbInitializer
                 FullName = "Nguyễn Minh Anh (Quản lý nhà hàng)",
                 Email = "manager1@restaurant-ai.local",
                 RoleID = managerRole.RoleID,
-                IsActive = true
-            });
-            await db.SaveChangesAsync();
-        }
-
-        if (staffRole != null && !await db.Users.AnyAsync(u => u.Username == "staff1"))
-        {
-            db.Users.Add(new User
-            {
-                Username = "staff1",
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword("Staff@123"),
-                FullName = "Phạm Quốc Bảo (Nhân viên phục vụ)",
-                Email = "staff1@restaurant-ai.local",
-                RoleID = staffRole.RoleID,
                 IsActive = true
             });
             await db.SaveChangesAsync();

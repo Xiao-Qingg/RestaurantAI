@@ -172,38 +172,10 @@ public class DashboardController : ControllerBase
             })
             .ToList();
 
-        // Thống kê vận hành & doanh thu theo đơn hàng (Module 9)
-        var allOrders = await _db.Orders.ToListAsync();
-        var completedOrders = allOrders.Where(o => o.Status == "Completed").ToList();
-        var activeOrdersCount = allOrders.Count(o => o.Status is "Pending" or "Preparing" or "Served");
-        var totalTables = await _db.DiningTables.CountAsync(t => t.IsActive);
-        var occupiedTables = await _db.DiningTables.CountAsync(t => t.IsActive && t.Status == "Occupied");
-
-        var revenueByDate = completedOrders
-            .GroupBy(o => (o.CompletedAt ?? o.CreatedAt).Date)
-            .OrderBy(g => g.Key)
-            .Select(g => new
-            {
-                date = g.Key.ToString("yyyy-MM-dd"),
-                orderCount = g.Count(),
-                revenue = g.Sum(x => x.TotalAmount)
-            })
-            .ToList();
-
         return Ok(new
         {
             dataMode,
             metricDefinition = "Tỷ lệ cảm xúc tổng quan chính được tính theo tỷ lệ các cặp (Khía cạnh – Cảm xúc) hiệu lực thuộc bản phân tích chính thức còn hiệu lực (IsOfficial=1, IsOutdated=0).",
-            operations = new
-            {
-                completedRevenue = completedOrders.Sum(o => o.TotalAmount),
-                completedOrderCount = completedOrders.Count,
-                activeOrderCount = activeOrdersCount,
-                totalOrderCount = allOrders.Count,
-                occupiedTables,
-                totalTables,
-                revenueByDate
-            },
             kpi = new
             {
                 totalReviews,
