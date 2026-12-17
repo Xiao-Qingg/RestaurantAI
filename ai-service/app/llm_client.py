@@ -106,8 +106,12 @@ class LLMAnalyzer:
     def _call_gemini(self, prompt: str) -> Tuple[str, float]:
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{settings.GEMINI_MODEL}:generateContent?key={settings.GEMINI_API_KEY}"
+            f"{settings.GEMINI_MODEL}:generateContent"
         )
+        headers = {
+            "x-goog-api-key": settings.GEMINI_API_KEY,
+            "Content-Type": "application/json",
+        }
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
@@ -116,7 +120,7 @@ class LLMAnalyzer:
             },
         }
         with httpx.Client(timeout=settings.LLM_TIMEOUT_SEC) as client:
-            resp = client.post(url, json=payload)
+            resp = client.post(url, headers=headers, json=payload)
             resp.raise_for_status()
             data = resp.json()
 

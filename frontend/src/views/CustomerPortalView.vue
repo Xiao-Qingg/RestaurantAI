@@ -21,7 +21,7 @@
           <button class="portal-nav-btn" :class="{ active: section === 'list' }" @click="goSection('list')">
             <AppIcon name="message" :size="15" /> Đánh giá ({{ publicTotal }})
           </button>
-          <button v-if="reviewDetail" class="portal-nav-btn" :class="{ active: section === 'detail' }" @click="section = 'detail'">
+          <button v-if="section === 'detail' && reviewDetail" class="portal-nav-btn active" @click="section = 'detail'">
             <AppIcon name="file" :size="15" /> Chi tiết #{{ reviewDetail.reviewID }}
           </button>
         </nav>
@@ -90,7 +90,7 @@
         </section>
 
         <!-- Thực đơn món ăn từ CSDL với bộ lọc danh mục & tìm kiếm -->
-        <section class="section-block">
+        <section id="menu-section" class="section-block">
           <div class="section-head">
             <div>
               <h2 class="section-title">Thực đơn đặc sắc ({{ filteredDishes.length }} món)</h2>
@@ -204,7 +204,7 @@
               <div style="font-weight:700;color:#121821;">{{ selectedDish.name }}</div>
               <div style="font-size:12.5px;color:var(--muted);">{{ selectedDish.category }} • {{ selectedDish.price }}</div>
             </div>
-            <button type="button" class="btn btn-sm" @click="selectedDish = null">Bỏ chọn</button>
+            <button type="button" class="btn btn-sm" @click="clearSelectedDishAndBackToMenu">Bỏ chọn</button>
           </div>
 
           <div v-if="!auth.isAuthenticated" class="alert alert-info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -459,7 +459,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
@@ -546,6 +546,15 @@ function reviewDish(dish) {
   goSection('submit')
 }
 
+async function clearSelectedDishAndBackToMenu() {
+  selectedDish.value = null
+  section.value = 'home'
+  if (route.params.id) router.replace('/portal')
+  await nextTick()
+  const el = document.getElementById('menu-section')
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 function onSelectDishById(id) {
   if (!id) {
     selectedDish.value = null
@@ -567,6 +576,7 @@ function appendChip(chip) {
 
 function goSection(sec) {
   section.value = sec
+  if (sec !== 'detail') reviewDetail.value = null
   window.scrollTo({ top: 0, behavior: 'smooth' })
   if (route.params.id) router.replace('/portal')
 }
