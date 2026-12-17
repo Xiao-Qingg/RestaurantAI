@@ -26,7 +26,6 @@ Hệ thống giữ nguyên kiến trúc **4 thành phần chính + 1 container k
 ```bash
 cp .env.example .env
 ```
-*(Chỉnh `MSSQL_SA_PASSWORD`, `JWT_KEY`, và tùy chọn `GEMINI_API_KEY` nếu muốn bật LLM thực. Không đưa file `.env` lên Git.)*
 
 ### Bước 2: Build và khởi chạy toàn bộ hệ thống
 ```bash

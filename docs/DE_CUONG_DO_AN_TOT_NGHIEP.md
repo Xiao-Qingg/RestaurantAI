@@ -60,8 +60,6 @@ Xây dựng hoàn chỉnh hệ thống web quản lý cho 01 nhà hàng (mô ph�
 | Thiết kế/kiểm thử | Mermaid UML/ERD, Swagger/OpenAPI, Postman, Script kiểm thử UI Harness (Node.js) | Thiết kế kiến trúc/CSDL, kiểm thử API, kiểm chứng tự động giao diện và build |
 | Quản lý mã nguồn | Git / GitHub | Quản lý phiên bản mã nguồn, tài liệu và script thực nghiệm |
 
-*(Công nghệ có thể được điều chỉnh trong quá trình thực hiện sau khi thống nhất với giảng viên hướng dẫn.)*
-
 ---
 
 ## 5. NỘI DUNG THỰC HIỆN
@@ -110,8 +108,6 @@ Xây dựng hoàn chỉnh hệ thống web quản lý cho 01 nhà hàng (mô ph�
 | Tuần 9 (01/02–07/02/2027) | Kiểm thử tổng thể: chức năng, phân quyền RBAC, import CSV, `NeedsReanalysis`, hiệu chỉnh, phản hồi khách, đối chiếu số liệu Dashboard & UI Harness. | M9 – Báo cáo kết quả kiểm thử & sửa lỗi | |
 | Tuần 10 (08/02–14/02/2027) | Chạy thực nghiệm cuối Baseline vs LLM trên tập `test` (596 câu đầy đủ & 559 câu tự nhiên), phân tích lỗi và hoàn thiện 05 chương báo cáo. | M10 – Báo cáo đồ án & Bảng thực nghiệm | |
 | Tuần 11 (15/02–22/02/2027) | Rà soát báo cáo, thiết kế slide trình bày, đóng gói mã nguồn, kiểm tra hướng dẫn cài đặt và kịch bản bảo vệ. | M11 – Slide, mã nguồn & Nộp đồ án | |
-
-*(Tiến độ chi tiết có thể được cập nhật theo lịch thực tế của học kỳ sau khi thống nhất với giảng viên hướng dẫn.)*
 
 ---
 

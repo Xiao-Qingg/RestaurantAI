@@ -94,8 +94,6 @@ D:\DA\DATN
 | **LLM Gemini 3.5 Flash Lite** (30 câu test) | 30 | 0.8108 | **0.8571** | **0.8333** | 0.7000 | **0.9000** | 0.5687 | 1.888 ms | **0%** |
 | **LLM Gemini 3.5 Flash Lite** (100 câu test) | 100 | 0.8350 | 0.7227 | 0.7748 | 0.5700 | **0.9419** | **0.7625** | 2.460 ms | 24% *(rate-limit)* |
 
-*(Tài liệu thiết kế hệ thống & 12 sơ đồ UML/ERD xem tại [docs/THIET_KE_HE_THONG.md](docs/THIET_KE_HE_THONG.md); hướng dẫn Docker Compose, TC01–TC08 & k6 xem tại [docs/KIEM_THU_VA_TRIEN_KHAI_DOCKER.md](docs/KIEM_THU_VA_TRIEN_KHAI_DOCKER.md).)*
-
 ---
 
 ## 4. Tài khoản demo mặc định
@@ -105,8 +103,6 @@ D:\DA\DATN
 | **Admin** | `admin` | `Admin@123` | `/dashboard` |
 | **Manager** | `manager1` | `Manager@123` | `/dashboard` |
 | **User (Khách hàng)** | `customer1` | `Customer@123` | `/portal` |
-
-*(Khách hàng cũng có thể tự tạo tài khoản mới tại `/login` → tab **Đăng ký Khách hàng**, hoặc xem công khai tại `/portal` không cần đăng nhập.)*
 
 ---
 
@@ -130,8 +126,7 @@ sqlcmd -S localhost -E -I -f 65001 -i "D:\DA\DATN\database\07_rating_and_replies
 cd D:\DA\DATN\ai-service
 .\.venv\Scripts\uvicorn.exe app.main:app --host 0.0.0.0 --port 8000
 ```
-- FastAPI Docs: http://localhost:8000/docs  
-- *(Tùy chọn LLM thực: sao chép `ai-service\.env.example` thành `.env` và điền `GEMINI_API_KEY` hoặc `OPENAI_API_KEY`; nếu chưa điền key hệ thống tự chạy chế độ Mock Fallback để kiểm thử luồng.)*
+- FastAPI Docs: http://localhost:8000/docs
 
 **2. Backend ASP.NET Core 8 Web API (cổng `5050`)**
 ```powershell
@@ -165,4 +160,3 @@ cd D:\DA\DATN\ai-service
 cd D:\DA\DATN\frontend
 npm run verify:ui
 ```
-Báo cáo nghiệm thu tự động được xuất tại `harness/reports/latest-verification.json` (xem đặc tả tại `docs/UI_ACCEPTANCE_SPECS.md`).
