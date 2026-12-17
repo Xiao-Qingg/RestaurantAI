@@ -1,10 +1,10 @@
 # TÀI LIỆU THIẾT KẾ HỆ THỐNG
 
 **Đề tài:** Xây dựng hệ thống quản lý nhà hàng tích hợp AI hỗ trợ phân tích đánh giá chất lượng dịch vụ  
-**Tài liệu gốc tham chiếu (Bất biến):** [DE_CUONG_DO_AN_TOT_NGHIEP.md](file:///D:/DA/DATN/docs/DE_CUONG_DO_AN_TOT_NGHIEP.md) & [De_cuong_DATN_hoan_chinh.docx](file:///D:/DA/DATN/De_cuong_DATN_hoan_chinh.docx)
+**Tài liệu đề cương tham chiếu:** [DE_CUONG_DO_AN_TOT_NGHIEP.md](DE_CUONG_DO_AN_TOT_NGHIEP.md)
 
-> **Nguyên tắc xây dựng hệ thống (Design-First & Outline-Aligned):**  
-> **Thiết kế hệ thống** là bước đầu tiên (Tuần 1 – M1) định hình kiến trúc, dữ liệu, quy tắc nghiệp vụ và giao diện trước khi lập trình để tránh đi sai hướng. Tài liệu này đồng bộ trực tiếp với Đề cương đồ án ([DE_CUONG_DO_AN_TOT_NGHIEP.md](file:///D:/DA/DATN/docs/DE_CUONG_DO_AN_TOT_NGHIEP.md) & [De_cuong_DATN_hoan_chinh.docx](file:///D:/DA/DATN/De_cuong_DATN_hoan_chinh.docx)).
+> **Nguyên tắc xây dựng hệ thống:**  
+> Tài liệu thiết kế hệ thống định hình kiến trúc, dữ liệu, quy tắc nghiệp vụ và giao diện đồng bộ với [DE_CUONG_DO_AN_TOT_NGHIEP.md](DE_CUONG_DO_AN_TOT_NGHIEP.md).
 
 ---
 
@@ -121,7 +121,7 @@ flowchart LR
 
 ### 2.3. Ma trận phân quyền chính thức (`Roles` × `Permissions`)
 
-| Module | Mã quyền (`PermissionCode`) | Admin | Manager | Customer |
+| Phân hệ | Mã quyền (`PermissionCode`) | Admin | Manager | Customer |
 |---|---|:---:|:---:|:---:|
 | Tài khoản | `users.manage` (Quản lý tài khoản & phân quyền) | ✓ | — | — |
 | Nhà hàng | `restaurants.view` (Xem thông tin nhà hàng) | ✓ | ✓ | Công khai |
@@ -486,15 +486,15 @@ erDiagram
 
 ### 5.3. Đặc tả tóm tắt các bảng chính (18 bảng)
 
-| Nhóm | Bảng | Khóa chính & Ràng buộc nổi bật | Vai trò |
+| Nhóm chức năng | Bảng | Khóa chính & Ràng buộc nổi bật | Vai trò |
 |---|---|---|---|
-| **Module 1** | `Roles`, `Permissions`, `RolePermissions`, `Users` | `RoleCode` UNIQUE, `PermissionCode` UNIQUE, `Username`/`Email` UNIQUE | Quản lý tài khoản và ma trận phân quyền RBAC 3 vai trò (`Admin`, `Manager`, `Customer`). |
-| **Module 2** | `Restaurants`, `MenuItems` | `Restaurants.Code` UNIQUE, `MenuItems.Code` UNIQUE | Hồ sơ 01 nhà hàng duy nhất (`RES-001`) và thực đơn món ăn (`Price`, `ImageUrl`, `IsSignature`, `IsAvailable`). |
-| **Module 3** | `ImportBatches`, `Reviews`, `ReviewReplies` | `UX_Reviews_ExternalKey` (filtered), `IX_Reviews_Dedup_Hash` (filtered), `CK_Reviews_Rating (1..5)` | Quản lý đánh giá (kèm `ContentHash`, `ContentVersion`, 3 chiều trạng thái, `Rating`) và phản hồi chính thức từ nhà hàng. |
-| **Module 4** | `AIAnalyses`, `AIAnalysisItems` | `UX_AIAnalyses_OneOfficialPerReview` (`WHERE IsOfficial = 1`), `CK_AIAnalyses_Status` | Lưu từng lần phân tích AI (`SentencesJson`, `Status`, `IsOfficial`, `IsOutdated`, `LatencyMs`) và dự đoán gốc bất biến. |
-| **Module 5** | `EffectiveAnalysisLabels`, `ReviewCorrections` | `CK_EffectiveLabels_Origin` (`AIOriginal`/`ManagerAdded`/`ManagerModified`), `IsRemoved` | Lưu nhãn hiệu lực tách khỏi dự đoán gốc và nhật ký mọi thao tác duyệt/hiệu chỉnh. |
-| **Module 7** | `ModelExperiments`, `ExperimentPredictions` | FK Cascade `ExperimentID` | Lưu metric thực nghiệm và từng dòng dự đoán mẫu phục vụ so sánh Baseline vs LLM & phân tích lỗi. |
-| **Module 8** | `AspectCategories`, `SystemSettings`, `ActivityLogs` | `AspectCode` UNIQUE (9 mã chuẩn VN-MSASar v3), `SettingKey` PK | Taxonomy khía cạnh, thiết lập vận hành cơ bản (`DefaultAnalysisMethod`, `MaxBatchSize`) và nhật ký hoạt động. |
+| **Tài khoản & Phân quyền** | `Roles`, `Permissions`, `RolePermissions`, `Users` | `RoleCode` UNIQUE, `PermissionCode` UNIQUE, `Username`/`Email` UNIQUE | Quản lý tài khoản và ma trận phân quyền RBAC 3 vai trò (`Admin`, `Manager`, `Customer`). |
+| **Nhà hàng & Thực đơn** | `Restaurants`, `MenuItems` | `Restaurants.Code` UNIQUE, `MenuItems.Code` UNIQUE | Hồ sơ 01 nhà hàng duy nhất (`RES-001`) và thực đơn món ăn (`Price`, `ImageUrl`, `IsSignature`, `IsAvailable`). |
+| **Đánh giá & Phản hồi** | `ImportBatches`, `Reviews`, `ReviewReplies` | `UX_Reviews_ExternalKey` (filtered), `IX_Reviews_Dedup_Hash` (filtered), `CK_Reviews_Rating (1..5)` | Quản lý đánh giá (kèm `ContentHash`, `ContentVersion`, 3 chiều trạng thái, `Rating`) và phản hồi chính thức từ nhà hàng. |
+| **Phân tích AI** | `AIAnalyses`, `AIAnalysisItems` | `UX_AIAnalyses_OneOfficialPerReview` (`WHERE IsOfficial = 1`), `CK_AIAnalyses_Status` | Lưu từng lần phân tích AI (`SentencesJson`, `Status`, `IsOfficial`, `IsOutdated`, `LatencyMs`) và dự đoán gốc bất biến. |
+| **Kiểm duyệt & Hiệu chỉnh** | `EffectiveAnalysisLabels`, `ReviewCorrections` | `CK_EffectiveLabels_Origin` (`AIOriginal`/`ManagerAdded`/`ManagerModified`), `IsRemoved` | Lưu nhãn hiệu lực (không trùng cặp Khía cạnh–Cảm xúc) tách khỏi dự đoán gốc và nhật ký mọi thao tác duyệt/hiệu chỉnh. |
+| **Thử nghiệm mô hình** | `ModelExperiments`, `ExperimentPredictions` | FK Cascade `ExperimentID` | Lưu metric thực nghiệm và từng dòng dự đoán mẫu phục vụ so sánh Baseline vs LLM & phân tích lỗi. |
+| **Cấu hình & Nhật ký** | `AspectCategories`, `SystemSettings`, `ActivityLogs` | `AspectCode` UNIQUE (9 mã chuẩn VN-MSASar v3), `SettingKey` PK | Taxonomy khía cạnh, thiết lập vận hành cơ bản (`DefaultAnalysisMethod`, `MaxBatchSize`) và nhật ký hoạt động. |
 
 ---
 
@@ -542,7 +542,7 @@ erDiagram
 | **Manager / Admin** | `/profile` | Thông tin cá nhân | Cập nhật họ tên/email và đổi mật khẩu. |
 
 **Chuẩn giao diện & Kiểm chứng tự động (UI Harness):**  
-Toàn bộ giao diện tuân thủ [UI_DESIGN_CONSTITUTION.md](file:///D:/DA/DATN/harness/UI_DESIGN_CONSTITUTION.md) (bảng màu Fine-Dining Luxury: Warm Ivory `#f6f4ef`, Obsidian `#121821`, Champagne Gold `#c59d5f`, Emerald `#1f6f5b`, Burgundy `#9f2b3a`; cặp font `Playfair Display` + `Be Vietnam Pro`; icon SVG nét mảnh `AppIcon.vue`; animation GPU hỗ trợ `prefers-reduced-motion`) và được kiểm chứng tự động qua 11 tiêu chí nghiệm thu bằng lệnh `npm run verify:ui` ([UI_ACCEPTANCE_SPECS.md](file:///D:/DA/DATN/docs/UI_ACCEPTANCE_SPECS.md)).
+Toàn bộ giao diện tuân thủ [UI_DESIGN_CONSTITUTION.md](../harness/UI_DESIGN_CONSTITUTION.md) (bảng màu Fine-Dining Luxury: Warm Ivory `#f6f4ef`, Obsidian `#121821`, Champagne Gold `#c59d5f`, Emerald `#1f6f5b`, Burgundy `#9f2b3a`; cặp font `Playfair Display` + `Be Vietnam Pro`; icon SVG nét mảnh `AppIcon.vue`; animation GPU hỗ trợ `prefers-reduced-motion`) và được kiểm chứng tự động qua 11 tiêu chí nghiệm thu bằng lệnh `npm run verify:ui` ([UI_ACCEPTANCE_SPECS.md](UI_ACCEPTANCE_SPECS.md)).
 
 ### 7.1. Minh họa Giao diện thực tế của hệ thống
 

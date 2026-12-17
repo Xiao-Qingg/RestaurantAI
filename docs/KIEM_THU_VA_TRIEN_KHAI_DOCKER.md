@@ -10,13 +10,13 @@ Hệ thống giữ nguyên kiến trúc **4 thành phần chính + 1 container k
 
 | Service trong `docker-compose.yml` | Công nghệ | Cổng | Vai trò & Healthcheck |
 | :--- | :--- | :--- | :--- |
-| `db` | Microsoft SQL Server 2022 Express | `1433` | Lưu trữ 21 bảng nghiệp vụ & AI (`sqldata` volume). Healthcheck qua `sqlcmd`. |
-| `db-init` | SQL Server Tools (chạy 1 lần) | — | Tự động chạy tuần tự 11 script `database/01_*.sql` → `11_*.sql` nếu CSDL chưa tồn tại. |
+| `db` | Microsoft SQL Server 2022 Express | `1433` | Lưu trữ 18 bảng nghiệp vụ & AI (`sqldata` volume). Healthcheck qua `sqlcmd`. |
+| `db-init` | SQL Server Tools (chạy 1 lần) | — | Tự động chạy tuần tự các script `database/01_*.sql` → `11_*.sql` nếu CSDL chưa tồn tại. |
 | `ai-service` | Python 3.12 + FastAPI + scikit-learn | `8000` | Phân tích ABSA (Baseline TF-IDF+LR & LLM API). Endpoint: `GET /health`. |
-| `backend` | ASP.NET Core 8 Web API | `5050` | Core API (Auth/RBAC, Thực đơn, Bàn, Đơn hàng, Khách hàng, Đánh giá, Hiệu chỉnh, Dashboard, Thử nghiệm). Endpoint: `GET /health`. |
+| `backend` | ASP.NET Core 8 Web API | `5050` | Core API (Auth/RBAC, Nhà hàng & Thực đơn, Đánh giá, Hiệu chỉnh AI, Dashboard, Thử nghiệm, Cấu hình). Endpoint: `GET /health`. |
 | `web` | Vue 3 (Vite build) + Nginx 1.27 | `80` | Phục vụ giao diện SPA và Reverse Proxy `/api/*`, `/swagger`, `/health`, `/ai-health`. |
 
-> **Thiết kế chịu lỗi (TC07):** Service `backend` **không** phụ thuộc cứng vào `ai-service` trong `depends_on`. Khi `ai-service` tạm dừng hoặc nâng cấp mô hình, toàn bộ nghiệp vụ vận hành nhà hàng (Quản lý bàn, Đơn hàng, Thực đơn, Khách hàng, Cổng khách hàng) vẫn hoạt động bình thường.
+> **Thiết kế chịu lỗi (TC07):** Service `backend` **không** phụ thuộc cứng vào `ai-service` trong `depends_on`. Khi `ai-service` tạm dừng hoặc nâng cấp mô hình, các chức năng nền tảng (Cổng khách hàng, Thực đơn, Hồ sơ nhà hàng, Xác thực) vẫn hoạt động bình thường.
 
 ---
 
@@ -41,7 +41,7 @@ curl http://localhost/ai-health
 ```
 
 - Giao diện Cổng khách hàng: `http://localhost/portal`
-- Giao diện Quản trị / Nhân viên: `http://localhost/login`
+- Giao diện Đăng nhập / Quản trị: `http://localhost/login`
 - Swagger API: `http://localhost/swagger`
 
 ### Bước 4: Sao lưu CSDL định kỳ (SQL Server)
@@ -58,12 +58,12 @@ docker exec datn-sqlserver /opt/mssql-tools18/bin/sqlcmd \
 | Mã | Kịch bản kiểm thử | Kết quả kỳ vọng |
 | :--- | :--- | :--- |
 | **TC01** | Khởi động & Healthcheck 3 service | Backend `/health` (`database: connected`), AI `/health` (`baseline_ready: true`), Frontend HTTP 200. |
-| **TC02** | Đăng nhập & Phân quyền RBAC 4 vai trò | 4 tài khoản (`admin`, `manager1`, `staff1`, `customer1`) đăng nhập thành công; chặn `403 Forbidden` khi truy cập trái quyền. |
-| **TC03** | Quản lý Bàn ăn & Quy trình Đơn hàng | Staff xem sơ đồ bàn, tạo đơn mới, chuyển trạng thái `Pending → Preparing → Completed`. |
+| **TC02** | Đăng nhập & Phân quyền RBAC 3 vai trò | 3 tài khoản (`admin`, `manager1`, `customer1`) đăng nhập thành công; chặn `403 Forbidden` khi truy cập trái quyền. |
+| **TC03** | Quản lý Nhà hàng & Thực đơn | Manager thêm mới, cập nhật và xóa món ăn trên thực đơn thành công. |
 | **TC04** | Khách hàng gửi đánh giá & AI phân tích ABSA | Khách gửi đánh giá qua `/api/customer/reviews`, hệ thống tự động gọi AI gán nhãn khía cạnh & cảm xúc. |
 | **TC05** | Chống trùng lặp & Sửa nội dung sau phân tích | Gửi trùng cùng ngày trả `409 Conflict`; sửa nội dung đã phân tích chuyển sang `NeedsReanalysis`. |
 | **TC06** | Kiểm duyệt, Hiệu chỉnh kết quả AI & Phản hồi | Manager phân tích lại, xác nhận nhãn hiệu lực (bảo toàn nhãn AI gốc) và gửi phản hồi cho khách hàng. |
-| **TC07** | **Chịu lỗi khi dừng AI Service** | Dừng `ai-service` (`docker compose stop ai-service`), xác minh `/health`, quản lý bàn và tạo đơn hàng vẫn trả `200 OK`. |
+| **TC07** | **Chịu lỗi khi dừng AI Service** | Dừng `ai-service` (`docker compose stop ai-service`), xác minh `/health`, Cổng khách hàng và Quản lý thực đơn vẫn trả `200 OK`. |
 | **TC08** | Dashboard thống kê & So sánh mô hình AI | Manager xem tổng quan KPI/tỷ lệ cảm xúc và danh sách kết quả thực nghiệm VN-MSASar v3. |
 
 ### Chạy kiểm thử tự động toàn bộ TC01–TC08:

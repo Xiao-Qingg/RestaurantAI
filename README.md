@@ -68,17 +68,13 @@ D:\DA\DATN
 │   ├── 06_customer_role.sql    # Vai trò Customer & quyền khách hàng
 │   └── 07_rating_and_replies.sql       # Cột Rating (1-5★) & bảng ReviewReplies
 ├── frontend/                   # Vue 3 + Vite + Pinia + Vue Router + ECharts
-│   ├── public/images/          # 7 ảnh minh họa (1 hero không gian + 6 món ăn)
+│   ├── public/images/          # 16 ảnh minh họa (1 hero không gian + 15 ảnh món ăn)
 │   └── src/                    # Views (CustomerPortal, Dashboard, Reviews, Corrections, ...)
-├── harness/                    # Harness Engineering & Kiểm chứng UI tự động
-│   ├── UI_DESIGN_CONSTITUTION.md
-│   ├── LESSONS_LEARNED.md
-│   ├── specs/ui-acceptance-specs.json
-│   ├── reports/latest-verification.json
-│   └── verify-ui.mjs           # Chạy qua `npm run verify:ui` (11 specs / 4 vòng)
-├── vn_msa_sar_v3/              # Bộ dữ liệu gốc phamluan/vn_msa_sar_v3 (parquet)
-├── docs/                       # Tài liệu nghiệp vụ, specs nghiệm thu, CSV mẫu & báo cáo dataset
-└── download_dataset.py         # Script tải VN-MSASar v3 từ Hugging Face
+├── harness/                    # Kiểm chứng giao diện tự động (`npm run verify:ui`)
+├── tests/                      # Kiểm thử tích hợp TC01–TC08 (`run-tc01-tc08.mjs`) & k6 (`load-test-k6.js`)
+├── docs/                       # Thiết kế hệ thống, đề cương, ảnh giao diện & hướng dẫn Docker
+├── docker-compose.yml          # Đóng gói triển khai toàn hệ thống (SQL Server, AI, API, Nginx)
+└── .env.example                # Mẫu biến môi trường triển khai
 ```
 
 ---
@@ -156,7 +152,7 @@ npm run dev
 
 ## 6. Lệnh CLI huấn luyện, thử nghiệm & kiểm thử UI Harness
 
-### Huấn luyện & đánh giá mô hình AI (tách khỏi giao diện web)
+### Huấn luyện & đánh giá mô hình AI (CLI)
 ```powershell
 cd D:\DA\DATN\ai-service
 .\.venv\Scripts\python.exe scripts\prepare_vn_msasar.py
