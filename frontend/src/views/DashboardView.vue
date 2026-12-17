@@ -9,7 +9,7 @@
     </div>
 
     <div class="card">
-      <div class="toolbar">
+      <div class="toolbar" style="margin-bottom:0;">
         <select v-model="filters.dataOrigin" class="select" @change="loadData">
           <option value="">Tất cả nguồn dữ liệu</option>
           <option value="Operational">Vận hành (Operational)</option>
@@ -27,10 +27,6 @@
         </select>
         <input v-model="filters.fromDate" type="date" class="input" title="Lọc từ ngày" @change="loadData" />
         <button class="btn" @click="loadData">Làm mới</button>
-      </div>
-      <div class="alert alert-info" style="margin-bottom:0;">
-        <strong>Định nghĩa chỉ số tỷ lệ cảm xúc (Module 6):</strong>
-        {{ data?.metricDefinition }}
       </div>
     </div>
 

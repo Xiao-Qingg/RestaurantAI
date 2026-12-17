@@ -10,12 +10,6 @@
     <div v-if="notice" class="alert alert-success">{{ notice }}</div>
     <div v-if="errorMsg" class="alert alert-error">{{ errorMsg }}</div>
 
-    <div class="alert alert-info">
-      <strong>Quy trình thử nghiệm (Module 8):</strong> Huấn luyện và đánh giá chạy qua script CLI độc lập
-      (<code>ai-service/scripts/train_baseline.py</code> &amp; <code>run_experiment.py</code>);
-      kết quả metric và <b>dự đoán chi tiết từng mẫu (ExperimentPredictions)</b> được lưu vào CSDL để đối chiếu tại đây.
-    </div>
-
     <!-- KHỐI 1: SO SÁNH 2 THỬ NGHIỆM -->
     <div class="card">
       <div class="compare-bar">

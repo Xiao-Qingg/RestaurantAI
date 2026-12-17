@@ -53,12 +53,12 @@
     </div>
 
     <div v-if="tab === 'matrix' && matrix" class="card">
-      <h3 class="card-title">Ma trận phân quyền chính thức (Module 1)</h3>
+      <h3 class="card-title">Ma trận phân quyền hệ thống</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Module</th>
+              <th>Phân hệ</th>
               <th>Mã quyền</th>
               <th>Mô tả chức năng</th>
               <th v-for="r in matrix.roles" :key="r.roleID" style="text-align:center;">{{ r.roleName }} ({{ r.roleCode }})</th>

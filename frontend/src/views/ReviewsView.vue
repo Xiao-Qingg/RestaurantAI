@@ -123,7 +123,7 @@
       <div class="modal-box" style="max-width:560px;">
         <h3 style="margin-top:0;">{{ editingReview ? 'Sửa nội dung đánh giá' : 'Thêm đánh giá mới' }}</h3>
         <div v-if="editingReview && editingReview.officialAnalysisID" class="alert alert-warn">
-          Lưu ý (Module 3): Nếu thay đổi nội dung đánh giá sau khi đã phân tích, hệ thống sẽ đánh dấu bản phân tích cũ là <b>Outdated</b> và chuyển trạng thái sang <b>NeedsReanalysis</b>.
+          Lưu ý: Nếu thay đổi nội dung đánh giá sau khi đã phân tích, hệ thống sẽ đánh dấu bản phân tích cũ là <b>Outdated</b> và chuyển trạng thái sang <b>NeedsReanalysis</b>.
         </div>
         <div class="form-group">
           <label>Nội dung đánh giá</label>
@@ -165,7 +165,7 @@
         <h3 style="margin-top:0;">Import đánh giá hàng loạt từ CSV (2 bước)</h3>
         <p style="color:var(--muted);font-size:13px;">
           File CSV cần có cột <code>review_text</code> (hoặc <code>text</code>), tùy chọn <code>review_date</code>, <code>source</code>, <code>external_review_key</code>.
-          Hệ thống sẽ kiểm tra hợp lệ, dòng rỗng và chống trùng lặp (BR01) trước khi xác nhận lưu.
+          Hệ thống sẽ kiểm tra hợp lệ, dòng rỗng và chống trùng lặp trước khi xác nhận lưu.
         </p>
         <div class="grid-2">
           <div class="form-group">
@@ -298,7 +298,7 @@
           </div>
 
           <div v-if="parseSentences(a.sentencesJson).length" style="font-size:12.5px;margin-bottom:8px;">
-            <strong>Câu đã tách (Module 4):</strong>
+            <strong>Câu đã tách:</strong>
             <ol style="margin:4px 0 0 18px;padding:0;">
               <li v-for="(s, idx) in parseSentences(a.sentencesJson)" :key="idx">{{ s }}</li>
             </ol>
