@@ -18,10 +18,7 @@ const routes = [
   { path: '/portal/reviews/:id', name: 'portal-review-detail', component: CustomerPortalView, meta: { public: true, standalone: true } },
   {
     path: '/',
-    redirect: () => {
-      const auth = useAuthStore()
-      return auth.isAuthenticated && !auth.isCustomer ? '/dashboard' : '/portal'
-    }
+    redirect: '/portal'
   },
   { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { staffOnly: true, permission: 'dashboard.view' } },
   { path: '/reviews', name: 'reviews', component: ReviewsView, meta: { staffOnly: true, permission: 'reviews.view', roles: ['Manager'] } },
