@@ -129,7 +129,7 @@ a {
   color: #0f172a;
 }
 
-.nav-item.router-link-active {
+.nav-item.router-link-exact-active {
   background: linear-gradient(135deg, #fffbeb, #fef3c7);
   color: #92400e;
   font-weight: 700;
@@ -139,14 +139,15 @@ a {
 
 .nav-item-portal {
   margin-top: 8px;
-  border: 1px dashed #fcd34d;
-  color: #b45309;
-  background: #fffbeb;
+  border-top: 1px solid #f1f5f9;
+  border-radius: 10px;
+  color: #475569;
+  background: transparent;
 }
 
 .nav-item-portal:hover {
-  background: #fef3c7;
-  color: #78350f;
+  background: #f8fafc;
+  color: #0f172a;
 }
 
 .sidebar-footer {

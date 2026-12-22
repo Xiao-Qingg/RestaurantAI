@@ -24,12 +24,12 @@ const routes = [
     }
   },
   { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { staffOnly: true, permission: 'dashboard.view' } },
-  { path: '/reviews', name: 'reviews', component: ReviewsView, meta: { staffOnly: true, permission: 'reviews.view' } },
-  { path: '/corrections', name: 'corrections', component: CorrectionsView, meta: { staffOnly: true, permission: 'corrections.review' } },
-  { path: '/restaurants', name: 'restaurants', component: RestaurantsView, meta: { staffOnly: true } },
+  { path: '/reviews', name: 'reviews', component: ReviewsView, meta: { staffOnly: true, permission: 'reviews.view', roles: ['Manager'] } },
+  { path: '/corrections', name: 'corrections', component: CorrectionsView, meta: { staffOnly: true, permission: 'corrections.review', roles: ['Manager'] } },
+  { path: '/restaurants', name: 'restaurants', component: RestaurantsView, meta: { staffOnly: true, roles: ['Manager'] } },
   { path: '/experiments', name: 'experiments', component: ExperimentsView, meta: { staffOnly: true, permission: 'experiments.view' } },
-  { path: '/users', name: 'users', component: UsersView, meta: { staffOnly: true, permission: 'users.manage' } },
-  { path: '/config', name: 'config', component: ConfigView, meta: { staffOnly: true, permission: 'config.view' } },
+  { path: '/users', name: 'users', component: UsersView, meta: { staffOnly: true, permission: 'users.manage', roles: ['Admin'] } },
+  { path: '/config', name: 'config', component: ConfigView, meta: { staffOnly: true, permission: 'config.manage', roles: ['Admin'] } },
   { path: '/profile', name: 'profile', component: ProfileView, meta: { staffOnly: true } }
 ]
 
@@ -48,6 +48,9 @@ router.beforeEach((to) => {
   }
   if (to.meta.staffOnly && auth.isCustomer) {
     return { name: 'portal' }
+  }
+  if (to.meta.roles && !to.meta.roles.includes(auth.user?.roleCode)) {
+    return { name: 'dashboard' }
   }
   if (to.meta.permission && !auth.hasPermission(to.meta.permission)) {
     return { name: 'dashboard' }

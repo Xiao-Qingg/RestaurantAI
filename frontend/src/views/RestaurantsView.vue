@@ -206,7 +206,7 @@ import { useAuthStore } from '../stores/auth'
 import PaginationBar from '../components/PaginationBar.vue'
 
 const auth = useAuthStore()
-const canEditProfile = computed(() => auth.hasPermission('restaurants.manage'))
+const canEditProfile = computed(() => auth.hasPermission('restaurants.manage') || auth.hasPermission('reviews.manage'))
 const canManageMenu = computed(() => auth.hasPermission('restaurants.manage') || auth.hasPermission('reviews.manage'))
 
 const activeTab = ref('menu')

@@ -10,19 +10,30 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Điều hướng chính">
-        <div class="nav-section-label">Tổng quan &amp; Nhà hàng</div>
-        <router-link v-if="auth.hasPermission('dashboard.view')" to="/dashboard" class="nav-item"><AppIcon name="dashboard" /> Dashboard &amp; Báo cáo</router-link>
-        <router-link to="/restaurants" class="nav-item"><AppIcon name="store" /> Nhà hàng &amp; Thực đơn</router-link>
+        <!-- Menu dành riêng cho Quản trị viên (Admin) -->
+        <template v-if="auth.isAdmin">
+          <div class="nav-section-label">Quản trị Hệ thống</div>
+          <router-link to="/dashboard" class="nav-item"><AppIcon name="dashboard" /> Dashboard hệ thống</router-link>
+          <router-link to="/users" class="nav-item"><AppIcon name="users" /> Tài khoản &amp; Phân quyền</router-link>
+          <router-link to="/config" class="nav-item"><AppIcon name="settings" /> Cấu hình AI &amp; Nhật ký</router-link>
+          <router-link to="/experiments" class="nav-item"><AppIcon name="flask" /> Quản lý thử nghiệm</router-link>
+          <router-link to="/profile" class="nav-item"><AppIcon name="user" /> Thông tin cá nhân</router-link>
+        </template>
 
-        <div class="nav-section-label">Đánh giá &amp; Phân tích AI</div>
-        <router-link v-if="auth.hasPermission('reviews.view')" to="/reviews" class="nav-item"><AppIcon name="message" /> Đánh giá &amp; Import CSV</router-link>
-        <router-link v-if="auth.hasPermission('corrections.review')" to="/corrections" class="nav-item"><AppIcon name="check" /> Kiểm duyệt &amp; Hiệu chỉnh AI</router-link>
-        <router-link v-if="auth.hasPermission('experiments.view')" to="/experiments" class="nav-item"><AppIcon name="flask" /> Thử nghiệm &amp; Mô hình AI</router-link>
+        <!-- Menu dành riêng cho Quản lý nhà hàng (Manager) -->
+        <template v-else>
+          <div class="nav-section-label">Quản lý Nhà hàng</div>
+          <router-link to="/dashboard" class="nav-item"><AppIcon name="dashboard" /> Dashboard &amp; Báo cáo</router-link>
+          <router-link to="/restaurants" class="nav-item"><AppIcon name="store" /> Nhà hàng &amp; Thực đơn</router-link>
 
-        <div class="nav-section-label">Quản trị hệ thống</div>
-        <router-link v-if="auth.hasPermission('users.manage')" to="/users" class="nav-item"><AppIcon name="users" /> Tài khoản &amp; Phân quyền</router-link>
-        <router-link v-if="auth.hasPermission('config.view')" to="/config" class="nav-item"><AppIcon name="settings" /> Cấu hình AI &amp; Nhật ký</router-link>
-        <router-link to="/profile" class="nav-item"><AppIcon name="user" /> Thông tin cá nhân</router-link>
+          <div class="nav-section-label">Đánh giá &amp; Phân tích AI</div>
+          <router-link to="/reviews" class="nav-item"><AppIcon name="message" /> Đánh giá &amp; Import CSV</router-link>
+          <router-link to="/corrections" class="nav-item"><AppIcon name="check" /> Kiểm duyệt &amp; Hiệu chỉnh AI</router-link>
+          <router-link to="/experiments" class="nav-item"><AppIcon name="flask" /> Thử nghiệm mô hình</router-link>
+
+          <div class="nav-section-label">Cá nhân</div>
+          <router-link to="/profile" class="nav-item"><AppIcon name="user" /> Thông tin cá nhân</router-link>
+        </template>
 
         <router-link to="/portal" class="nav-item nav-item-portal">
           <AppIcon name="globe" /> Mở Cổng Khách hàng
