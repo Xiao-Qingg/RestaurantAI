@@ -35,11 +35,13 @@
               {{ aiStatus.baselineReady ? 'Sẵn sàng' : 'Chưa tải' }}
             </span>
           </div>
-          <div class="kpi-sub">{{ aiStatus.baselineVersion || '—' }}</div>
+          <div class="kpi-sub">TF-IDF + Logistic Regression • {{ aiStatus.baselineVersion || '—' }}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Nhà cung cấp LLM</div>
-          <div style="margin-top:6px;font-weight:700;">{{ aiStatus.llmProvider || '—' }} / {{ aiStatus.llmModel || '—' }}</div>
+          <div style="margin-top:6px;font-weight:700;text-transform:capitalize;">
+            {{ aiStatus.llmProvider || '—' }} <span style="font-weight:500;color:var(--muted);text-transform:none;">/ {{ aiStatus.llmModel || '—' }}</span>
+          </div>
           <div class="kpi-sub">Prompt: {{ aiStatus.promptVersion || '—' }}</div>
         </div>
         <div class="kpi-card">
@@ -49,7 +51,7 @@
               {{ aiStatus.llmApiKeyConfigured ? 'Đã cấu hình (Configured)' : 'Chưa cấu hình Key' }}
             </span>
           </div>
-          <div class="kpi-sub">{{ aiStatus.allowMockFallback ? 'Cho phép Mock Fallback khi test' : 'Yêu cầu key thực' }}</div>
+          <div class="kpi-sub">{{ aiStatus.allowMockFallback ? 'Cho phép Mock Fallback khi test' : 'Chỉ gọi API thực tế' }}</div>
         </div>
       </div>
     </div>

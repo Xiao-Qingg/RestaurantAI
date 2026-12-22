@@ -101,7 +101,18 @@ public class ConfigController : ControllerBase
             return Forbid();
 
         var status = await _aiClient.GetStatusAsync();
-        return Ok(status);
+        return Ok(new
+        {
+            serviceReachable = status.ServiceReachable,
+            baselineReady = status.BaselineReady,
+            baselineVersion = status.BaselineVersion,
+            llmProvider = status.LlmProvider,
+            llmModel = status.LlmModel,
+            llmApiKeyConfigured = status.LlmApiKeyConfigured,
+            allowMockFallback = status.AllowMockFallback,
+            promptVersion = status.PromptVersion,
+            errorMessage = status.ErrorMessage
+        });
     }
 
     [HttpGet("logs")]
