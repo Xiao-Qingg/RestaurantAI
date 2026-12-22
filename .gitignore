@@ -48,5 +48,6 @@ ai-service/models/
 Thumbs.db
 *.log
 .logs/
+.deploy/
 .vs/
 .idea/

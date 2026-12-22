@@ -11,8 +11,19 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var dbProvider = builder.Configuration["Database:Provider"] ?? "SqlServer";
+var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? (dbProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase)
+        ? "Data Source=data/restaurant_ai.db"
+        : string.Empty);
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (dbProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+        options.UseSqlite(connStr);
+    else
+        options.UseSqlServer(connStr);
+});
 
 builder.Services.AddScoped<CurrentUserService>();
 
@@ -56,6 +67,8 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (dbProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+        await db.Database.EnsureCreatedAsync();
     await DbInitializer.SeedAsync(db);
 }
 
@@ -63,6 +76,8 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseCors("FrontendPolicy");
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -73,6 +88,7 @@ app.MapGet("/health", async (AppDbContext db) =>
     {
         status = dbConnected ? "ok" : "degraded",
         service = "restaurant-ai-api",
+        provider = dbProvider,
         database = dbConnected ? "connected" : "disconnected",
         timestampUtc = DateTime.UtcNow
     };
@@ -80,5 +96,6 @@ app.MapGet("/health", async (AppDbContext db) =>
 }).AllowAnonymous();
 
 app.MapControllers();
+app.MapFallbackToFile("index.html");
 
 app.Run();
