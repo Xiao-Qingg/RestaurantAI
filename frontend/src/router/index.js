@@ -13,13 +13,9 @@ import ConfigView from '../views/ConfigView.vue'
 import ProfileView from '../views/ProfileView.vue'
 
 const routes = [
+  { path: '/', name: 'home', component: CustomerPortalView, meta: { public: true, standalone: true } },
+  { path: '/danh-gia/:id', name: 'review-detail', component: CustomerPortalView, meta: { public: true, standalone: true } },
   { path: '/login', name: 'login', component: LoginView, meta: { public: true, standalone: true } },
-  { path: '/portal', name: 'portal', component: CustomerPortalView, meta: { public: true, standalone: true } },
-  { path: '/portal/reviews/:id', name: 'portal-review-detail', component: CustomerPortalView, meta: { public: true, standalone: true } },
-  {
-    path: '/',
-    redirect: '/portal'
-  },
   { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { staffOnly: true, permission: 'dashboard.view' } },
   { path: '/reviews', name: 'reviews', component: ReviewsView, meta: { staffOnly: true, permission: 'reviews.view', roles: ['Manager'] } },
   { path: '/corrections', name: 'corrections', component: CorrectionsView, meta: { staffOnly: true, permission: 'corrections.review', roles: ['Manager'] } },
@@ -41,10 +37,10 @@ router.beforeEach((to) => {
     return { name: 'login' }
   }
   if (to.name === 'login' && auth.isAuthenticated) {
-    return auth.isCustomer ? { name: 'portal' } : { name: 'dashboard' }
+    return auth.isCustomer ? { name: 'home' } : { name: 'dashboard' }
   }
   if (to.meta.staffOnly && auth.isCustomer) {
-    return { name: 'portal' }
+    return { name: 'home' }
   }
   if (to.meta.roles && !to.meta.roles.includes(auth.user?.roleCode)) {
     return { name: 'dashboard' }

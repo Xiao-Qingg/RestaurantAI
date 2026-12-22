@@ -610,7 +610,7 @@ function reviewDish(dish) {
 async function clearSelectedDishAndBackToMenu() {
   selectedDish.value = null
   section.value = 'home'
-  if (route.params.id) router.replace('/portal')
+  if (route.params.id) router.replace('/')
   await nextTick()
   const el = document.getElementById('menu-section')
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -639,7 +639,7 @@ function goSection(sec) {
   section.value = sec
   if (sec !== 'detail') reviewDetail.value = null
   window.scrollTo({ top: 0, behavior: 'smooth' })
-  if (route.params.id) router.replace('/portal')
+  if (route.params.id) router.replace('/')
 }
 
 async function applyPublicFilters() {

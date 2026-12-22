@@ -103,7 +103,7 @@ function Ensure-BackendApi {
 }
 
 function Ensure-FrontendWeb {
-    if (Test-HttpOk "http://localhost:5173/portal") {
+    if (Test-HttpOk "http://localhost:5173/") {
         return $true
     }
     $nodeModules = Join-Path $FrontendDir "node_modules"
@@ -122,7 +122,7 @@ function Ensure-FrontendWeb {
         -RedirectStandardOutput $feOut `
         -RedirectStandardError $feErr | Out-Null
 
-    return (Wait-HttpOk "http://localhost:5173/portal" 25 "Frontend Web")
+    return (Wait-HttpOk "http://localhost:5173/" 25 "Frontend Web")
 }
 
 Write-Host ""
@@ -166,7 +166,7 @@ if (Test-HttpOk "http://localhost:5050/health") {
 
 # 4. Frontend Web
 Write-Host "[4/4] Kiểm tra Frontend Web (Vue 3 - port 5173)..." -ForegroundColor White
-if (Test-HttpOk "http://localhost:5173/portal") {
+if (Test-HttpOk "http://localhost:5173/") {
     Write-Host "  [OK] Frontend Web đang chạy sẵn (http://localhost:5173)" -ForegroundColor Green
 } else {
     Ensure-FrontendWeb | Out-Null
@@ -175,7 +175,7 @@ if (Test-HttpOk "http://localhost:5173/portal") {
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host "  HỆ THỐNG ĐÃ SẴN SÀNG HOẠT ĐỘNG!                           " -ForegroundColor Green
-Write-Host "  • Cổng Khách hàng : http://localhost:5173/portal          " -ForegroundColor White
+Write-Host "  • Cổng Khách hàng : http://localhost:5173/          " -ForegroundColor White
 Write-Host "  • Đăng nhập Quản lý: http://localhost:5173/login          " -ForegroundColor White
 Write-Host "  • Swagger API     : http://localhost:5050/swagger         " -ForegroundColor White
 Write-Host "  • AI Service Docs : http://127.0.0.1:8000/docs            " -ForegroundColor White
@@ -184,7 +184,7 @@ Write-Host "  Tài khoản: admin/Admin@123 | manager1/Manager@123 | lethaovy/Cu
 Write-Host "============================================================" -ForegroundColor Green
 
 if (-not $NoBrowser) {
-    Start-Process "http://localhost:5173/portal" | Out-Null
+    Start-Process "http://localhost:5173/" | Out-Null
 }
 
 if ($KeepAlive) {
@@ -193,6 +193,6 @@ if ($KeepAlive) {
         Start-Sleep -Seconds 12
         if (-not (Test-HttpOk "http://127.0.0.1:8000/health")) { Ensure-AiService | Out-Null }
         if (-not (Test-HttpOk "http://localhost:5050/health")) { Ensure-BackendApi | Out-Null }
-        if (-not (Test-HttpOk "http://localhost:5173/portal")) { Ensure-FrontendWeb | Out-Null }
+        if (-not (Test-HttpOk "http://localhost:5173/")) { Ensure-FrontendWeb | Out-Null }
     }
 }

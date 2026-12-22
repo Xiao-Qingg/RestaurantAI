@@ -37,7 +37,7 @@
           <router-link to="/profile" class="nav-item"><AppIcon name="user" /> Thông tin cá nhân</router-link>
         </template>
 
-        <router-link to="/portal" class="nav-item nav-item-portal">
+        <router-link to="/" class="nav-item nav-item-portal">
           <AppIcon name="globe" /> Mở Cổng Khách hàng
         </router-link>
       </nav>

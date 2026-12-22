@@ -20,7 +20,7 @@
           <span class="badge badge-warn" style="margin-bottom:6px;">{{ profile.category || 'Ẩm thực Việt Nam' }}</span>
           <h3 class="font-serif" style="margin:0;font-size:26px;font-weight:700;">{{ profile.name }}</h3>
         </div>
-        <router-link to="/portal" class="btn btn-primary btn-sm">Xem Cổng Khách hàng →</router-link>
+        <router-link to="/" class="btn btn-primary btn-sm">Xem Trang chủ →</router-link>
       </div>
     </div>
 

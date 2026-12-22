@@ -113,7 +113,7 @@
       </form>
 
       <div class="login-footer">
-        <router-link to="/portal" class="login-back-link">
+        <router-link to="/" class="login-back-link">
           ← Quay lại Cổng Khách hàng
         </router-link>
       </div>
@@ -141,7 +141,7 @@ async function handleLogin() {
   error.value = ''
   try {
     const data = await auth.login(username.value, password.value)
-    router.push(data.user?.roleCode === 'Customer' ? '/portal' : '/dashboard')
+    router.push(data.user?.roleCode === 'Customer' ? '/' : '/dashboard')
   } catch (err) {
     error.value = err.response?.data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại.'
   } finally {
@@ -154,7 +154,7 @@ async function handleRegister() {
   error.value = ''
   try {
     await auth.register(reg)
-    router.push('/portal')
+    router.push('/')
   } catch (err) {
     error.value = err.response?.data?.message || 'Đăng ký thất bại.'
   } finally {
