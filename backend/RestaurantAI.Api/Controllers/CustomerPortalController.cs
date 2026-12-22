@@ -47,19 +47,19 @@ public class CustomerPortalController : ControllerBase
 
         var services = new[]
         {
-            new { title = "Phục vụ tại bàn & Gia đình", icon = "🍽️", description = "Không gian ấm cúng, nhân viên phục vụ chu đáo cho bữa ăn gia đình và tiếp khách." },
-            new { title = "Phòng riêng & Tiệc nhóm", icon = "🏮", description = "Có khu vực phòng riêng yên tĩnh phù hợp họp mặt, sinh nhật và đối tác." },
-            new { title = "Nguyên liệu tươi mỗi ngày", icon = "🌿", description = "Tuyển chọn nguyên liệu sạch, chế biến trong ngày đảm bảo hương vị truyền thống." },
-            new { title = "Lắng nghe & Phục vụ tận tâm", icon = "💬", description = "Mọi chia sẻ của thực khách đều được đội ngũ quản lý nhà hàng trân trọng tiếp nhận và phản hồi." }
+            new { title = "Phục vụ tại bàn & Gia đình", icon = "01", description = "Không gian ấm cúng, nhân viên phục vụ chu đáo cho bữa ăn gia đình và tiếp khách." },
+            new { title = "Phòng riêng & Tiệc nhóm", icon = "02", description = "Có khu vực phòng riêng yên tĩnh phù hợp họp mặt, sinh nhật và đối tác." },
+            new { title = "Nguyên liệu tươi mỗi ngày", icon = "03", description = "Tuyển chọn nguyên liệu sạch, chế biến trong ngày đảm bảo hương vị truyền thống." },
+            new { title = "Lắng nghe & Phục vụ tận tâm", icon = "04", description = "Mọi chia sẻ của thực khách đều được đội ngũ quản lý nhà hàng trân trọng tiếp nhận và phản hồi." }
         };
 
         var quickFacts = new[]
         {
-            new { icon = "🕒", label = "Giờ mở cửa", value = string.IsNullOrWhiteSpace(r.OpeningHours) ? "09:00 – 22:30 (Hằng ngày)" : r.OpeningHours },
-            new { icon = "🍲", label = "Phong cách", value = string.IsNullOrWhiteSpace(r.Category) ? "Ẩm thực Việt Nam 3 miền" : r.Category },
-            new { icon = "🪑", label = "Sức chứa", value = "120 khách • 3 phòng riêng" },
-            new { icon = "💰", label = "Mức giá tham khảo", value = "75.000đ – 380.000đ / món" },
-            new { icon = "👨‍👩‍👧‍👦", label = "Phù hợp cho", value = "Gia đình, tiếp khách & tiệc nhóm" }
+            new { icon = "—", label = "Giờ mở cửa", value = string.IsNullOrWhiteSpace(r.OpeningHours) ? "09:00 – 22:30 (Hằng ngày)" : r.OpeningHours },
+            new { icon = "—", label = "Phong cách", value = string.IsNullOrWhiteSpace(r.Category) ? "Ẩm thực Việt Nam 3 miền" : r.Category },
+            new { icon = "—", label = "Sức chứa", value = "120 khách • 3 phòng riêng" },
+            new { icon = "—", label = "Mức giá tham khảo", value = "75.000đ – 380.000đ / món" },
+            new { icon = "—", label = "Phù hợp cho", value = "Gia đình, tiếp khách & tiệc nhóm" }
         };
 
         var spaces = new[]
