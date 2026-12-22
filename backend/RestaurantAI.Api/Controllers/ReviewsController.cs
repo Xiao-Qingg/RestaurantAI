@@ -79,6 +79,9 @@ public class ReviewsController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20)
     {
+        if (!_current.HasPermission(User, "reviews.view"))
+            return Forbid();
+
         var allowedIds = await _current.GetAllowedRestaurantIdsAsync(User);
         var query = _db.Reviews
             .Include(r => r.Restaurant)
@@ -175,6 +178,7 @@ public class ReviewsController : ControllerBase
                         .Select(e => (object)new
                         {
                             e.EffectiveLabelID,
+                            e.AspectID,
                             aspectCode = e.Aspect.AspectCode,
                             aspectName = e.Aspect.AspectName,
                             e.SentimentCode,
@@ -189,6 +193,9 @@ public class ReviewsController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetDetail(int id)
     {
+        if (!_current.HasPermission(User, "reviews.view"))
+            return Forbid();
+
         var review = await _db.Reviews
             .Include(r => r.Restaurant)
             .Include(r => r.Replies).ThenInclude(rp => rp.RepliedByUser)

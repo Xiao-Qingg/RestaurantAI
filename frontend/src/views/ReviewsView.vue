@@ -53,21 +53,21 @@
           <option value="LLM">Phương pháp: LLM / API</option>
         </select>
         <button class="btn btn-primary btn-sm" :disabled="!selectedIds.length || analyzing" @click="runBatchAnalyze">
-          {{ analyzing ? 'Đang phân tích...' : '🤖 Phân tích AI hàng loạt' }}
+          {{ analyzing ? 'Đang phân tích...' : 'Phân tích AI hàng loạt' }}
         </button>
       </div>
 
       <div class="table-wrap">
-        <table>
+        <table class="reviews-table">
           <thead>
             <tr>
-              <th><input type="checkbox" :checked="allSelected" @change="toggleAll" /></th>
-              <th>Nguồn dữ liệu</th>
-              <th style="min-width:280px;">Nội dung đánh giá</th>
+              <th style="width:32px;"><input type="checkbox" :checked="allSelected" @change="toggleAll" /></th>
+              <th>Nguồn</th>
+              <th style="min-width:210px;">Nội dung đánh giá</th>
               <th>Ngày</th>
               <th>Trạng thái</th>
-              <th>Nhãn hiệu lực (Chính thức)</th>
-              <th>Thao tác</th>
+              <th>Nhãn hiệu lực</th>
+              <th style="text-align:right;width:130px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -100,12 +100,16 @@
                   </span>
                 </div>
               </td>
-              <td style="white-space:nowrap;">
-                <button class="btn btn-sm btn-primary" @click="openDetail(r.reviewID)">Chi tiết / AI</button>
-                <button class="btn btn-sm" style="margin-left:4px;" @click="openEdit(r)">Sửa</button>
-                <button class="btn btn-sm" style="margin-left:4px;" @click="toggleHide(r)">
-                  {{ r.recordStatus === 'Hidden' ? 'Khôi phục' : 'Ẩn' }}
-                </button>
+              <td style="text-align:right;">
+                <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+                  <button class="btn btn-sm btn-primary" style="width:100%;max-width:110px;" @click="openDetail(r.reviewID)">Chi tiết / AI</button>
+                  <div style="display:flex;gap:4px;">
+                    <button class="btn btn-sm" @click="openEdit(r)">Sửa</button>
+                    <button class="btn btn-sm" @click="toggleHide(r)">
+                      {{ r.recordStatus === 'Hidden' ? 'Khôi phục' : 'Ẩn' }}
+                    </button>
+                  </div>
+                </div>
               </td>
             </tr>
           </tbody>

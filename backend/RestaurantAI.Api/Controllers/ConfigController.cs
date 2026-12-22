@@ -63,6 +63,9 @@ public class ConfigController : ControllerBase
     [HttpGet("settings")]
     public async Task<IActionResult> GetSettings()
     {
+        if (!_current.HasPermission(User, "config.view") && !_current.HasPermission(User, "config.manage"))
+            return Forbid();
+
         var list = await _db.SystemSettings.OrderBy(s => s.SettingKey).ToListAsync();
         return Ok(list);
     }
@@ -94,6 +97,9 @@ public class ConfigController : ControllerBase
     [HttpGet("ai-status")]
     public async Task<IActionResult> GetAiStatus()
     {
+        if (!_current.HasPermission(User, "config.view") && !_current.HasPermission(User, "config.manage"))
+            return Forbid();
+
         var status = await _aiClient.GetStatusAsync();
         return Ok(status);
     }

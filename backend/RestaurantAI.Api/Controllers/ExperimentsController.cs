@@ -56,6 +56,9 @@ public class ExperimentsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? method, [FromQuery] string? splitName)
     {
+        if (!_current.HasPermission(User, "experiments.view"))
+            return Forbid();
+
         var query = _db.ModelExperiments.AsQueryable();
         if (!string.IsNullOrWhiteSpace(method))
             query = query.Where(e => e.Method == method);
@@ -143,6 +146,9 @@ public class ExperimentsController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetDetail(int id, [FromQuery] bool onlyErrors = false)
     {
+        if (!_current.HasPermission(User, "experiments.view"))
+            return Forbid();
+
         var exp = await _db.ModelExperiments
             .Include(e => e.Predictions)
             .FirstOrDefaultAsync(e => e.ExperimentID == id);
@@ -189,6 +195,9 @@ public class ExperimentsController : ControllerBase
     [HttpGet("compare")]
     public async Task<IActionResult> Compare([FromQuery] int leftId, [FromQuery] int rightId)
     {
+        if (!_current.HasPermission(User, "experiments.view"))
+            return Forbid();
+
         var left = await _db.ModelExperiments.Include(e => e.Predictions).FirstOrDefaultAsync(e => e.ExperimentID == leftId);
         var right = await _db.ModelExperiments.Include(e => e.Predictions).FirstOrDefaultAsync(e => e.ExperimentID == rightId);
         if (left == null || right == null)

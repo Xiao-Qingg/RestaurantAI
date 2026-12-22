@@ -91,6 +91,9 @@ public class DashboardController : ControllerBase
         [FromQuery] DateTime? fromDate = null,
         [FromQuery] DateTime? toDate = null)
     {
+        if (!_current.HasPermission(User, "dashboard.view"))
+            return Forbid();
+
         var (reviews, pairs) = await LoadFilteredDataAsync(restaurantId, dataOrigin, method, dataMode, fromDate, toDate);
 
         int totalReviews = reviews.Count;
@@ -222,6 +225,9 @@ public class DashboardController : ControllerBase
         [FromQuery] DateTime? fromDate = null,
         [FromQuery] DateTime? toDate = null)
     {
+        if (!_current.HasPermission(User, "dashboard.view"))
+            return Forbid();
+
         var (reviews, pairs) = await LoadFilteredDataAsync(restaurantId, dataOrigin, method, dataMode, fromDate, toDate);
         var pairsByReview = pairs.GroupBy(p => p.ReviewID).ToDictionary(g => g.Key, g => g.ToList());
 
