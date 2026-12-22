@@ -1,6 +1,6 @@
 <template>
   <div class="login-page">
-    <img src="/images/hero-restaurant.jpg" alt="Không gian Nhà hàng Sen Việt" class="login-bg-img" />
+    <img src="/images/hero-restaurant.jpg?v=2" alt="Không gian Nhà hàng Sen Việt" class="login-bg-img" />
     <div class="login-overlay"></div>
 
     <div class="login-card">

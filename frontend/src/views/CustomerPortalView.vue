@@ -48,7 +48,7 @@
       <!-- ================================================================= -->
       <div v-if="section === 'home' && restaurant">
         <section class="hero-banner">
-          <img src="/images/hero-restaurant.jpg" alt="Không gian Nhà hàng Sen Việt" class="hero-bg-img" />
+          <img src="/images/hero-restaurant.jpg?v=2" alt="Không gian Nhà hàng Sen Việt" class="hero-bg-img" />
           <div class="hero-overlay"></div>
 
           <div class="hero-content">
@@ -213,7 +213,7 @@
       <!-- ================================================================= -->
       <div v-if="section === 'submit'" class="submit-layout">
         <div class="submit-side">
-          <img src="/images/hero-restaurant.jpg" alt="Nhà hàng Sen Việt" class="submit-side-img" />
+          <img src="/images/hero-restaurant.jpg?v=2" alt="Nhà hàng Sen Việt" class="submit-side-img" />
           <div class="submit-side-body">
             <h3>Ý kiến của bạn tạo nên chất lượng</h3>
             <p>
