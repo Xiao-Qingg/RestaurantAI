@@ -708,7 +708,10 @@ async function submitReview() {
 
 async function onLogout() {
   await auth.logout()
-  router.push('/login')
+  myReviews.value = []
+  selectedDish.value = null
+  activeTab.value = 'home'
+  router.push('/')
 }
 
 watch(() => route.params.id, async (newId) => {

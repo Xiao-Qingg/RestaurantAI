@@ -96,6 +96,6 @@ function getInitials(name) {
 
 async function onLogout() {
   await auth.logout()
-  router.push('/login')
+  router.push('/')
 }
 </script>
