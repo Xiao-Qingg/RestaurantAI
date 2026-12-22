@@ -647,6 +647,12 @@ public class ReviewsController : ControllerBase
         if (textCol == null)
             return BadRequest(new { message = "File CSV phải có cột nội dung ('review_text', 'text', hoặc 'content')." });
 
+        var dateCol = headers.FirstOrDefault(h => h is "review_date" or "reviewdate" or "date");
+        var srcCol = headers.FirstOrDefault(h => h == "source");
+        var keyCol = headers.FirstOrDefault(h => h is "external_review_key" or "externalreviewkey" or "review_id" or "id");
+        var seenExtKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seenHashDate = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         while (await csv.ReadAsync())
         {
             total++;
@@ -661,26 +667,36 @@ public class ReviewsController : ControllerBase
                 }
 
                 DateTime reviewDate = DateTime.UtcNow;
-                var dateCol = headers.FirstOrDefault(h => h is "review_date" or "reviewdate" or "date");
                 if (dateCol != null)
                 {
-                    var rawDate = csv.GetField(dateCol);
-                    if (!string.IsNullOrWhiteSpace(rawDate) && DateTime.TryParse(rawDate, out var parsedDate))
-                        reviewDate = parsedDate;
+                    var rawDate = csv.GetField(dateCol)?.Trim();
+                    if (!string.IsNullOrWhiteSpace(rawDate))
+                    {
+                        if (DateTime.TryParse(rawDate, out var parsedDate))
+                        {
+                            reviewDate = parsedDate;
+                        }
+                        else
+                        {
+                            failed++;
+                            errors.Add($"Dòng {total + 1}: Sai định dạng ngày ('{rawDate}').");
+                            continue;
+                        }
+                    }
                 }
 
-                var srcCol = headers.FirstOrDefault(h => h == "source");
                 var rowSource = (srcCol != null ? csv.GetField(srcCol)?.Trim() : null);
                 if (string.IsNullOrWhiteSpace(rowSource)) rowSource = defaultSource;
 
-                var keyCol = headers.FirstOrDefault(h => h is "external_review_key" or "externalreviewkey" or "review_id" or "id");
                 var extKey = keyCol != null ? csv.GetField(keyCol)?.Trim() : null;
                 if (string.IsNullOrWhiteSpace(extKey)) extKey = null;
 
                 var norm = TextHashHelper.NormalizeForHash(rawText);
                 var hash = TextHashHelper.ComputeSha256(norm);
+                var hashDateKey = $"{hash}|{reviewDate:yyyy-MM-dd}";
 
-                if (await IsDuplicateAsync(resolvedRestaurantId, hash, reviewDate, extKey))
+                bool isDupInFile = (extKey != null && !seenExtKeys.Add(extKey)) || !seenHashDate.Add(hashDateKey);
+                if (isDupInFile || await IsDuplicateAsync(resolvedRestaurantId, hash, reviewDate, extKey))
                 {
                     duplicate++;
                     continue;

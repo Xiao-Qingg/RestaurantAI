@@ -35,6 +35,9 @@ public class CorrectionsController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20)
     {
+        if (!_current.HasPermission(User, "corrections.review"))
+            return Forbid();
+
         var allowedIds = await _current.GetAllowedRestaurantIdsAsync(User);
         var query = _db.Reviews
             .Include(r => r.Restaurant)
@@ -102,6 +105,9 @@ public class CorrectionsController : ControllerBase
     [HttpGet("{analysisId:int}")]
     public async Task<IActionResult> GetAnalysisForCorrection(int analysisId)
     {
+        if (!_current.HasPermission(User, "corrections.review"))
+            return Forbid();
+
         var analysis = await _db.AIAnalyses
             .Include(a => a.Review).ThenInclude(r => r.Restaurant)
             .Include(a => a.Items).ThenInclude(i => i.Aspect)
@@ -355,6 +361,18 @@ public class CorrectionsController : ControllerBase
         if (label == null) return NotFound();
         if (!await _current.CanAccessRestaurantAsync(User, label.Analysis.Review.RestaurantID))
             return Forbid();
+
+        if (!await _db.AspectCategories.AnyAsync(a => a.AspectID == req.AspectID && a.IsActive))
+            return BadRequest(new { message = "Khía cạnh không tồn tại hoặc đã bị tắt." });
+
+        bool dup = await _db.EffectiveAnalysisLabels.AnyAsync(e =>
+            e.EffectiveLabelID != effectiveLabelId &&
+            e.AnalysisID == label.AnalysisID &&
+            !e.IsRemoved &&
+            e.AspectID == req.AspectID &&
+            e.SentimentCode == req.SentimentCode);
+        if (dup)
+            return Conflict(new { message = "Nhãn hiệu lực với cặp khía cạnh và cảm xúc này đã tồn tại (không ghi trùng)." });
 
         var actorId = _current.GetUserId(User);
         var oldAspectId = label.AspectID;

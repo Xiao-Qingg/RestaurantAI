@@ -131,11 +131,13 @@ public class AnalysesController : ControllerBase
             var currentOfficial = await _db.AIAnalyses
                 .FirstOrDefaultAsync(a => a.ReviewID == review.ReviewID && a.IsOfficial);
 
+            // BR04 (Module 6): Nếu đã có một bản phân tích chính thức hợp lệ của phiên bản nội dung hiện tại
+            // (ví dụ Baseline đã chạy xong), KHÔNG tự động ghi đè bằng lần chạy tiếp theo (ví dụ LLM);
+            // Manager sẽ chủ động đối chiếu và chọn kết quả chính thức qua SetOfficial.
             bool shouldPromote =
                 currentOfficial == null ||
                 currentOfficial.IsOutdated ||
-                currentOfficial.ReviewContentVersion < review.ContentVersion ||
-                review.ReviewStatus is "NotApplicable" or "PendingReview";
+                currentOfficial.ReviewContentVersion < review.ContentVersion;
 
             if (shouldPromote)
             {

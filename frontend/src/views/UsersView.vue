@@ -3,7 +3,7 @@
     <div class="page-header">
       <div>
         <h2>Quản lý Tài khoản &amp; Phân quyền</h2>
-        <p class="page-subtitle">Quản lý tài khoản Admin / Manager và xem ma trận phân quyền hệ thống</p>
+        <p class="page-subtitle">Quản lý tài khoản Admin, Manager, Khách hàng và xem ma trận phân quyền hệ thống</p>
       </div>
       <button class="btn btn-primary" @click="openCreate">+ Thêm tài khoản</button>
     </div>
@@ -17,6 +17,17 @@
     </div>
 
     <div v-if="tab === 'users'" class="card">
+      <div class="toolbar">
+        <input v-model="searchKw" class="input" placeholder="Tìm theo username, họ tên hoặc email..." style="min-width:240px;" />
+        <select v-model="roleFilter" class="select">
+          <option value="">Tất cả vai trò ({{ users.length }})</option>
+          <option value="Admin">Quản trị viên (Admin)</option>
+          <option value="Manager">Quản lý nhà hàng (Manager)</option>
+          <option value="Customer">Khách hàng (Customer)</option>
+        </select>
+        <span style="margin-left:auto;font-size:13px;color:var(--muted);">Hiển thị <b>{{ filteredUsers.length }}</b> tài khoản</span>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -32,7 +43,7 @@
             <tr v-for="u in pagedUsers" :key="u.userID">
               <td><code>{{ u.username }}</code></td>
               <td><strong>{{ u.fullName }}</strong><br /><small style="color:var(--muted);">{{ u.email }}</small></td>
-              <td><span class="badge" :class="u.roleCode === 'Admin' ? 'badge-info' : 'badge-neu'">{{ u.roleName }}</span></td>
+              <td><span class="badge" :class="roleBadge(u.roleCode)">{{ u.roleName }}</span></td>
               <td><span class="badge" :class="u.isActive ? 'badge-pos' : 'badge-neg'">{{ u.isActive ? 'Hoạt động' : 'Đã khóa' }}</span></td>
               <td style="white-space:nowrap;">
                 <button class="btn btn-sm" @click="openEdit(u)">Sửa</button>
@@ -46,7 +57,7 @@
       <PaginationBar
         v-model:page="userPage"
         v-model:pageSize="userPageSize"
-        :total="users.length"
+        :total="filteredUsers.length"
         :page-size-options="[10, 20, 50]"
         item-label="tài khoản"
       />
@@ -121,22 +132,43 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import api from '../services/api'
 import PaginationBar from '../components/PaginationBar.vue'
 
 const tab = ref('users')
 const users = ref([])
+const searchKw = ref('')
+const roleFilter = ref('')
 const userPage = ref(1)
 const userPageSize = ref(10)
 const matrix = ref(null)
 const permPage = ref(1)
 const permPageSize = ref(10)
 
+const filteredUsers = computed(() => {
+  const kw = searchKw.value.trim().toLowerCase()
+  return users.value.filter(u => {
+    const matchRole = !roleFilter.value || u.roleCode === roleFilter.value
+    const matchKw = !kw || u.username.toLowerCase().includes(kw) || u.fullName.toLowerCase().includes(kw) || u.email.toLowerCase().includes(kw)
+    return matchRole && matchKw
+  })
+})
+
+watch([searchKw, roleFilter], () => {
+  userPage.value = 1
+})
+
 const pagedUsers = computed(() => {
   const start = (userPage.value - 1) * userPageSize.value
-  return users.value.slice(start, start + userPageSize.value)
+  return filteredUsers.value.slice(start, start + userPageSize.value)
 })
+
+function roleBadge(code) {
+  if (code === 'Admin') return 'badge-info'
+  if (code === 'Manager') return 'badge-warn'
+  return 'badge-pos'
+}
 
 const pagedPermissions = computed(() => {
   const list = matrix.value?.permissions || []

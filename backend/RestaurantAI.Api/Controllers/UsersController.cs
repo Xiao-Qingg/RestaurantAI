@@ -28,6 +28,9 @@ public class UsersController : ControllerBase
     [HttpGet("permissions-matrix")]
     public async Task<IActionResult> GetPermissionsMatrix()
     {
+        if (!_current.HasPermission(User, "users.manage"))
+            return Forbid();
+
         var roles = await _db.Roles
             .Include(r => r.RolePermissions)
             .OrderBy(r => r.RoleID)
@@ -94,8 +97,15 @@ public class UsersController : ControllerBase
         if (!_current.HasPermission(User, "users.manage"))
             return Forbid();
 
-        if (await _db.Users.AnyAsync(u => u.Username == req.Username || u.Email == req.Email))
-            return BadRequest(new { message = "Username hoặc Email đã tồn tại." });
+        if (string.IsNullOrWhiteSpace(req.Username) || string.IsNullOrWhiteSpace(req.Password) || req.Password.Length < 6)
+            return BadRequest(new { message = "Tên đăng nhập không được trống và mật khẩu tối thiểu 6 ký tự." });
+        if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(req.Email))
+            return BadRequest(new { message = "Vui lòng nhập đầy đủ họ tên và email." });
+
+        var uname = req.Username.Trim();
+        var email = req.Email.Trim();
+        if (await _db.Users.AnyAsync(u => u.Username == uname || u.Email == email))
+            return Conflict(new { message = "Username hoặc Email đã tồn tại." });
 
         var role = await _db.Roles.FindAsync(req.RoleID);
         if (role == null) return BadRequest(new { message = "Vai trò không hợp lệ." });
@@ -127,11 +137,21 @@ public class UsersController : ControllerBase
         var user = await _db.Users.FindAsync(id);
         if (user == null) return NotFound();
 
+        if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(req.Email))
+            return BadRequest(new { message = "Vui lòng nhập đầy đủ họ tên và email." });
+
+        var newEmail = req.Email.Trim();
+        if (await _db.Users.AnyAsync(u => u.UserID != id && u.Email == newEmail))
+            return Conflict(new { message = "Email này đã được sử dụng bởi một tài khoản khác." });
+
+        if (!string.IsNullOrWhiteSpace(req.NewPassword) && req.NewPassword.Length < 6)
+            return BadRequest(new { message = "Mật khẩu mới cần tối thiểu 6 ký tự." });
+
         var role = await _db.Roles.FindAsync(req.RoleID);
         if (role == null) return BadRequest(new { message = "Vai trò không hợp lệ." });
 
         user.FullName = req.FullName.Trim();
-        user.Email = req.Email.Trim();
+        user.Email = newEmail;
         user.RoleID = req.RoleID;
         user.UpdatedAt = DateTime.UtcNow;
 

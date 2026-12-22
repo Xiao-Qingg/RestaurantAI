@@ -145,12 +145,19 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest req)
     {
+        if (string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(req.Email))
+            return BadRequest(new { message = "Vui lòng nhập đầy đủ họ tên và email." });
+
         var userId = _current.GetUserId(User);
         var user = await _db.Users.FindAsync(userId);
         if (user == null) return NotFound();
 
+        var newEmail = req.Email.Trim();
+        if (await _db.Users.AnyAsync(u => u.UserID != userId && u.Email == newEmail))
+            return Conflict(new { message = "Email này đã được sử dụng bởi một tài khoản khác." });
+
         user.FullName = req.FullName.Trim();
-        user.Email = req.Email.Trim();
+        user.Email = newEmail;
         user.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
         await _current.LogActivityAsync(userId, "UPDATE_PROFILE", "User", userId.ToString());

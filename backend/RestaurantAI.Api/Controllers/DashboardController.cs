@@ -236,7 +236,7 @@ public class DashboardController : ControllerBase
         var pairsByReview = pairs.GroupBy(p => p.ReviewID).ToDictionary(g => g.Key, g => g.ToList());
 
         var sb = new StringBuilder();
-        sb.AppendLine("ReviewID,Restaurant,ReviewDate,DataOrigin,Source,AnalysisStatus,ReviewStatus,Method,EffectiveLabels");
+        sb.AppendLine("ReviewID,Restaurant,ReviewDate,Rating,ReplyCount,DataOrigin,Source,AnalysisStatus,ReviewStatus,Method,EffectiveLabels,ReviewText");
 
         static string Esc(string? s) => $"\"{(s ?? string.Empty).Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ")}\"";
 
@@ -249,12 +249,15 @@ public class DashboardController : ControllerBase
                 r.ReviewID,
                 Esc(r.Restaurant.Name),
                 r.ReviewDate.ToString("yyyy-MM-dd"),
+                r.Rating?.ToString() ?? "",
+                r.Replies.Count,
                 r.DataOrigin,
                 Esc(r.Source),
                 r.AnalysisStatus,
                 r.ReviewStatus,
                 r.OfficialAnalysis?.Method ?? "",
-                Esc(labels)));
+                Esc(labels),
+                Esc(r.ReviewText)));
         }
 
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();

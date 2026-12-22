@@ -77,7 +77,7 @@
             <tr v-for="r in reviews" :key="r.reviewID">
               <td><input type="checkbox" :value="r.reviewID" v-model="selectedIds" /></td>
               <td>
-                <span class="badge badge-info">{{ r.dataOrigin }}</span>
+                <span class="badge badge-info">{{ formatDataOrigin(r.dataOrigin) }}</span>
                 <div><small style="color:var(--muted);">{{ r.source }}</small></div>
               </td>
               <td>
@@ -90,10 +90,10 @@
               </td>
               <td style="white-space:nowrap;">{{ formatDate(r.reviewDate) }}</td>
               <td>
-                <div><span class="badge" :class="analysisBadge(r.analysisStatus)">{{ r.analysisStatus }}</span></div>
-                <div style="margin-top:4px;"><span class="badge badge-neu">{{ r.reviewStatus }}</span></div>
-                <div v-if="r.recordStatus === 'Hidden'" style="margin-top:4px;"><span class="badge badge-neg">Đã ẩn (Hidden)</span></div>
-                <small v-if="r.officialMethod" style="color:var(--muted);">Official: {{ r.officialMethod }}</small>
+                <div><span class="badge" :class="analysisBadge(r.analysisStatus)">{{ formatAnalysisStatus(r.analysisStatus) }}</span></div>
+                <div style="margin-top:4px;"><span class="badge badge-neu">{{ formatReviewStatus(r.reviewStatus) }}</span></div>
+                <div v-if="r.recordStatus === 'Hidden'" style="margin-top:4px;"><span class="badge badge-neg">Đã ẩn</span></div>
+                <small v-if="r.officialMethod" style="color:var(--muted);">Chính thức: {{ r.officialMethod }}</small>
               </td>
               <td>
                 <div v-if="!r.effectiveLabels.length" style="color:var(--muted);font-size:12.5px;">—</div>
@@ -258,8 +258,8 @@
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
           <span class="badge badge-info">{{ detail.restaurantName }}</span>
-          <span class="badge" :class="analysisBadge(detail.analysisStatus)">{{ detail.analysisStatus }}</span>
-          <span class="badge badge-neu">{{ detail.reviewStatus }}</span>
+          <span class="badge" :class="analysisBadge(detail.analysisStatus)">{{ formatAnalysisStatus(detail.analysisStatus) }}</span>
+          <span class="badge badge-neu">{{ formatReviewStatus(detail.reviewStatus) }}</span>
           <span style="margin-left:auto;display:flex;gap:6px;">
             <button class="btn btn-sm btn-primary" :disabled="analyzing" @click="analyzeSingle('Baseline')">Chạy Baseline</button>
             <button class="btn btn-sm btn-primary" :disabled="analyzing" @click="analyzeSingle('LLM')">Chạy LLM</button>
@@ -403,6 +403,32 @@ function analysisBadge(st) {
   if (st === 'NeedsReanalysis' || st === 'AnalyzedEmpty') return 'badge-warn'
   if (st === 'Failed') return 'badge-neg'
   return 'badge-neu'
+}
+
+function formatDataOrigin(origin) {
+  return origin === 'ResearchDataset' ? 'Nghiên cứu' : 'Vận hành'
+}
+
+function formatAnalysisStatus(st) {
+  const map = {
+    NotAnalyzed: 'Chưa phân tích',
+    Analyzing: 'Đang phân tích',
+    Analyzed: 'Đã phân tích',
+    AnalyzedEmpty: 'Không có khía cạnh',
+    NeedsReanalysis: 'Cần phân tích lại',
+    Failed: 'Lỗi phân tích'
+  }
+  return map[st] || st
+}
+
+function formatReviewStatus(st) {
+  const map = {
+    PendingReview: 'Chờ duyệt',
+    Confirmed: 'Đã xác nhận',
+    Corrected: 'Đã hiệu chỉnh',
+    NotApplicable: 'Chưa áp dụng'
+  }
+  return map[st] || st
 }
 
 function parseSentences(jsonStr) {

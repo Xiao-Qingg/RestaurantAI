@@ -82,7 +82,7 @@
                 <tr v-for="rv in profile.recentReviews" :key="rv.reviewID">
                   <td>{{ rv.reviewText.length > 90 ? rv.reviewText.slice(0, 90) + '...' : rv.reviewText }}</td>
                   <td><span class="badge badge-info">{{ rv.source }}</span></td>
-                  <td><span class="badge badge-neu">{{ rv.analysisStatus }}</span></td>
+                  <td><span class="badge badge-neu">{{ formatAnalysisStatus(rv.analysisStatus) }}</span></td>
                 </tr>
               </tbody>
             </table>
@@ -270,6 +270,18 @@ watch([menuSearch, menuCatFilter], () => {
 
 function formatPrice(val) {
   return Number(val || 0).toLocaleString('vi-VN') + 'đ'
+}
+
+function formatAnalysisStatus(st) {
+  const map = {
+    NotAnalyzed: 'Chưa phân tích',
+    Analyzing: 'Đang phân tích',
+    Analyzed: 'Đã phân tích',
+    AnalyzedEmpty: 'Không có khía cạnh',
+    NeedsReanalysis: 'Cần phân tích lại',
+    Failed: 'Lỗi phân tích'
+  }
+  return map[st] || st
 }
 
 async function loadAll() {

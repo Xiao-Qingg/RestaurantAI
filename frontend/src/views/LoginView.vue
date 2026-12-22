@@ -7,7 +7,7 @@
         <div class="login-visual-overlay"></div>
         <div class="login-visual-content">
           <div class="login-brand">
-            <div class="login-logo">🪷</div>
+            <div class="login-logo font-serif" style="font-weight:800;font-size:16px;letter-spacing:0.5px;">SV</div>
             <div>
               <div style="font-weight:800;font-size:18px;">Nhà hàng Sen Việt</div>
               <div style="font-size:12px;color:#fde68a;">RestaurantAI • ABSA System</div>

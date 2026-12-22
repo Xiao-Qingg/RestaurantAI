@@ -35,6 +35,13 @@ public class ConfigController : ControllerBase
     [HttpGet("aspects")]
     public async Task<IActionResult> GetAspects([FromQuery] bool onlyActive = false)
     {
+        if (!_current.HasPermission(User, "config.view")
+            && !_current.HasPermission(User, "config.manage")
+            && !_current.HasPermission(User, "reviews.view")
+            && !_current.HasPermission(User, "corrections.review")
+            && !_current.HasPermission(User, "dashboard.view"))
+            return Forbid();
+
         var query = _db.AspectCategories.AsQueryable();
         if (onlyActive) query = query.Where(a => a.IsActive);
         var list = await query.OrderBy(a => a.DisplayOrder).ThenBy(a => a.AspectID).ToListAsync();

@@ -8,6 +8,7 @@
     </div>
 
     <div v-if="notice" class="alert alert-success">{{ notice }}</div>
+    <div v-if="errorMsg" class="alert alert-error">{{ errorMsg }}</div>
 
     <div class="card">
       <div class="toolbar">
@@ -52,7 +53,7 @@
               <td><span class="badge badge-info">{{ item.method }}</span></td>
               <td>
                 <span class="badge" :class="item.reviewStatus === 'PendingReview' ? 'badge-warn' : 'badge-pos'">
-                  {{ item.reviewStatus }}
+                  {{ formatReviewStatus(item.reviewStatus) }}
                 </span>
               </td>
               <td>
@@ -92,6 +93,8 @@
             <button class="btn btn-sm" @click="active = null">Đóng</button>
           </div>
         </div>
+
+        <div v-if="modalError" class="alert alert-error" style="margin-top:10px;margin-bottom:0;">{{ modalError }}</div>
 
         <p style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid var(--border);margin:10px 0 14px;">
           <strong>{{ active.restaurantName }}:</strong> {{ active.reviewText }}
@@ -192,7 +195,7 @@
               <tr v-for="h in active.history" :key="h.correctionID">
                 <td>{{ new Date(h.correctedAt).toLocaleString('vi-VN') }}</td>
                 <td>{{ h.correctedByName }}</td>
-                <td><span class="badge badge-info">{{ h.actionType }}</span></td>
+                <td><span class="badge badge-info">{{ formatActionType(h.actionType) }}</span></td>
                 <td>
                   <span v-if="h.originalAspectName">{{ h.originalAspectName }} ({{ h.originalSentimentCode }})</span>
                   <span v-if="h.originalAspectName && h.newAspectName"> → </span>
@@ -221,6 +224,8 @@ const aspects = ref([])
 const selectedAnalysisIds = ref([])
 const active = ref(null)
 const notice = ref('')
+const errorMsg = ref('')
+const modalError = ref('')
 
 const filters = reactive({ reviewStatus: 'PendingReview', method: '' })
 const newLabel = reactive({ aspectID: '', sentimentCode: 'Positive' })
@@ -235,6 +240,16 @@ function sentBadge(s) {
   if (s === 'Positive') return 'badge-pos'
   if (s === 'Negative') return 'badge-neg'
   return 'badge-neu'
+}
+
+function formatReviewStatus(st) {
+  const map = { PendingReview: 'Chờ duyệt', Confirmed: 'Đã xác nhận', Corrected: 'Đã hiệu chỉnh', NotApplicable: 'Chưa áp dụng' }
+  return map[st] || st
+}
+
+function formatActionType(act) {
+  const map = { Confirm: 'Xác nhận', BulkConfirm: 'Xác nhận hàng loạt', AddLabel: 'Thêm nhãn', ModifyLabel: 'Sửa nhãn', RemoveLabel: 'Gỡ nhãn' }
+  return map[act] || act
 }
 
 async function loadAspects() {
@@ -258,60 +273,93 @@ async function loadQueue() {
 }
 
 async function switchOfficialRun(analysisId) {
-  const { data } = await api.post(`/analyses/${analysisId}/set-official`)
-  notice.value = data.message
-  await openEditor(analysisId)
-  await loadQueue()
+  modalError.value = ''
+  errorMsg.value = ''
+  try {
+    const { data } = await api.post(`/analyses/${analysisId}/set-official`)
+    notice.value = data.message
+    await openEditor(analysisId)
+    await loadQueue()
+  } catch (err) {
+    modalError.value = err.response?.data?.message || 'Không thể đổi bản phân tích chính thức.'
+  }
 }
 
 async function openEditor(analysisId) {
+  modalError.value = ''
   const { data } = await api.get(`/corrections/${analysisId}`)
   active.value = data
 }
 
 async function confirmSingle() {
-  await api.post(`/corrections/${active.value.analysisID}/confirm`, { note: 'Xác nhận trên giao diện duyệt' })
-  notice.value = 'Đã xác nhận kết quả.'
-  await openEditor(active.value.analysisID)
-  await loadQueue()
+  modalError.value = ''
+  try {
+    await api.post(`/corrections/${active.value.analysisID}/confirm`, { note: 'Xác nhận trên giao diện duyệt' })
+    notice.value = 'Đã xác nhận kết quả.'
+    await openEditor(active.value.analysisID)
+    await loadQueue()
+  } catch (err) {
+    modalError.value = err.response?.data?.message || 'Không thể xác nhận kết quả.'
+  }
 }
 
 async function bulkConfirm() {
-  const { data } = await api.post('/corrections/bulk-confirm', {
-    analysisIds: selectedAnalysisIds.value,
-    note: 'Xác nhận hàng loạt'
-  })
-  notice.value = data.message
-  await loadQueue()
+  errorMsg.value = ''
+  try {
+    const { data } = await api.post('/corrections/bulk-confirm', {
+      analysisIds: selectedAnalysisIds.value,
+      note: 'Xác nhận hàng loạt'
+    })
+    notice.value = data.message
+    await loadQueue()
+  } catch (err) {
+    errorMsg.value = err.response?.data?.message || 'Không thể xác nhận hàng loạt.'
+  }
 }
 
 async function addLabel() {
-  await api.post(`/corrections/${active.value.analysisID}/labels`, {
-    aspectID: Number(newLabel.aspectID),
-    sentimentCode: newLabel.sentimentCode,
-    note: 'Thêm nhãn AI bỏ sót'
-  })
-  notice.value = 'Đã thêm nhãn hiệu lực mới.'
-  await openEditor(active.value.analysisID)
-  await loadQueue()
+  modalError.value = ''
+  try {
+    await api.post(`/corrections/${active.value.analysisID}/labels`, {
+      aspectID: Number(newLabel.aspectID),
+      sentimentCode: newLabel.sentimentCode,
+      note: 'Thêm nhãn AI bỏ sót'
+    })
+    notice.value = 'Đã thêm nhãn hiệu lực mới.'
+    await openEditor(active.value.analysisID)
+    await loadQueue()
+  } catch (err) {
+    modalError.value = err.response?.data?.message || 'Không thể thêm nhãn hiệu lực.'
+  }
 }
 
 async function modifyLabel(lbl) {
-  await api.put(`/corrections/labels/${lbl.effectiveLabelID}`, {
-    aspectID: Number(lbl.aspectID),
-    sentimentCode: lbl.sentimentCode,
-    note: 'Hiệu chỉnh khía cạnh/cảm xúc'
-  })
-  notice.value = 'Đã cập nhật nhãn hiệu lực.'
-  await openEditor(active.value.analysisID)
-  await loadQueue()
+  modalError.value = ''
+  try {
+    await api.put(`/corrections/labels/${lbl.effectiveLabelID}`, {
+      aspectID: Number(lbl.aspectID),
+      sentimentCode: lbl.sentimentCode,
+      note: 'Hiệu chỉnh khía cạnh/cảm xúc'
+    })
+    notice.value = 'Đã cập nhật nhãn hiệu lực.'
+    await openEditor(active.value.analysisID)
+    await loadQueue()
+  } catch (err) {
+    modalError.value = err.response?.data?.message || 'Không thể cập nhật nhãn hiệu lực.'
+    await openEditor(active.value.analysisID)
+  }
 }
 
 async function removeLabel(id) {
-  await api.delete(`/corrections/labels/${id}`, { data: { note: 'Gỡ nhãn AI dự đoán thừa' } })
-  notice.value = 'Đã gỡ nhãn khỏi tập nhãn hiệu lực (dự đoán gốc vẫn được bảo toàn).'
-  await openEditor(active.value.analysisID)
-  await loadQueue()
+  modalError.value = ''
+  try {
+    await api.delete(`/corrections/labels/${id}`, { data: { note: 'Gỡ nhãn AI dự đoán thừa' } })
+    notice.value = 'Đã gỡ nhãn khỏi tập nhãn hiệu lực (dự đoán gốc vẫn được bảo toàn).'
+    await openEditor(active.value.analysisID)
+    await loadQueue()
+  } catch (err) {
+    modalError.value = err.response?.data?.message || 'Không thể gỡ nhãn hiệu lực.'
+  }
 }
 
 onMounted(async () => {

@@ -109,7 +109,7 @@ async function main() {
   await runCase('TC02', 'Đăng nhập & Phân quyền RBAC 3 vai trò (Admin/Manager/Customer)', async () => {
     tokens.admin = await login('admin', 'Admin@123')
     tokens.manager = await login('manager1', 'Manager@123')
-    tokens.customer = await login('customer1', 'Customer@123')
+    tokens.customer = await login('lethaovy', 'Customer@123')
 
     const custUsers = await http(`${API_BASE}/api/users`, { token: tokens.customer })
     assert(custUsers.status === 403, `Customer không được vào /api/users, nhưng nhận HTTP ${custUsers.status}`)
@@ -160,10 +160,12 @@ async function main() {
       }
     })
     assert(res.ok && res.json?.reviewID, `Gửi đánh giá lỗi: HTTP ${res.status} ${res.text}`)
+    assert(!('detectedLabels' in (res.json || {})), 'Response khách hàng không được rò rỉ nhãn AI nội bộ')
     createdReviewId = res.json.reviewID
-    const labels = res.json.detectedLabels || []
-    assert(labels.length > 0, 'AI không trả về nhãn khía cạnh nào')
-    return `Review #${createdReviewId} lưu & AI gán ${labels.length} nhãn (${labels.map(l => `${l.aspectName}:${l.sentimentCode}`).join(', ')})`
+    const mgrView = await http(`${API_BASE}/api/reviews/${createdReviewId}`, { token: tokens.manager })
+    const labels = mgrView.json?.analyses?.[0]?.effectiveLabels || []
+    assert(labels.length > 0, 'AI không trả về nhãn khía cạnh nào khi Manager kiểm tra')
+    return `Review #${createdReviewId} lưu (không lộ AI phía khách) & Manager thấy ${labels.length} nhãn (${labels.map(l => `${l.aspectName}:${l.sentimentCode}`).join(', ')})`
   })
 
   await runCase('TC05', 'Chống trùng lặp (409) & Sửa nội dung sau phân tích (NeedsReanalysis)', async () => {
@@ -245,6 +247,12 @@ async function main() {
     ])
     assert(dash.ok && dash.json?.kpi, `Dashboard summary lỗi: ${dash.status}`)
     assert(exp.ok && Array.isArray(exp.json) && exp.json.length > 0, `Experiments lỗi: ${exp.status}`)
+
+    if (createdReviewId) {
+      await http(`${API_BASE}/api/reviews/${createdReviewId}/status`, {
+        method: 'PATCH', token: tokens.manager, body: { recordStatus: 'Hidden' }
+      })
+    }
 
     return `Tổng đánh giá=${dash.json.kpi.totalReviews}, Điểm sao TB=${dash.json.kpi.avgRating}, Tích cực=${dash.json.aspectLevelSentiment?.positivePct ?? 0}%, Thử nghiệm AI=${exp.json.length}`
   })

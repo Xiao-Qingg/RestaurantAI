@@ -28,6 +28,9 @@ public class RestaurantsController : ControllerBase
     [HttpGet("profile")]
     public async Task<IActionResult> GetProfile()
     {
+        if (!_current.HasPermission(User, "restaurants.view") && !_current.HasPermission(User, "restaurants.manage"))
+            return Forbid();
+
         var r = await _db.Restaurants.OrderBy(x => x.RestaurantID).FirstOrDefaultAsync();
         if (r == null) return NotFound(new { message = "Chưa khởi tạo hồ sơ nhà hàng." });
 
@@ -75,6 +78,9 @@ public class RestaurantsController : ControllerBase
         if (!_current.HasPermission(User, "restaurants.manage"))
             return Forbid();
 
+        if (string.IsNullOrWhiteSpace(req.Code) || string.IsNullOrWhiteSpace(req.Name))
+            return BadRequest(new { message = "Mã nhà hàng và tên nhà hàng không được để trống." });
+
         var entity = await _db.Restaurants.OrderBy(x => x.RestaurantID).FirstOrDefaultAsync();
         if (entity == null) return NotFound();
 
@@ -95,6 +101,9 @@ public class RestaurantsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
+        if (!_current.HasPermission(User, "restaurants.view") && !_current.HasPermission(User, "reviews.view"))
+            return Forbid();
+
         var list = await _db.Restaurants
             .OrderBy(r => r.RestaurantID)
             .Take(1)

@@ -39,46 +39,18 @@ public class CustomerPortalController : ControllerBase
         if (r == null) return NotFound(new { message = "Chưa có thông tin nhà hàng." });
 
         var activeReviews = await _db.Reviews
-            .Include(rv => rv.OfficialAnalysis)
-                .ThenInclude(a => a!.EffectiveLabels.Where(e => !e.IsRemoved))
-                    .ThenInclude(e => e.Aspect)
             .Where(rv => rv.RestaurantID == r.RestaurantID && rv.RecordStatus == "Active")
             .ToListAsync();
 
-        var pairs = activeReviews
-            .Where(rv => rv.OfficialAnalysis != null && !rv.OfficialAnalysis.IsOutdated)
-            .SelectMany(rv => rv.OfficialAnalysis!.EffectiveLabels.Where(e => !e.IsRemoved))
-            .ToList();
-
-        int totalPairs = pairs.Count;
-        int pos = pairs.Count(p => p.SentimentCode == "Positive");
-        int neu = pairs.Count(p => p.SentimentCode == "Neutral");
-        int neg = pairs.Count(p => p.SentimentCode == "Negative");
-        double Pct(int n, int d) => d == 0 ? 0.0 : Math.Round((double)n * 100.0 / d, 1);
-
         var rated = activeReviews.Where(rv => rv.Rating.HasValue).Select(rv => rv.Rating!.Value).ToList();
         double avgRating = rated.Count > 0 ? Math.Round(rated.Average(), 1) : 4.5;
-
-        var aspectHighlights = pairs
-            .GroupBy(p => new { p.Aspect.AspectCode, p.Aspect.AspectName })
-            .Select(g => new
-            {
-                g.Key.AspectCode,
-                g.Key.AspectName,
-                mentions = g.Count(),
-                positivePct = Pct(g.Count(x => x.SentimentCode == "Positive"), g.Count()),
-                negativePct = Pct(g.Count(x => x.SentimentCode == "Negative"), g.Count())
-            })
-            .OrderByDescending(x => x.mentions)
-            .Take(6)
-            .ToList();
 
         var services = new[]
         {
             new { title = "Phục vụ tại bàn & Gia đình", icon = "🍽️", description = "Không gian ấm cúng, nhân viên phục vụ chu đáo cho bữa ăn gia đình và tiếp khách." },
             new { title = "Phòng riêng & Tiệc nhóm", icon = "🏮", description = "Có khu vực phòng riêng yên tĩnh phù hợp họp mặt, sinh nhật và đối tác." },
-            new { title = "Nguyên liệu tươi mỗi ngày", icon = "🌿", description = "Tuyển chọn nguyên liệu sạch, đảm bảo vệ sinh an toàn thực phẩm." },
-            new { title = "Lắng nghe & Cải tiến bằng AI", icon = "🤖", description = "Mọi đánh giá của khách hàng được phân tích khía cạnh tự động để nhà hàng cải thiện kịp thời." }
+            new { title = "Nguyên liệu tươi mỗi ngày", icon = "🌿", description = "Tuyển chọn nguyên liệu sạch, chế biến trong ngày đảm bảo hương vị truyền thống." },
+            new { title = "Lắng nghe & Phục vụ tận tâm", icon = "💬", description = "Mọi chia sẻ của thực khách đều được đội ngũ quản lý nhà hàng trân trọng tiếp nhận và phản hồi." }
         };
 
         var menuFromDb = await _db.MenuItems
@@ -111,18 +83,14 @@ public class CustomerPortalController : ControllerBase
             r.Code,
             r.Name,
             r.Category,
+            r.OpeningHours,
             r.Description,
             summary = new
             {
                 totalReviews = activeReviews.Count,
                 ratedCount = rated.Count,
-                avgRating,
-                totalPairs,
-                positivePct = Pct(pos, totalPairs),
-                neutralPct = Pct(neu, totalPairs),
-                negativePct = Pct(neg, totalPairs)
+                avgRating
             },
-            aspectHighlights,
             services,
             menuCategories,
             featuredDishes
@@ -132,8 +100,6 @@ public class CustomerPortalController : ControllerBase
     [HttpGet("api/public/reviews")]
     [AllowAnonymous]
     public async Task<IActionResult> GetPublicReviews(
-        [FromQuery] string? aspectCode,
-        [FromQuery] string? sentiment,
         [FromQuery] int? rating,
         [FromQuery] string? search,
         [FromQuery] string? sort,
@@ -142,19 +108,8 @@ public class CustomerPortalController : ControllerBase
     {
         var query = _db.Reviews
             .Include(r => r.Replies).ThenInclude(rp => rp.RepliedByUser)
-            .Include(r => r.OfficialAnalysis)
-                .ThenInclude(a => a!.EffectiveLabels.Where(e => !e.IsRemoved))
-                    .ThenInclude(e => e.Aspect)
             .Where(r => r.RecordStatus == "Active")
             .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(aspectCode))
-            query = query.Where(r => r.OfficialAnalysis != null &&
-                r.OfficialAnalysis.EffectiveLabels.Any(e => !e.IsRemoved && e.Aspect.AspectCode == aspectCode));
-
-        if (!string.IsNullOrWhiteSpace(sentiment))
-            query = query.Where(r => r.OfficialAnalysis != null &&
-                r.OfficialAnalysis.EffectiveLabels.Any(e => !e.IsRemoved && e.SentimentCode == sentiment));
 
         if (rating.HasValue)
             query = query.Where(r => r.Rating == rating.Value);
@@ -185,8 +140,6 @@ public class CustomerPortalController : ControllerBase
                 r.ReviewText,
                 r.ReviewDate,
                 r.Rating,
-                r.Source,
-                r.ReviewStatus,
                 replyCount = r.Replies.Count,
                 latestReply = r.Replies.OrderByDescending(rp => rp.CreatedAt).Select(rp => new
                 {
@@ -197,26 +150,13 @@ public class CustomerPortalController : ControllerBase
                 }).FirstOrDefault(),
                 authorName = r.CreatedBy != null
                     ? _db.Users.Where(u => u.UserID == r.CreatedBy).Select(u => u.FullName).FirstOrDefault() ?? "Khách hàng"
-                    : "Khách hàng",
-                labels = r.OfficialAnalysis == null
-                    ? new List<object>()
-                    : r.OfficialAnalysis.EffectiveLabels
-                        .Where(e => !e.IsRemoved)
-                        .Select(e => (object)new
-                        {
-                            aspectCode = e.Aspect.AspectCode,
-                            aspectName = e.Aspect.AspectName,
-                            e.SentimentCode
-                        }).ToList()
+                    : "Khách hàng"
             })
             .ToListAsync();
 
         return Ok(new { total, page, pageSize, items });
     }
 
-    /// <summary>
-    /// Trang 4 (Giao diện User): Chi tiết đánh giá + phân tích khía cạnh AI + phản hồi từ nhà hàng.
-    /// </summary>
     [HttpGet("api/public/reviews/{id:int}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetPublicReviewDetail(int id)
@@ -224,9 +164,6 @@ public class CustomerPortalController : ControllerBase
         var r = await _db.Reviews
             .Include(x => x.Restaurant)
             .Include(x => x.Replies).ThenInclude(rp => rp.RepliedByUser)
-            .Include(x => x.OfficialAnalysis)
-                .ThenInclude(a => a!.EffectiveLabels.Where(e => !e.IsRemoved))
-                    .ThenInclude(e => e.Aspect)
             .FirstOrDefaultAsync(x => x.ReviewID == id && x.RecordStatus == "Active");
 
         if (r == null) return NotFound(new { message = "Không tìm thấy đánh giá." });
@@ -242,21 +179,7 @@ public class CustomerPortalController : ControllerBase
             r.ReviewText,
             r.ReviewDate,
             r.Rating,
-            r.Source,
-            r.AnalysisStatus,
-            r.ReviewStatus,
             authorName,
-            labels = r.OfficialAnalysis == null
-                ? new List<object>()
-                : r.OfficialAnalysis.EffectiveLabels
-                    .Where(e => !e.IsRemoved)
-                    .Select(e => (object)new
-                    {
-                        aspectCode = e.Aspect.AspectCode,
-                        aspectName = e.Aspect.AspectName,
-                        e.SentimentCode,
-                        e.OriginType
-                    }).ToList(),
             replies = r.Replies.OrderBy(rp => rp.CreatedAt).Select(rp => new
             {
                 rp.ReplyID,
@@ -274,9 +197,6 @@ public class CustomerPortalController : ControllerBase
         var userId = _current.GetUserId(User);
         var items = await _db.Reviews
             .Include(r => r.Replies).ThenInclude(rp => rp.RepliedByUser)
-            .Include(r => r.OfficialAnalysis)
-                .ThenInclude(a => a!.EffectiveLabels.Where(e => !e.IsRemoved))
-                    .ThenInclude(e => e.Aspect)
             .Where(r => r.CreatedBy == userId && r.Source == "WebCustomer" && r.RecordStatus == "Active")
             .OrderByDescending(r => r.CreatedAt)
             .Select(r => new
@@ -285,8 +205,6 @@ public class CustomerPortalController : ControllerBase
                 r.ReviewText,
                 r.ReviewDate,
                 r.Rating,
-                r.AnalysisStatus,
-                r.ReviewStatus,
                 r.CreatedAt,
                 replyCount = r.Replies.Count,
                 latestReply = r.Replies.OrderByDescending(rp => rp.CreatedAt).Select(rp => new
@@ -295,17 +213,7 @@ public class CustomerPortalController : ControllerBase
                     rp.ReplyText,
                     repliedByName = rp.RepliedByUser.FullName,
                     rp.CreatedAt
-                }).FirstOrDefault(),
-                labels = r.OfficialAnalysis == null
-                    ? new List<object>()
-                    : r.OfficialAnalysis.EffectiveLabels
-                        .Where(e => !e.IsRemoved)
-                        .Select(e => (object)new
-                        {
-                            aspectCode = e.Aspect.AspectCode,
-                            aspectName = e.Aspect.AspectName,
-                            e.SentimentCode
-                        }).ToList()
+                }).FirstOrDefault()
             })
             .ToListAsync();
 

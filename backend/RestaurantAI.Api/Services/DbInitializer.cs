@@ -45,14 +45,14 @@ public static class DbInitializer
             await db.SaveChangesAsync();
         }
 
-        if (customerRole != null && !await db.Users.AnyAsync(u => u.Username == "customer1"))
+        if (customerRole != null && !await db.Users.AnyAsync(u => u.RoleID == customerRole.RoleID))
         {
             db.Users.Add(new User
             {
-                Username = "customer1",
+                Username = "lethaovy",
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword("Customer@123"),
                 FullName = "Lê Thảo Vy",
-                Email = "customer1@restaurant-ai.local",
+                Email = "lethaovy@gmail.com",
                 RoleID = customerRole.RoleID,
                 IsActive = true
             });

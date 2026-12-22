@@ -79,6 +79,9 @@ public class MenuController : ControllerBase
     [Authorize]
     public async Task<IActionResult> GetAll([FromQuery] string? category, [FromQuery] string? search)
     {
+        if (!_current.HasPermission(User, "restaurants.view") && !_current.HasPermission(User, "restaurants.manage"))
+            return Forbid();
+
         var query = _db.MenuItems.AsQueryable();
         if (!string.IsNullOrWhiteSpace(category))
             query = query.Where(m => m.Category == category);
@@ -102,6 +105,11 @@ public class MenuController : ControllerBase
     {
         if (!_current.HasPermission(User, "restaurants.manage") && !_current.HasPermission(User, "reviews.manage"))
             return Forbid();
+
+        if (string.IsNullOrWhiteSpace(req.Code) || string.IsNullOrWhiteSpace(req.Name) || string.IsNullOrWhiteSpace(req.Category))
+            return BadRequest(new { message = "Vui lòng nhập đầy đủ mã món, tên món và danh mục." });
+        if (req.Price <= 0)
+            return BadRequest(new { message = "Giá bán món ăn phải lớn hơn 0đ." });
 
         var code = req.Code.Trim().ToUpperInvariant();
         if (await _db.MenuItems.AnyAsync(m => m.Code == code))
@@ -135,10 +143,19 @@ public class MenuController : ControllerBase
         if (!_current.HasPermission(User, "restaurants.manage") && !_current.HasPermission(User, "reviews.manage"))
             return Forbid();
 
+        if (string.IsNullOrWhiteSpace(req.Code) || string.IsNullOrWhiteSpace(req.Name) || string.IsNullOrWhiteSpace(req.Category))
+            return BadRequest(new { message = "Vui lòng nhập đầy đủ mã món, tên món và danh mục." });
+        if (req.Price <= 0)
+            return BadRequest(new { message = "Giá bán món ăn phải lớn hơn 0đ." });
+
         var item = await _db.MenuItems.FindAsync(id);
         if (item == null) return NotFound();
 
-        item.Code = req.Code.Trim().ToUpperInvariant();
+        var code = req.Code.Trim().ToUpperInvariant();
+        if (await _db.MenuItems.AnyAsync(m => m.MenuItemID != id && m.Code == code))
+            return Conflict(new { message = $"Mã món ăn '{code}' đã được sử dụng cho món khác." });
+
+        item.Code = code;
         item.Name = req.Name.Trim();
         item.Category = req.Category.Trim();
         item.Price = req.Price;
