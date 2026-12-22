@@ -106,7 +106,12 @@ D:\DA\DATN
 
 ---
 
-## 5. Hướng dẫn khởi chạy (Windows PowerShell)
+## 5. Hướng dẫn khởi chạy (Windows — Luôn sẵn sàng 1 chạm)
+
+### Cách nhanh nhất (1 chạm / tự động khi mở dự án)
+- **Khi mở thư mục `D:\DA\DATN` bằng VS Code / Antigravity IDE:** Hệ thống đã cấu hình `.vscode/tasks.json` (`runOn: "folderOpen"`) tự động kiểm tra và bật ngầm đủ 3 dịch vụ (`AI Service :8000`, `Backend API :5050`, `Frontend :5173`) nếu chưa chạy.
+- **Khi mở từ Windows Explorer hoặc Terminal:** Nháy đúp trực tiếp **`run.bat`** (hoặc chạy `.\run.bat`) để tự động kiểm tra SQL Server, bật toàn bộ 3 dịch vụ và mở ngay `http://localhost:5173/portal`.
+- **Khi muốn tắt toàn bộ dịch vụ:** Nháy đúp **`stop.bat`** (hoặc chạy `.\stop.bat`).
 
 ### Khởi tạo cơ sở dữ liệu (chỉ cần chạy lần đầu trên máy mới)
 Chạy lần lượt các file trong `database/` với cờ `-I` (`QUOTED_IDENTIFIER ON`) và `-f 65001` (UTF-8):

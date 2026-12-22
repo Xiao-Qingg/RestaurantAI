@@ -47,5 +47,6 @@ ai-service/models/
 .DS_Store
 Thumbs.db
 *.log
+.logs/
 .vs/
 .idea/
