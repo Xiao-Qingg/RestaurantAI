@@ -271,7 +271,7 @@ const aspectBarOption = computed(() => {
   return {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     legend: { bottom: 2, icon: 'circle', itemWidth: 9, itemHeight: 9, textStyle: { color: '#575047', fontSize: 12 } },
-    grid: { left: 8, right: 16, top: 8, bottom: 34, containLabel: true },
+    grid: { left: 16, right: 16, top: 8, bottom: 34, containLabel: true },
     xAxis: {
       type: 'value',
       splitLine: { lineStyle: { color: '#f1efeb', type: 'dashed' } },
@@ -282,7 +282,7 @@ const aspectBarOption = computed(() => {
       data: stats.map(a => a.aspectName),
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: '#1c1917', fontSize: 12, fontWeight: 500 }
+      axisLabel: { color: '#1c1917', fontSize: 12, fontWeight: 500, padding: [0, 4, 0, 6] }
     },
     color: CHART_COLORS,
     series: [
