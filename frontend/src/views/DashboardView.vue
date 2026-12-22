@@ -1,123 +1,167 @@
 <template>
-  <div>
-    <div class="page-header">
+  <div class="dash-page">
+    <div class="page-header" style="align-items:center;">
       <div>
         <h2>Dashboard Thống kê &amp; Báo cáo</h2>
         <p class="page-subtitle">Tổng quan chất lượng dịch vụ theo khía cạnh, cảm xúc và xu hướng thời gian</p>
       </div>
-      <button class="btn btn-primary" @click="exportCsv">⬇️ Xuất báo cáo CSV</button>
+      <button class="btn btn-primary" style="display:inline-flex;align-items:center;gap:7px;" @click="exportCsv">
+        <AppIcon name="download" :size="15" />
+        Xuất báo cáo CSV
+      </button>
     </div>
 
-    <div class="card">
-      <div class="toolbar" style="margin-bottom:0;">
-        <select v-model="filters.dataOrigin" class="select" @change="loadData">
+    <!-- Thanh lọc gọn nhẹ -->
+    <div class="filter-strip">
+      <div class="filter-controls">
+        <select v-model="filters.dataOrigin" class="select filter-select" @change="loadData">
           <option value="">Tất cả nguồn dữ liệu</option>
           <option value="Operational">Vận hành (Operational)</option>
           <option value="ResearchDataset">Nghiên cứu (ResearchDataset)</option>
         </select>
-        <select v-model="filters.method" class="select" @change="loadData">
+        <select v-model="filters.method" class="select filter-select" @change="loadData">
           <option value="">Tất cả phương pháp AI</option>
           <option value="Baseline">Baseline (TF-IDF + LR)</option>
           <option value="LLM">LLM / API</option>
         </select>
-        <select v-model="filters.dataMode" class="select" @change="loadData">
-          <option value="Effective">Nhãn hiệu lực (ưu tiên đã hiệu chỉnh)</option>
-          <option value="ApprovedOnly">Chỉ bản đã duyệt / hiệu chỉnh</option>
-          <option value="RawAI">Dự đoán gốc của AI (Raw AI)</option>
+        <select v-model="filters.dataMode" class="select filter-select" @change="loadData">
+          <option value="Effective">Nhãn hiệu lực</option>
+          <option value="ApprovedOnly">Chỉ bản đã duyệt</option>
+          <option value="RawAI">Dự đoán gốc AI</option>
         </select>
-        <input v-model="filters.fromDate" type="date" class="input" title="Lọc từ ngày" @change="loadData" />
-        <button class="btn" @click="loadData">Làm mới</button>
+        <input v-model="filters.fromDate" type="date" class="input filter-select" title="Lọc từ ngày" @change="loadData" />
       </div>
+      <button v-if="hasActiveFilters" class="btn btn-sm" @click="resetFilters">Đặt lại</button>
     </div>
 
-    <!-- 4 KPI Đánh giá & Chất lượng dịch vụ (DASH01 - DASH02) -->
+    <!-- 4 KPI tinh gọn -->
     <div v-if="data" class="dash-kpi-grid">
-      <div class="kpi-card dash-kpi" style="border-top-color:#121821;">
-        <div class="kpi-label">Tổng số đánh giá &amp; Điểm sao TB</div>
-        <div class="kpi-value" style="display:flex;align-items:baseline;gap:10px;">
-          <span>{{ data.kpi.totalReviews }}</span>
-          <span v-if="data.kpi.avgRating" style="font-size:18px;color:#c59d5f;font-weight:700;">{{ data.kpi.avgRating }}★</span>
+      <div class="clean-kpi">
+        <div class="clean-kpi-head">
+          <span class="kpi-dot" style="background:#121821;"></span>
+          <span class="clean-kpi-label">Tổng đánh giá</span>
         </div>
-        <div class="kpi-sub">Đã phân tích: <b>{{ data.kpi.analyzedReviews }}</b> • Có chấm sao: <b>{{ data.kpi.ratedReviews }}</b></div>
+        <div class="clean-kpi-val">
+          <span>{{ data.kpi.totalReviews }}</span>
+          <span v-if="data.kpi.avgRating" class="clean-kpi-star">{{ data.kpi.avgRating }} ★</span>
+        </div>
+        <div class="clean-kpi-sub">{{ data.kpi.analyzedReviews }} đã phân tích • {{ data.kpi.ratedReviews }} chấm sao</div>
       </div>
-      <div class="kpi-card dash-kpi" style="border-top-color:#c59d5f;">
-        <div class="kpi-label">Chờ kiểm duyệt / Cần phân tích lại</div>
-        <div class="kpi-value" style="color:#a87f3d;">{{ data.kpi.pendingReviewCount }}</div>
-        <div class="kpi-sub">Cần phân tích lại (đã sửa): <b>{{ data.kpi.needsReanalysisCount }}</b></div>
+
+      <div class="clean-kpi">
+        <div class="clean-kpi-head">
+          <span class="kpi-dot" style="background:#c59d5f;"></span>
+          <span class="clean-kpi-label">Chờ kiểm duyệt</span>
+        </div>
+        <div class="clean-kpi-val" style="color:#9a7438;">{{ data.kpi.pendingReviewCount }}</div>
+        <div class="clean-kpi-sub">{{ data.kpi.needsReanalysisCount }} đánh giá cần phân tích lại</div>
       </div>
-      <div class="kpi-card dash-kpi" style="border-top-color:#1f6f5b;">
-        <div class="kpi-label">Tỷ lệ Tích cực (cặp Khía cạnh–Cảm xúc)</div>
-        <div class="kpi-value" style="color:#1f6f5b;">{{ data.aspectLevelSentiment.positivePct }}%</div>
-        <div class="kpi-sub">{{ data.aspectLevelSentiment.positive }} / {{ data.aspectLevelSentiment.totalPairs }} cặp nhãn hiệu lực</div>
+
+      <div class="clean-kpi">
+        <div class="clean-kpi-head">
+          <span class="kpi-dot" style="background:#1f6f5b;"></span>
+          <span class="clean-kpi-label">Tỷ lệ Tích cực</span>
+        </div>
+        <div class="clean-kpi-val" style="color:#1f6f5b;">{{ data.aspectLevelSentiment.positivePct }}%</div>
+        <div class="clean-kpi-sub">{{ data.aspectLevelSentiment.positive }} / {{ data.aspectLevelSentiment.totalPairs }} cặp nhãn</div>
       </div>
-      <div class="kpi-card dash-kpi" style="border-top-color:#9f2b3a;">
-        <div class="kpi-label">Tỷ lệ Tiêu cực (cặp Khía cạnh–Cảm xúc)</div>
-        <div class="kpi-value" style="color:#9f2b3a;">{{ data.aspectLevelSentiment.negativePct }}%</div>
-        <div class="kpi-sub">{{ data.aspectLevelSentiment.negative }} tiêu cực • {{ data.aspectLevelSentiment.neutral }} trung tính ({{ data.aspectLevelSentiment.neutralPct }}%)</div>
+
+      <div class="clean-kpi">
+        <div class="clean-kpi-head">
+          <span class="kpi-dot" style="background:#9f2b3a;"></span>
+          <span class="clean-kpi-label">Tỷ lệ Tiêu cực</span>
+        </div>
+        <div class="clean-kpi-val" style="color:#9f2b3a;">{{ data.aspectLevelSentiment.negativePct }}%</div>
+        <div class="clean-kpi-sub">{{ data.aspectLevelSentiment.negative }} tiêu cực • {{ data.aspectLevelSentiment.neutral }} trung tính</div>
       </div>
     </div>
 
-    <!-- Hàng 1: 2 Widget biểu đồ chia đều 50/50, cao bằng nhau -->
+    <!-- Hàng 1: 2 biểu đồ cân đối -->
     <div v-if="data" class="dash-widget-grid">
       <div class="card dash-widget">
-        <h3 class="card-title">Phân bố cảm xúc (Tỷ lệ cặp Khía cạnh–Cảm xúc)</h3>
-        <div class="dash-chart-area">
-          <EChartBox :option="sentimentPieOption" height="270px" />
+        <div class="widget-head">
+          <h3 class="card-title" style="margin:0;">Phân bố cảm xúc</h3>
+          <span class="widget-meta">{{ data.aspectLevelSentiment.totalPairs }} cặp nhãn</span>
         </div>
-        <div class="dash-rollup-bar">
-          <span class="rollup-pill">Tổng Review: <b>{{ data.reviewLevelSentiment.analyzedReviews }}</b></span>
-          <span class="rollup-pill pos">Tích cực: <b>{{ data.reviewLevelSentiment.positive }}</b></span>
-          <span class="rollup-pill neu">Trung tính: <b>{{ data.reviewLevelSentiment.neutral }}</b></span>
-          <span class="rollup-pill neg">Tiêu cực: <b>{{ data.reviewLevelSentiment.negative }}</b></span>
-          <span class="rollup-pill">Hỗn hợp: <b>{{ data.reviewLevelSentiment.mixed }}</b></span>
-          <span class="rollup-pill">Rỗng: <b>{{ data.reviewLevelSentiment.noAspect }}</b></span>
+        <div class="dash-chart-area">
+          <EChartBox :option="sentimentPieOption" height="275px" />
+        </div>
+        <div class="clean-summary-foot">
+          <span><b>{{ data.reviewLevelSentiment.analyzedReviews }}</b> đánh giá:</span>
+          <span><b style="color:#1f6f5b;">{{ data.reviewLevelSentiment.positive }}</b> tích cực</span>
+          <span>•</span>
+          <span><b style="color:#9a7438;">{{ data.reviewLevelSentiment.neutral }}</b> trung tính</span>
+          <span>•</span>
+          <span><b style="color:#9f2b3a;">{{ data.reviewLevelSentiment.negative }}</b> tiêu cực</span>
+          <span>•</span>
+          <span><b>{{ data.reviewLevelSentiment.mixed }}</b> hỗn hợp</span>
         </div>
       </div>
 
       <div class="card dash-widget">
-        <h3 class="card-title">Cảm xúc theo từng Khía cạnh dịch vụ</h3>
+        <div class="widget-head">
+          <h3 class="card-title" style="margin:0;">Cảm xúc theo Khía cạnh</h3>
+          <span class="widget-meta">{{ data.aspectStats?.length || 0 }} khía cạnh</span>
+        </div>
         <div class="dash-chart-area">
           <EChartBox :option="aspectBarOption" height="315px" />
         </div>
       </div>
     </div>
 
-    <!-- Hàng 2: 2 Widget chia đều 50/50, cao bằng nhau, bảng gọn không tràn -->
+    <!-- Hàng 2: Xu hướng & Khía cạnh cần cải thiện -->
     <div v-if="data" class="dash-widget-grid">
       <div class="card dash-widget">
-        <h3 class="card-title">Xu hướng cảm xúc theo thời gian</h3>
+        <div class="widget-head">
+          <h3 class="card-title" style="margin:0;">Xu hướng theo thời gian</h3>
+          <span class="widget-meta">{{ data.trends?.length || 0 }} mốc ngày</span>
+        </div>
         <div class="dash-chart-area">
-          <EChartBox :option="trendLineOption" height="290px" />
+          <EChartBox :option="trendLineOption" height="285px" />
         </div>
       </div>
 
       <div class="card dash-widget">
-        <h3 class="card-title">Khía cạnh tiêu cực nổi bật (Cần ưu tiên cải thiện)</h3>
+        <div class="widget-head">
+          <h3 class="card-title" style="margin:0;">Khía cạnh cần ưu tiên cải thiện</h3>
+          <span class="widget-meta">Theo tỷ lệ tiêu cực</span>
+        </div>
         <div class="dash-table-wrap">
-          <table class="compact-table">
+          <table class="clean-table">
             <thead>
               <tr>
                 <th>Khía cạnh</th>
-                <th style="text-align:center;">Tiêu cực</th>
-                <th style="text-align:center;">Tỷ lệ</th>
-                <th style="text-align:center;">Tổng</th>
-                <th style="text-align:right;">Thao tác</th>
+                <th style="width:130px;">Mức độ tiêu cực</th>
+                <th style="text-align:right;">Lượt</th>
+                <th style="text-align:right;"></th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="!data.topNegativeAspects.length">
-                <td colspan="5" style="text-align:center;color:var(--muted);padding:24px 8px;">Chưa có phản hồi tiêu cực trong bộ lọc hiện tại.</td>
+                <td colspan="4" style="text-align:center;color:var(--muted);padding:32px 8px;">
+                  Chưa có phản hồi tiêu cực trong bộ lọc hiện tại.
+                </td>
               </tr>
               <tr v-for="a in data.topNegativeAspects" :key="a.aspectID">
+                <td style="font-weight:600;color:#121821;">{{ a.aspectName }}</td>
                 <td>
-                  <div class="aspect-cell-name">{{ a.aspectName }}</div>
-                  <small style="color:var(--muted);">{{ a.aspectCode }}</small>
+                  <div class="neg-meter">
+                    <div class="neg-track">
+                      <div class="neg-fill" :style="{ width: Math.min(100, a.negativePct) + '%' }"></div>
+                    </div>
+                    <span class="neg-pct">{{ a.negativePct }}%</span>
+                  </div>
                 </td>
-                <td style="text-align:center;"><span class="badge badge-neg">{{ a.negative }}</span></td>
-                <td style="text-align:center;font-weight:600;color:#9f2b3a;">{{ a.negativePct }}%</td>
-                <td style="text-align:center;">{{ a.totalMentions }}</td>
-                <td style="white-space:nowrap;text-align:right;">
-                  <router-link :to="{ path: '/reviews', query: { aspectCode: a.aspectCode, sentiment: 'Negative' } }" class="btn btn-sm" style="display:inline-block;white-space:nowrap;">Xem đánh giá</router-link>
+                <td style="text-align:right;color:var(--muted);white-space:nowrap;">
+                  <b style="color:#9f2b3a;">{{ a.negative }}</b> / {{ a.totalMentions }}
+                </td>
+                <td style="text-align:right;white-space:nowrap;">
+                  <router-link
+                    :to="{ path: '/reviews', query: { aspectCode: a.aspectCode, sentiment: 'Negative' } }"
+                    class="clean-link-btn"
+                  >
+                    Xem →
+                  </router-link>
                 </td>
               </tr>
             </tbody>
@@ -132,14 +176,9 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import api from '../services/api'
 import EChartBox from '../components/EChartBox.vue'
+import AppIcon from '../components/AppIcon.vue'
 
-// Bảng màu Fine-Dining Luxury:
-// Positive: Deep Forest Emerald (#1f6f5b) | Neutral: Champagne Gold (#c59d5f) | Negative: Burgundy Wine (#9f2b3a)
 const CHART_COLORS = ['#1f6f5b', '#c59d5f', '#9f2b3a']
-
-function formatPrice(val) {
-  return Number(val || 0).toLocaleString('vi-VN') + 'đ'
-}
 
 const data = ref(null)
 const filters = reactive({
@@ -148,6 +187,18 @@ const filters = reactive({
   dataMode: 'Effective',
   fromDate: ''
 })
+
+const hasActiveFilters = computed(() =>
+  Boolean(filters.dataOrigin || filters.method || filters.fromDate || filters.dataMode !== 'Effective')
+)
+
+async function resetFilters() {
+  filters.dataOrigin = ''
+  filters.method = ''
+  filters.dataMode = 'Effective'
+  filters.fromDate = ''
+  await loadData()
+}
 
 async function loadData() {
   const params = { dataMode: filters.dataMode }
@@ -173,43 +224,71 @@ async function exportCsv() {
 }
 
 const sentimentPieOption = computed(() => {
-  const s = data.value?.aspectLevelSentiment || { positive: 0, neutral: 0, negative: 0 }
+  const s = data.value?.aspectLevelSentiment || { positive: 0, neutral: 0, negative: 0, totalPairs: 0 }
   return {
     tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-    legend: { bottom: 0, icon: 'circle', itemWidth: 10, itemHeight: 10 },
+    legend: { bottom: 2, icon: 'circle', itemWidth: 9, itemHeight: 9, textStyle: { color: '#575047', fontSize: 12 } },
     color: CHART_COLORS,
+    graphic: [
+      {
+        type: 'group',
+        left: 'center',
+        top: '36%',
+        children: [
+          {
+            type: 'text',
+            left: 'center',
+            top: 0,
+            style: { text: String(s.totalPairs ?? 0), fill: '#121821', font: '800 24px "Be Vietnam Pro", sans-serif', textAlign: 'center' }
+          },
+          {
+            type: 'text',
+            left: 'center',
+            top: 28,
+            style: { text: 'cặp nhãn', fill: '#6b655d', font: '500 11.5px "Be Vietnam Pro", sans-serif', textAlign: 'center' }
+          }
+        ]
+      }
+    ],
     series: [{
       type: 'pie',
-      radius: ['48%', '74%'],
-      center: ['50%', '45%'],
-      itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 3 },
-      label: { show: true, formatter: '{d}%', fontWeight: 600 },
+      radius: ['54%', '78%'],
+      center: ['50%', '43%'],
+      itemStyle: { borderRadius: 5, borderColor: '#fff', borderWidth: 2.5 },
+      label: { show: true, formatter: '{d}%', fontSize: 12, fontWeight: 600, color: '#334155' },
       data: [
-        { value: s.positive, name: 'Tích cực (Positive)' },
-        { value: s.neutral, name: 'Trung tính (Neutral)' },
-        { value: s.negative, name: 'Tiêu cực (Negative)' }
+        { value: s.positive, name: 'Tích cực' },
+        { value: s.neutral, name: 'Trung tính' },
+        { value: s.negative, name: 'Tiêu cực' }
       ]
     }]
   }
 })
 
 const aspectBarOption = computed(() => {
-  const stats = data.value?.aspectStats || []
+  const stats = [...(data.value?.aspectStats || [])]
+    .sort((a, b) => (a.positive + a.neutral + a.negative) - (b.positive + b.neutral + b.negative))
   return {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    legend: { bottom: 0, icon: 'circle', itemWidth: 10, itemHeight: 10 },
-    grid: { left: 8, right: 12, top: 14, bottom: 44, containLabel: true },
+    legend: { bottom: 2, icon: 'circle', itemWidth: 9, itemHeight: 9, textStyle: { color: '#575047', fontSize: 12 } },
+    grid: { left: 8, right: 16, top: 8, bottom: 34, containLabel: true },
     xAxis: {
+      type: 'value',
+      splitLine: { lineStyle: { color: '#f1efeb', type: 'dashed' } },
+      axisLabel: { color: '#6b655d', fontSize: 11 }
+    },
+    yAxis: {
       type: 'category',
       data: stats.map(a => a.aspectName),
-      axisLabel: { interval: 0, rotate: 20, fontSize: 11, color: '#475569' }
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: '#1c1917', fontSize: 12, fontWeight: 500 }
     },
-    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f1f5f9' } } },
     color: CHART_COLORS,
     series: [
-      { name: 'Positive', type: 'bar', stack: 'total', barMaxWidth: 28, data: stats.map(a => a.positive) },
-      { name: 'Neutral', type: 'bar', stack: 'total', barMaxWidth: 28, data: stats.map(a => a.neutral) },
-      { name: 'Negative', type: 'bar', stack: 'total', barMaxWidth: 28, itemStyle: { borderRadius: [4, 4, 0, 0] }, data: stats.map(a => a.negative) }
+      { name: 'Tích cực', type: 'bar', stack: 'total', barMaxWidth: 16, data: stats.map(a => a.positive) },
+      { name: 'Trung tính', type: 'bar', stack: 'total', barMaxWidth: 16, data: stats.map(a => a.neutral) },
+      { name: 'Tiêu cực', type: 'bar', stack: 'total', barMaxWidth: 16, itemStyle: { borderRadius: [0, 4, 4, 0] }, data: stats.map(a => a.negative) }
     ]
   }
 })
@@ -218,15 +297,25 @@ const trendLineOption = computed(() => {
   const trends = data.value?.trends || []
   return {
     tooltip: { trigger: 'axis' },
-    legend: { bottom: 0, icon: 'circle', itemWidth: 10, itemHeight: 10 },
-    grid: { left: 8, right: 14, top: 16, bottom: 38, containLabel: true },
-    xAxis: { type: 'category', boundaryGap: false, data: trends.map(t => t.date), axisLabel: { color: '#475569', fontSize: 11 } },
-    yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f1f5f9' } } },
+    legend: { bottom: 2, icon: 'circle', itemWidth: 9, itemHeight: 9, textStyle: { color: '#575047', fontSize: 12 } },
+    grid: { left: 8, right: 14, top: 14, bottom: 34, containLabel: true },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: trends.map(t => t.date.slice(5)),
+      axisLine: { lineStyle: { color: '#e6e1d8' } },
+      axisLabel: { color: '#6b655d', fontSize: 11 }
+    },
+    yAxis: {
+      type: 'value',
+      splitLine: { lineStyle: { color: '#f1efeb', type: 'dashed' } },
+      axisLabel: { color: '#6b655d', fontSize: 11 }
+    },
     color: CHART_COLORS,
     series: [
-      { name: 'Positive', type: 'line', smooth: true, symbolSize: 6, lineStyle: { width: 2.5 }, areaStyle: { opacity: 0.14 }, data: trends.map(t => t.positive) },
-      { name: 'Neutral', type: 'line', smooth: true, symbolSize: 6, lineStyle: { width: 2.5 }, areaStyle: { opacity: 0.12 }, data: trends.map(t => t.neutral) },
-      { name: 'Negative', type: 'line', smooth: true, symbolSize: 6, lineStyle: { width: 2.5 }, areaStyle: { opacity: 0.14 }, data: trends.map(t => t.negative) }
+      { name: 'Tích cực', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.2 }, areaStyle: { opacity: 0.08 }, data: trends.map(t => t.positive) },
+      { name: 'Trung tính', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.2 }, areaStyle: { opacity: 0.06 }, data: trends.map(t => t.neutral) },
+      { name: 'Tiêu cực', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.2 }, areaStyle: { opacity: 0.08 }, data: trends.map(t => t.negative) }
     ]
   }
 })
@@ -235,26 +324,105 @@ onMounted(loadData)
 </script>
 
 <style scoped>
+.dash-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dash-page .page-header {
+  margin-bottom: 2px;
+}
+
+.filter-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.filter-select {
+  background: var(--surface);
+  border-color: var(--border);
+  font-size: 13px;
+  padding: 7px 11px;
+}
+
 .dash-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: 14px;
 }
 
-.dash-kpi {
+.clean-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  min-width: 0;
+  gap: 6px;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.clean-kpi:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(18, 24, 33, 0.05);
+}
+
+.clean-kpi-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.kpi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.clean-kpi-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.clean-kpi-val {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #121821;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.clean-kpi-star {
+  font-size: 15px;
+  font-weight: 700;
+  color: #b68d4c;
+}
+
+.clean-kpi-sub {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .dash-widget-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 18px;
+  gap: 16px;
   align-items: stretch;
 }
 
@@ -265,6 +433,21 @@ onMounted(loadData)
   margin-bottom: 0;
   min-width: 0;
   overflow: hidden;
+  box-shadow: none;
+}
+
+.widget-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.widget-meta {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .dash-chart-area {
@@ -273,26 +456,18 @@ onMounted(loadData)
   width: 100%;
 }
 
-.dash-rollup-bar {
+.clean-summary-foot {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 8px;
   padding-top: 10px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid #f1efeb;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
-
-.rollup-pill {
-  font-size: 11.5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #334155;
-}
-
-.rollup-pill.pos { background: #e6f4ef; color: #165947; }
-.rollup-pill.neu { background: #f7efe0; color: #8a6423; }
-.rollup-pill.neg { background: #f9e8eb; color: #8c2230; }
 
 .dash-table-wrap {
   flex: 1;
@@ -300,16 +475,66 @@ onMounted(loadData)
   overflow-x: auto;
 }
 
-.compact-table th,
-.compact-table td {
-  padding: 9px 8px;
-  vertical-align: middle;
+.clean-table th {
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
-.aspect-cell-name {
+.clean-table td {
+  padding: 11px 6px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f4f1ec;
+}
+
+.clean-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.neg-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.neg-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #f3efe8;
+  overflow: hidden;
+}
+
+.neg-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #9f2b3a;
+}
+
+.neg-pct {
+  font-size: 12.5px;
   font-weight: 700;
-  color: #0f172a;
-  line-height: 1.3;
+  color: #9f2b3a;
+  min-width: 42px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.clean-link-btn {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9a7438;
+  padding: 4px 10px;
+  border-radius: 7px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.clean-link-btn:hover {
+  background: #faf6ee;
+  color: #121821;
 }
 
 @media (max-width: 1100px) {
