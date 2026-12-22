@@ -53,6 +53,29 @@ public class CustomerPortalController : ControllerBase
             new { title = "Lắng nghe & Phục vụ tận tâm", icon = "💬", description = "Mọi chia sẻ của thực khách đều được đội ngũ quản lý nhà hàng trân trọng tiếp nhận và phản hồi." }
         };
 
+        var quickFacts = new[]
+        {
+            new { icon = "🕒", label = "Giờ mở cửa", value = string.IsNullOrWhiteSpace(r.OpeningHours) ? "09:00 – 22:30 (Hằng ngày)" : r.OpeningHours },
+            new { icon = "🍲", label = "Phong cách", value = string.IsNullOrWhiteSpace(r.Category) ? "Ẩm thực Việt Nam 3 miền" : r.Category },
+            new { icon = "🪑", label = "Sức chứa", value = "120 khách • 3 phòng riêng" },
+            new { icon = "💰", label = "Mức giá tham khảo", value = "75.000đ – 380.000đ / món" },
+            new { icon = "👨‍👩‍👧‍👦", label = "Phù hợp cho", value = "Gia đình, tiếp khách & tiệc nhóm" }
+        };
+
+        var spaces = new[]
+        {
+            new { title = "Sảnh chính ấm cúng", capacity = "80 khách", description = "Thiết kế gỗ tự nhiên, ánh sáng dịu nhẹ lấy cảm hứng từ hoa sen truyền thống Việt Nam." },
+            new { title = "Phòng VIP riêng tư", capacity = "10 – 20 khách / phòng", description = "Không gian tách biệt yên tĩnh, thích hợp tiếp đối tác, kỷ niệm gia đình và tiệc sinh nhật." },
+            new { title = "Tiện ích đồng bộ", capacity = "Miễn phí", description = "Điều hòa trung tâm, wifi tốc độ cao, ghế trẻ em và khu vực đỗ xe rộng rãi, thuận tiện." }
+        };
+
+        var commitments = new[]
+        {
+            "Nguồn nguyên liệu tươi sạch được tuyển chọn mỗi sáng sớm.",
+            "Chế biến giữ trọn hương vị truyền thống 3 miền, không lạm dụng phụ gia.",
+            "Đội ngũ phục vụ chuyên nghiệp, chu đáo và luôn lắng nghe góp ý của thực khách."
+        };
+
         var menuFromDb = await _db.MenuItems
             .Where(m => m.RestaurantID == r.RestaurantID && m.IsAvailable)
             .OrderBy(m => m.DisplayOrder)
@@ -85,12 +108,17 @@ public class CustomerPortalController : ControllerBase
             r.Category,
             r.OpeningHours,
             r.Description,
+            story = "Khởi nguồn từ tình yêu với mâm cơm Việt truyền thống, Nhà hàng Sen Việt được thành lập với mong muốn lưu giữ và lan tỏa hương vị tinh tế của cả 3 miền Bắc – Trung – Nam. Từ nồi nước dùng phở hầm xương suốt nhiều giờ đến niêu cá kho tộ đậm đà, mỗi món ăn đều được chăm chút như bữa cơm sum họp tại nhà.",
+            establishedYear = 2016,
             summary = new
             {
                 totalReviews = activeReviews.Count,
                 ratedCount = rated.Count,
                 avgRating
             },
+            quickFacts,
+            spaces,
+            commitments,
             services,
             menuCategories,
             featuredDishes

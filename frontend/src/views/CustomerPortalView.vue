@@ -51,7 +51,10 @@
 
           <div class="hero-content">
             <div class="hero-left">
-              <span class="hero-pill">✨ {{ restaurant.category || 'Ẩm thực Việt Nam' }}</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                <span class="hero-pill" style="margin-bottom:0;">✨ {{ restaurant.category || 'Ẩm thực Việt Nam 3 miền' }}</span>
+                <span v-if="restaurant.openingHours" class="hero-pill" style="margin-bottom:0;">🕒 {{ restaurant.openingHours }}</span>
+              </div>
               <h1 class="hero-title">{{ restaurant.name }}</h1>
               <p class="hero-desc">{{ restaurant.description }}</p>
               <div class="hero-actions">
@@ -85,6 +88,50 @@
               <div class="service-icon">{{ sv.icon }}</div>
               <h3 class="service-title">{{ sv.title }}</h3>
               <p class="service-desc">{{ sv.description }}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Câu chuyện & Thông tin Nhà hàng (không chứa thông tin liên hệ) -->
+        <section class="section-block">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Câu chuyện &amp; Thông tin Nhà hàng</h2>
+              <p class="section-sub">Thành lập từ năm {{ restaurant.establishedYear || 2016 }} — giữ trọn hương vị ẩm thực Việt truyền thống</p>
+            </div>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-story-card">
+              <div class="about-eyebrow">Giới thiệu {{ restaurant.name }}</div>
+              <p class="about-story-text">{{ restaurant.story || restaurant.description }}</p>
+
+              <div v-if="restaurant.commitments?.length" class="commitment-list">
+                <div v-for="(c, idx) in restaurant.commitments" :key="idx" class="commitment-item">
+                  <span class="commitment-check">✓</span>
+                  <span>{{ c }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-facts-card">
+              <div v-for="(f, idx) in restaurant.quickFacts || []" :key="idx" class="fact-row">
+                <div class="fact-icon">{{ f.icon }}</div>
+                <div>
+                  <div class="fact-label">{{ f.label }}</div>
+                  <div class="fact-value">{{ f.value }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="restaurant.spaces?.length" class="space-grid">
+            <div v-for="(sp, idx) in restaurant.spaces" :key="idx" class="space-card">
+              <div class="space-top">
+                <h3 class="space-title">{{ sp.title }}</h3>
+                <span class="space-cap">{{ sp.capacity }}</span>
+              </div>
+              <p class="space-desc">{{ sp.description }}</p>
             </div>
           </div>
         </section>
@@ -469,7 +516,8 @@
     </main>
 
     <footer class="portal-footer">
-      <div><strong>{{ restaurant?.name || 'Nhà hàng Sen Việt' }}</strong></div>
+      <div><strong>{{ restaurant?.name || 'Nhà hàng Sen Việt' }}</strong><span v-if="restaurant?.category"> • {{ restaurant.category }}</span></div>
+      <div v-if="restaurant?.openingHours">🕒 Giờ mở cửa: {{ restaurant.openingHours }} • Phục vụ gia đình, tiếp khách &amp; tiệc nhóm</div>
       <div>Trân trọng cảm ơn quý khách đã ghé thăm và đồng hành cùng Nhà hàng Sen Việt</div>
     </footer>
   </div>
@@ -1157,6 +1205,157 @@ onMounted(async () => {
   margin: 0 0 6px;
   font-size: 15px;
   font-weight: 700;
+}
+
+/* About & Restaurant Info (no contact info) */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 860px) {
+  .about-grid { grid-template-columns: 1fr; }
+}
+
+.about-story-card,
+.about-facts-card {
+  background: #fff;
+  border: 1px solid #e7e5e4;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.about-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #b45309;
+  margin-bottom: 8px;
+}
+
+.about-story-text {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: #334155;
+}
+
+.commitment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.commitment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #1e293b;
+}
+
+.commitment-check {
+  color: #059669;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.about-facts-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.fact-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.fact-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #fef3c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.fact-label {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.fact-value {
+  font-size: 14px;
+  color: #0f172a;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.space-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .space-grid { grid-template-columns: 1fr; }
+}
+
+.space-card {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.space-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.space-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #78350f;
+}
+
+.space-cap {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.space-desc {
+  margin: 0;
+  font-size: 13px;
+  color: #451a03;
+  line-height: 1.55;
 }
 
 .service-desc {

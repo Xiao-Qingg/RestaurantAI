@@ -86,8 +86,8 @@ public class RestaurantsController : ControllerBase
 
         entity.Code = req.Code.Trim().ToUpperInvariant();
         entity.Name = req.Name.Trim();
-        entity.Address = req.Address?.Trim();
-        entity.Phone = req.Phone?.Trim();
+        if (req.Address != null) entity.Address = req.Address.Trim();
+        if (req.Phone != null) entity.Phone = req.Phone.Trim();
         entity.Category = req.Category?.Trim();
         entity.OpeningHours = req.OpeningHours?.Trim();
         entity.Description = req.Description?.Trim();

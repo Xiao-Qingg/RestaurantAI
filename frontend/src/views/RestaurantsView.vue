@@ -62,13 +62,16 @@
             <div class="form-group"><label>Loại hình ẩm thực</label><input v-model="form.category" class="input" style="width:100%;" :disabled="!canEditProfile" /></div>
           </div>
           <div class="form-group"><label>Tên nhà hàng</label><input v-model="form.name" class="input" style="width:100%;" :disabled="!canEditProfile" /></div>
-          <div class="form-group"><label>Địa chỉ</label><input v-model="form.address" class="input" style="width:100%;" :disabled="!canEditProfile" /></div>
-          <div class="grid-2">
-            <div class="form-group"><label>Số điện thoại liên hệ</label><input v-model="form.phone" class="input" style="width:100%;" :disabled="!canEditProfile" /></div>
-            <div class="form-group"><label>Giờ hoạt động</label><input v-model="form.openingHours" class="input" style="width:100%;" :disabled="!canEditProfile" /></div>
-          </div>
+          <div class="form-group"><label>Giờ hoạt động</label><input v-model="form.openingHours" class="input" style="width:100%;" :disabled="!canEditProfile" /></div>
           <div class="form-group"><label>Mô tả giới thiệu</label><textarea v-model="form.description" class="textarea" :disabled="!canEditProfile"></textarea></div>
           <button v-if="canEditProfile" class="btn btn-primary" @click="saveProfile">Lưu thông tin nhà hàng</button>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);font-size:13px;color:#334155;display:grid;gap:6px;">
+            <div><strong>Năm thành lập:</strong> 2016</div>
+            <div><strong>Sức chứa &amp; Không gian:</strong> 120 khách (Sảnh chính 80 khách • 3 phòng VIP riêng 10–20 khách)</div>
+            <div><strong>Mức giá tham khảo:</strong> 75.000đ – 380.000đ / món</div>
+            <div><strong>Phù hợp cho:</strong> Gia đình, tiếp khách, sinh nhật &amp; đoàn du lịch</div>
+            <div><strong>Tiện ích:</strong> Điều hòa trung tâm, wifi tốc độ cao, ghế trẻ em, khu vực đỗ xe rộng rãi</div>
+          </div>
         </div>
 
         <div class="card">
@@ -235,7 +238,7 @@ const imageOptions = [
   { url: '/images/dish-trasen.jpg', label: 'Trà Sen / Đồ Uống' }
 ]
 
-const form = reactive({ code: '', name: '', address: '', phone: '', category: '', openingHours: '', description: '' })
+const form = reactive({ code: '', name: '', category: '', openingHours: '', description: '' })
 const showDishModal = ref(false)
 const editingDishId = ref(null)
 const dishForm = reactive({
@@ -291,8 +294,6 @@ async function loadAll() {
   Object.assign(form, {
     code: pRes.data.code || '',
     name: pRes.data.name || '',
-    address: pRes.data.address || '',
-    phone: pRes.data.phone || '',
     category: pRes.data.category || '',
     openingHours: pRes.data.openingHours || '',
     description: pRes.data.description || ''
