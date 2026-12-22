@@ -102,7 +102,7 @@ D:\DA\DATN
 |---|---|---|---|
 | **Admin** | `admin` | `Admin@123` | `/dashboard` |
 | **Manager** | `manager1` | `Manager@123` | `/dashboard` |
-| **User (Khách hàng)** | `customer1` | `Customer@123` | `/portal` |
+| **User (Khách hàng)** | `lethaovy` *(cùng `nguyenminhduc`, `tranhaianh`, `phamquochuy`, `vothimyduyen`, `hoangtuananh`)* | `Customer@123` | `/portal` |
 
 ---
 

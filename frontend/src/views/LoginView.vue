@@ -36,7 +36,7 @@
         <form v-if="mode === 'login'" @submit.prevent="handleLogin">
           <div class="form-group">
             <label>Tên đăng nhập / Email</label>
-            <input v-model="username" class="input" style="width:100%;" placeholder="admin, manager1 hoặc customer1" required />
+            <input v-model="username" class="input" style="width:100%;" placeholder="admin, manager1 hoặc lethaovy" required />
           </div>
           <div class="form-group">
             <label>Mật khẩu</label>
@@ -73,7 +73,7 @@
           <strong>Tài khoản demo nhanh (3 vai trò):</strong><br />
           • Admin: <code>admin</code> / <code>Admin@123</code><br />
           • Manager: <code>manager1</code> / <code>Manager@123</code><br />
-          • Khách hàng: <code>customer1</code> / <code>Customer@123</code>
+          • Khách hàng: <code>lethaovy</code>, <code>nguyenminhduc</code>, <code>tranhaianh</code> / <code>Customer@123</code>
         </div>
       </div>
     </div>
