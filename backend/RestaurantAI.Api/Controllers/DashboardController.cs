@@ -34,6 +34,7 @@ public class DashboardController : ControllerBase
         var allowedIds = await _current.GetAllowedRestaurantIdsAsync(User);
         var query = _db.Reviews
             .Include(r => r.Restaurant)
+            .Include(r => r.Replies)
             .Include(r => r.OfficialAnalysis)
                 .ThenInclude(a => a!.Items).ThenInclude(i => i.Aspect)
             .Include(r => r.OfficialAnalysis)
@@ -186,6 +187,9 @@ public class DashboardController : ControllerBase
                 pendingReviewCount,
                 needsReanalysisCount,
                 totalEffectivePairs = totalPairs,
+                repliedCount = reviews.Count(r => r.Replies.Any()),
+                unrepliedCount = reviews.Count(r => !r.Replies.Any()),
+                responseRatePct = Pct(reviews.Count(r => r.Replies.Any()), totalReviews),
                 ratedReviews = reviews.Count(r => r.Rating.HasValue),
                 avgRating = reviews.Any(r => r.Rating.HasValue)
                     ? Math.Round(reviews.Where(r => r.Rating.HasValue).Average(r => (double)r.Rating!.Value), 2)

@@ -41,7 +41,10 @@
           <option value="Negative">Negative</option>
         </select>
         <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;">
-          <input type="checkbox" v-model="filters.includeHidden" @change="applyFilters" /> Hiện đánh giá đã ẩn
+          <input type="checkbox" v-model="filters.onlyUnreplied" @change="applyFilters" /> Chưa phản hồi
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" v-model="filters.includeHidden" @change="applyFilters" /> Hiện đã ẩn
         </label>
         <button class="btn" @click="applyFilters">Lọc</button>
       </div>
@@ -353,6 +356,7 @@ const filters = reactive({
   analysisStatus: '',
   aspectCode: route.query.aspectCode || '',
   sentiment: route.query.sentiment || '',
+  onlyUnreplied: route.query.onlyUnreplied === 'true',
   includeHidden: false
 })
 
@@ -432,6 +436,7 @@ async function loadReviews() {
   if (filters.analysisStatus) params.analysisStatus = filters.analysisStatus
   if (filters.aspectCode) params.aspectCode = filters.aspectCode
   if (filters.sentiment) params.sentiment = filters.sentiment
+  if (filters.onlyUnreplied) params.onlyUnreplied = true
   if (filters.includeHidden) params.includeHidden = true
   const { data } = await api.get('/reviews', { params })
   reviews.value = data.items

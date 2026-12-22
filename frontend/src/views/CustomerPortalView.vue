@@ -312,6 +312,13 @@
         <div v-if="listTab === 'public'">
           <div class="card" style="padding:12px 14px;">
             <div class="toolbar" style="margin-bottom:0;">
+              <input
+                v-model="searchPublic"
+                class="input"
+                style="flex:1;min-width:200px;"
+                placeholder="Tìm theo nội dung hoặc tên món ăn..."
+                @keyup.enter="applyPublicFilters"
+              />
               <select v-model="filterRating" class="select" @change="applyPublicFilters">
                 <option value="">Tất cả số sao</option>
                 <option value="5">5 sao ★★★★★</option>
@@ -320,7 +327,17 @@
                 <option value="2">2 sao ★★</option>
                 <option value="1">1 sao ★</option>
               </select>
+              <select v-model="sortPublic" class="select" @change="applyPublicFilters">
+                <option value="newest">Mới nhất</option>
+                <option value="lowest">Sao thấp nhất</option>
+                <option value="highest">Sao cao nhất</option>
+              </select>
+              <button class="btn btn-sm" @click="applyPublicFilters">Tìm</button>
             </div>
+          </div>
+
+          <div v-if="!publicReviews.length" class="card" style="text-align:center;padding:30px;color:var(--muted);">
+            Không tìm thấy đánh giá nào phù hợp với điều kiện lọc hiện tại.
           </div>
 
           <div class="review-list">
@@ -530,6 +547,8 @@ watch([selectedCategory, dishSearch], () => {
 })
 
 const filterRating = ref('')
+const searchPublic = ref('')
+const sortPublic = ref('newest')
 
 const rating = ref(5)
 const ratingLabels = { 1: 'Rất tệ', 2: 'Chưa hài lòng', 3: 'Bình thường', 4: 'Hài lòng', 5: 'Rất tuyệt vời' }
@@ -592,8 +611,9 @@ async function loadRestaurant() {
 }
 
 async function loadPublicReviews() {
-  const params = { page: publicPage.value, pageSize: publicPageSize.value }
+  const params = { page: publicPage.value, pageSize: publicPageSize.value, sort: sortPublic.value }
   if (filterRating.value) params.rating = filterRating.value
+  if (searchPublic.value.trim()) params.search = searchPublic.value.trim()
   const { data } = await api.get('/public/reviews', { params })
   publicReviews.value = data.items
   publicTotal.value = data.total

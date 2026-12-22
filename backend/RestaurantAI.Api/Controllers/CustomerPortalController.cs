@@ -110,8 +110,6 @@ public class CustomerPortalController : ControllerBase
             r.RestaurantID,
             r.Code,
             r.Name,
-            r.Address,
-            r.Phone,
             r.Category,
             r.Description,
             summary = new
@@ -137,6 +135,8 @@ public class CustomerPortalController : ControllerBase
         [FromQuery] string? aspectCode,
         [FromQuery] string? sentiment,
         [FromQuery] int? rating,
+        [FromQuery] string? search,
+        [FromQuery] string? sort,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 15)
     {
@@ -159,13 +159,24 @@ public class CustomerPortalController : ControllerBase
         if (rating.HasValue)
             query = query.Where(r => r.Rating == rating.Value);
 
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var kw = search.Trim().ToLower();
+            query = query.Where(r => r.ReviewText.ToLower().Contains(kw));
+        }
+
         var total = await query.CountAsync();
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 50);
 
+        query = sort?.ToLowerInvariant() switch
+        {
+            "lowest" => query.OrderBy(r => r.Rating ?? 6).ThenByDescending(r => r.ReviewDate),
+            "highest" => query.OrderByDescending(r => r.Rating ?? 0).ThenByDescending(r => r.ReviewDate),
+            _ => query.OrderByDescending(r => r.ReviewDate).ThenByDescending(r => r.ReviewID)
+        };
+
         var items = await query
-            .OrderByDescending(r => r.ReviewDate)
-            .ThenByDescending(r => r.ReviewID)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(r => new
@@ -308,7 +319,10 @@ public class CustomerPortalController : ControllerBase
         if (string.IsNullOrWhiteSpace(req.ReviewText) || req.ReviewText.Trim().Length < 5)
             return BadRequest(new { message = "Vui lòng nhập nội dung đánh giá tối thiểu 5 ký tự." });
 
-        int rating = Math.Clamp(req.Rating, 1, 5);
+        if (req.Rating < 1 || req.Rating > 5)
+            return BadRequest(new { message = "Điểm đánh giá phải từ 1 đến 5 sao." });
+
+        int rating = req.Rating;
 
         var restaurantId = await _db.Restaurants.OrderBy(r => r.RestaurantID).Select(r => r.RestaurantID).FirstOrDefaultAsync();
         if (restaurantId == 0)
@@ -449,10 +463,7 @@ public class CustomerPortalController : ControllerBase
         {
             review.ReviewID,
             review.Rating,
-            review.AnalysisStatus,
-            review.ReviewStatus,
-            detectedLabels,
-            message = "Cảm ơn bạn đã gửi đánh giá! Hệ thống AI đã tự động phân tích khía cạnh và chuyển quản lý ghi nhận."
+            message = "Cảm ơn bạn đã gửi đánh giá! Nhà hàng Sen Việt đã tiếp nhận ý kiến của bạn."
         });
     }
 }

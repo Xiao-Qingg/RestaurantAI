@@ -14,14 +14,19 @@
     <!-- Thanh lọc gọn nhẹ -->
     <div class="filter-strip">
       <div class="filter-controls">
+        <div class="quick-range">
+          <button type="button" class="range-pill" :class="{ active: quickRange === 'all' }" @click="setQuickRange('all')">Tất cả</button>
+          <button type="button" class="range-pill" :class="{ active: quickRange === '7' }" @click="setQuickRange('7')">7 ngày</button>
+          <button type="button" class="range-pill" :class="{ active: quickRange === '30' }" @click="setQuickRange('30')">30 ngày</button>
+        </div>
         <select v-model="filters.dataOrigin" class="select filter-select" @change="loadData">
           <option value="">Tất cả nguồn dữ liệu</option>
-          <option value="Operational">Vận hành (Operational)</option>
-          <option value="ResearchDataset">Nghiên cứu (ResearchDataset)</option>
+          <option value="Operational">Vận hành</option>
+          <option value="ResearchDataset">Nghiên cứu</option>
         </select>
         <select v-model="filters.method" class="select filter-select" @change="loadData">
           <option value="">Tất cả phương pháp AI</option>
-          <option value="Baseline">Baseline (TF-IDF + LR)</option>
+          <option value="Baseline">Baseline</option>
           <option value="LLM">LLM / API</option>
         </select>
         <select v-model="filters.dataMode" class="select filter-select" @change="loadData">
@@ -29,7 +34,8 @@
           <option value="ApprovedOnly">Chỉ bản đã duyệt</option>
           <option value="RawAI">Dự đoán gốc AI</option>
         </select>
-        <input v-model="filters.fromDate" type="date" class="input filter-select" title="Lọc từ ngày" @change="loadData" />
+        <input v-model="filters.fromDate" type="date" class="input filter-select" title="Từ ngày" @change="quickRange = 'custom'; loadData()" />
+        <input v-model="filters.toDate" type="date" class="input filter-select" title="Đến ngày" @change="quickRange = 'custom'; loadData()" />
       </div>
       <button v-if="hasActiveFilters" class="btn btn-sm" @click="resetFilters">Đặt lại</button>
     </div>
@@ -45,7 +51,9 @@
           <span>{{ data.kpi.totalReviews }}</span>
           <span v-if="data.kpi.avgRating" class="clean-kpi-star">{{ data.kpi.avgRating }} ★</span>
         </div>
-        <div class="clean-kpi-sub">{{ data.kpi.analyzedReviews }} đã phân tích • {{ data.kpi.ratedReviews }} chấm sao</div>
+        <div class="clean-kpi-sub">
+          Phản hồi <b>{{ data.kpi.responseRatePct ?? 0 }}%</b> • {{ data.kpi.unrepliedCount ?? 0 }} chưa trả lời
+        </div>
       </div>
 
       <div class="clean-kpi">
@@ -181,22 +189,42 @@ import AppIcon from '../components/AppIcon.vue'
 const CHART_COLORS = ['#10b981', '#f59e0b', '#f43f5e']
 
 const data = ref(null)
+const quickRange = ref('all')
 const filters = reactive({
   dataOrigin: '',
   method: '',
   dataMode: 'Effective',
-  fromDate: ''
+  fromDate: '',
+  toDate: ''
 })
 
 const hasActiveFilters = computed(() =>
-  Boolean(filters.dataOrigin || filters.method || filters.fromDate || filters.dataMode !== 'Effective')
+  Boolean(filters.dataOrigin || filters.method || filters.fromDate || filters.toDate || filters.dataMode !== 'Effective')
 )
 
+async function setQuickRange(mode) {
+  quickRange.value = mode
+  if (mode === 'all') {
+    filters.fromDate = ''
+    filters.toDate = ''
+  } else {
+    const days = Number(mode)
+    const end = new Date()
+    const start = new Date()
+    start.setDate(end.getDate() - days)
+    filters.fromDate = start.toISOString().slice(0, 10)
+    filters.toDate = end.toISOString().slice(0, 10)
+  }
+  await loadData()
+}
+
 async function resetFilters() {
+  quickRange.value = 'all'
   filters.dataOrigin = ''
   filters.method = ''
   filters.dataMode = 'Effective'
   filters.fromDate = ''
+  filters.toDate = ''
   await loadData()
 }
 
@@ -205,6 +233,7 @@ async function loadData() {
   if (filters.dataOrigin) params.dataOrigin = filters.dataOrigin
   if (filters.method) params.method = filters.method
   if (filters.fromDate) params.fromDate = filters.fromDate
+  if (filters.toDate) params.toDate = filters.toDate
   const res = await api.get('/dashboard/summary', { params })
   data.value = res.data
 }
@@ -214,6 +243,7 @@ async function exportCsv() {
   if (filters.dataOrigin) params.dataOrigin = filters.dataOrigin
   if (filters.method) params.method = filters.method
   if (filters.fromDate) params.fromDate = filters.fromDate
+  if (filters.toDate) params.toDate = filters.toDate
   const res = await api.get('/dashboard/export-csv', { params, responseType: 'blob' })
   const url = URL.createObjectURL(res.data)
   const a = document.createElement('a')
@@ -354,6 +384,37 @@ onMounted(loadData)
   border-color: var(--border);
   font-size: 13px;
   padding: 7px 11px;
+}
+
+.quick-range {
+  display: inline-flex;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.range-pill {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.range-pill:hover {
+  color: #0f172a;
+}
+
+.range-pill.active {
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .dash-kpi-grid {

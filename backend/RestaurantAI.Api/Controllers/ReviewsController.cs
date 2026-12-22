@@ -74,6 +74,7 @@ public class ReviewsController : ControllerBase
         [FromQuery] string? aspectCode,
         [FromQuery] string? sentiment,
         [FromQuery] bool includeHidden = false,
+        [FromQuery] bool onlyUnreplied = false,
         [FromQuery] DateTime? fromDate = null,
         [FromQuery] DateTime? toDate = null,
         [FromQuery] int page = 1,
@@ -98,6 +99,9 @@ public class ReviewsController : ControllerBase
 
         if (!includeHidden)
             query = query.Where(r => r.RecordStatus == "Active");
+
+        if (onlyUnreplied)
+            query = query.Where(r => !r.Replies.Any());
 
         if (!string.IsNullOrWhiteSpace(search))
         {
