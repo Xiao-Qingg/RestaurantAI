@@ -124,7 +124,7 @@ async function handleRegister() {
 <style scoped>
 .login-page {
   min-height: 100vh;
-  background: #0f172a;
+  background: linear-gradient(135deg, #f8fafc 0%, #fffbeb 55%, #f0f9ff 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -135,11 +135,12 @@ async function handleRegister() {
   width: 100%;
   max-width: 920px;
   background: #fff;
+  border: 1px solid #e2e8f0;
   border-radius: 20px;
   overflow: hidden;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
 }
 
 @media (max-width: 780px) {
@@ -166,7 +167,7 @@ async function handleRegister() {
 .login-visual-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.72) 100%);
 }
 
 .login-visual-content {

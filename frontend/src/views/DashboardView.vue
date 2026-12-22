@@ -38,10 +38,10 @@
     <div v-if="data" class="dash-kpi-grid">
       <div class="clean-kpi">
         <div class="clean-kpi-head">
-          <span class="kpi-dot" style="background:#121821;"></span>
+          <span class="kpi-dot" style="background:#0ea5e9;"></span>
           <span class="clean-kpi-label">Tổng đánh giá</span>
         </div>
-        <div class="clean-kpi-val">
+        <div class="clean-kpi-val" style="color:#0f172a;">
           <span>{{ data.kpi.totalReviews }}</span>
           <span v-if="data.kpi.avgRating" class="clean-kpi-star">{{ data.kpi.avgRating }} ★</span>
         </div>
@@ -50,28 +50,28 @@
 
       <div class="clean-kpi">
         <div class="clean-kpi-head">
-          <span class="kpi-dot" style="background:#c59d5f;"></span>
+          <span class="kpi-dot" style="background:#f59e0b;"></span>
           <span class="clean-kpi-label">Chờ kiểm duyệt</span>
         </div>
-        <div class="clean-kpi-val" style="color:#9a7438;">{{ data.kpi.pendingReviewCount }}</div>
+        <div class="clean-kpi-val" style="color:#d97706;">{{ data.kpi.pendingReviewCount }}</div>
         <div class="clean-kpi-sub">{{ data.kpi.needsReanalysisCount }} đánh giá cần phân tích lại</div>
       </div>
 
       <div class="clean-kpi">
         <div class="clean-kpi-head">
-          <span class="kpi-dot" style="background:#1f6f5b;"></span>
+          <span class="kpi-dot" style="background:#10b981;"></span>
           <span class="clean-kpi-label">Tỷ lệ Tích cực</span>
         </div>
-        <div class="clean-kpi-val" style="color:#1f6f5b;">{{ data.aspectLevelSentiment.positivePct }}%</div>
+        <div class="clean-kpi-val" style="color:#059669;">{{ data.aspectLevelSentiment.positivePct }}%</div>
         <div class="clean-kpi-sub">{{ data.aspectLevelSentiment.positive }} / {{ data.aspectLevelSentiment.totalPairs }} cặp nhãn</div>
       </div>
 
       <div class="clean-kpi">
         <div class="clean-kpi-head">
-          <span class="kpi-dot" style="background:#9f2b3a;"></span>
+          <span class="kpi-dot" style="background:#f43f5e;"></span>
           <span class="clean-kpi-label">Tỷ lệ Tiêu cực</span>
         </div>
-        <div class="clean-kpi-val" style="color:#9f2b3a;">{{ data.aspectLevelSentiment.negativePct }}%</div>
+        <div class="clean-kpi-val" style="color:#e11d48;">{{ data.aspectLevelSentiment.negativePct }}%</div>
         <div class="clean-kpi-sub">{{ data.aspectLevelSentiment.negative }} tiêu cực • {{ data.aspectLevelSentiment.neutral }} trung tính</div>
       </div>
     </div>
@@ -88,11 +88,11 @@
         </div>
         <div class="clean-summary-foot">
           <span><b>{{ data.reviewLevelSentiment.analyzedReviews }}</b> đánh giá:</span>
-          <span><b style="color:#1f6f5b;">{{ data.reviewLevelSentiment.positive }}</b> tích cực</span>
+          <span><b style="color:#059669;">{{ data.reviewLevelSentiment.positive }}</b> tích cực</span>
           <span>•</span>
-          <span><b style="color:#9a7438;">{{ data.reviewLevelSentiment.neutral }}</b> trung tính</span>
+          <span><b style="color:#d97706;">{{ data.reviewLevelSentiment.neutral }}</b> trung tính</span>
           <span>•</span>
-          <span><b style="color:#9f2b3a;">{{ data.reviewLevelSentiment.negative }}</b> tiêu cực</span>
+          <span><b style="color:#e11d48;">{{ data.reviewLevelSentiment.negative }}</b> tiêu cực</span>
           <span>•</span>
           <span><b>{{ data.reviewLevelSentiment.mixed }}</b> hỗn hợp</span>
         </div>
@@ -153,7 +153,7 @@
                   </div>
                 </td>
                 <td style="text-align:right;color:var(--muted);white-space:nowrap;">
-                  <b style="color:#9f2b3a;">{{ a.negative }}</b> / {{ a.totalMentions }}
+                  <b style="color:#e11d48;">{{ a.negative }}</b> / {{ a.totalMentions }}
                 </td>
                 <td style="text-align:right;white-space:nowrap;">
                   <router-link
@@ -178,7 +178,7 @@ import api from '../services/api'
 import EChartBox from '../components/EChartBox.vue'
 import AppIcon from '../components/AppIcon.vue'
 
-const CHART_COLORS = ['#1f6f5b', '#c59d5f', '#9f2b3a']
+const CHART_COLORS = ['#10b981', '#f59e0b', '#f43f5e']
 
 const data = ref(null)
 const filters = reactive({
@@ -313,9 +313,9 @@ const trendLineOption = computed(() => {
     },
     color: CHART_COLORS,
     series: [
-      { name: 'Tích cực', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.2 }, areaStyle: { opacity: 0.08 }, data: trends.map(t => t.positive) },
-      { name: 'Trung tính', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.2 }, areaStyle: { opacity: 0.06 }, data: trends.map(t => t.neutral) },
-      { name: 'Tiêu cực', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.2 }, areaStyle: { opacity: 0.08 }, data: trends.map(t => t.negative) }
+      { name: 'Tích cực', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.4 }, areaStyle: { opacity: 0.14 }, data: trends.map(t => t.positive) },
+      { name: 'Trung tính', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.4 }, areaStyle: { opacity: 0.12 }, data: trends.map(t => t.neutral) },
+      { name: 'Tiêu cực', type: 'line', smooth: true, showSymbol: false, symbolSize: 6, lineStyle: { width: 2.4 }, areaStyle: { opacity: 0.14 }, data: trends.map(t => t.negative) }
     ]
   }
 })
@@ -503,20 +503,20 @@ onMounted(loadData)
   flex: 1;
   height: 6px;
   border-radius: 999px;
-  background: #f3efe8;
+  background: #fff1f2;
   overflow: hidden;
 }
 
 .neg-fill {
   height: 100%;
   border-radius: 999px;
-  background: #9f2b3a;
+  background: #f43f5e;
 }
 
 .neg-pct {
   font-size: 12.5px;
   font-weight: 700;
-  color: #9f2b3a;
+  color: #e11d48;
   min-width: 42px;
   text-align: right;
   font-variant-numeric: tabular-nums;

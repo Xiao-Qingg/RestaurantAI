@@ -396,7 +396,7 @@ const compareChartOption = computed(() => {
       axisLabel: { interval: 0, fontSize: 11.5 }
     },
     yAxis: { type: 'value', max: 1 },
-    color: ['#1a2230', '#c59d5f'],
+    color: ['#0ea5e9', '#f59e0b'],
     series: [
       {
         name: `${comparison.value.left.method} (#${comparison.value.left.experimentID})`,
@@ -475,14 +475,14 @@ onMounted(load)
 }
 
 .cm-diag {
-  background: #eaf5f1;
+  background: #ecfdf5;
   font-weight: 800;
-  color: #1f6f5b;
+  color: #059669;
 }
 
 .cm-err {
-  background: #fdf2f3;
-  color: #9f2b3a;
+  background: #fff1f2;
+  color: #e11d48;
 }
 
 .cm-zero {

@@ -664,7 +664,7 @@ onMounted(async () => {
 <style scoped>
 .portal-shell {
   min-height: 100vh;
-  background: #f6f4ef;
+  background: #f8fafc;
   display: flex;
   flex-direction: column;
 }
@@ -673,10 +673,10 @@ onMounted(async () => {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(18, 24, 33, 0.94);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(197, 157, 95, 0.16);
-  color: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  color: #0f172a;
 }
 
 .portal-header-inner {
@@ -701,8 +701,8 @@ onMounted(async () => {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #d4af70, #a87f3d);
-  color: #121821;
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #ffffff;
   font-family: 'Playfair Display', Georgia, serif;
   font-weight: 700;
   display: flex;
@@ -710,18 +710,19 @@ onMounted(async () => {
   justify-content: center;
   font-size: 16px;
   letter-spacing: 0.03em;
-  box-shadow: 0 4px 12px rgba(197, 157, 95, 0.3);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
 }
 
 .brand-name {
   font-weight: 700;
   font-size: 16px;
   letter-spacing: -0.01em;
+  color: #0f172a;
 }
 
 .brand-sub {
   font-size: 11.5px;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .portal-nav {
@@ -736,7 +737,7 @@ onMounted(async () => {
   gap: 7px;
   background: transparent;
   border: 1px solid transparent;
-  color: #cbd5e1;
+  color: #475569;
   padding: 7px 14px;
   border-radius: 999px;
   font-size: 13.5px;
@@ -746,13 +747,14 @@ onMounted(async () => {
 }
 
 .portal-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 .portal-nav-btn.active {
-  background: linear-gradient(135deg, #d4af70, #b08745);
-  color: #121821;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  color: #92400e;
+  border-color: #fde68a;
   font-weight: 700;
 }
 
@@ -766,7 +768,8 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 7px;
-  background: rgba(255, 255, 255, 0.09);
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
   padding: 4px 10px 4px 5px;
   border-radius: 999px;
 }
@@ -776,7 +779,7 @@ onMounted(async () => {
   height: 24px;
   border-radius: 50%;
   background: #f59e0b;
-  color: #0f172a;
+  color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   display: flex;
@@ -786,29 +789,29 @@ onMounted(async () => {
 
 .user-pill-name {
   font-size: 12.5px;
-  color: #f1f5f9;
+  color: #1e293b;
   font-weight: 600;
 }
 
 .portal-ghost-btn {
   padding: 6px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: transparent;
-  color: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
   font-size: 12.5px;
   cursor: pointer;
 }
 
 .portal-ghost-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #f8fafc;
 }
 
 .portal-cta-btn {
   padding: 7px 14px;
   border-radius: 8px;
-  background: #f59e0b;
-  color: #0f172a;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
   font-weight: 700;
   font-size: 13px;
 }
@@ -844,7 +847,7 @@ onMounted(async () => {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.65) 55%, rgba(15, 23, 42, 0.45) 100%);
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.38) 55%, rgba(15, 23, 42, 0.18) 100%);
 }
 
 .hero-content {
@@ -1503,9 +1506,9 @@ onMounted(async () => {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1a2230, #2c374b);
-  border: 1.5px solid #c59d5f;
-  color: #f3e5c8;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 1.5px solid #fcd34d;
+  color: #92400e;
   font-weight: 700;
   font-size: 13px;
   display: flex;
@@ -1622,10 +1625,11 @@ onMounted(async () => {
 }
 
 .portal-footer {
-  background: #0f172a;
-  color: #94a3b8;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
   text-align: center;
-  padding: 18px 20px;
+  padding: 20px 20px;
   font-size: 12.5px;
   display: flex;
   flex-direction: column;

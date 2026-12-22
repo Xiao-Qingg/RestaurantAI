@@ -33,10 +33,10 @@
         <div class="sidebar-user-box">
           <div class="sidebar-avatar">{{ getInitials(auth.user?.fullName) }}</div>
           <div style="min-width:0;">
-            <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <div style="font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
               {{ auth.user?.fullName }}
             </div>
-            <div style="color:#94a3b8;font-size:11.5px;">{{ auth.user?.roleName }} • {{ auth.user?.username }}</div>
+            <div style="color:#64748b;font-size:11.5px;">{{ auth.user?.roleName }} • {{ auth.user?.username }}</div>
           </div>
         </div>
         <button class="sidebar-logout-btn" style="display:flex;align-items:center;justify-content:center;gap:6px;" @click="onLogout">
