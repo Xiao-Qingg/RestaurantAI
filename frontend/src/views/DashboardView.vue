@@ -44,10 +44,10 @@
     <div v-if="data" class="dash-kpi-grid">
       <div class="clean-kpi">
         <div class="clean-kpi-head">
-          <span class="kpi-dot" style="background:#1e3a2f;"></span>
+          <span class="kpi-dot" style="background:#2e614e;"></span>
           <span class="clean-kpi-label">Tổng đánh giá</span>
         </div>
-        <div class="clean-kpi-val" style="color:#0f172a;">
+        <div class="clean-kpi-val" style="color:#292524;">
           <span>{{ data.kpi.totalReviews }}</span>
           <span v-if="data.kpi.avgRating" class="clean-kpi-star">{{ data.kpi.avgRating }} ★</span>
         </div>
@@ -58,28 +58,28 @@
 
       <div class="clean-kpi">
         <div class="clean-kpi-head">
-          <span class="kpi-dot" style="background:#8c6a3e;"></span>
+          <span class="kpi-dot" style="background:#b08344;"></span>
           <span class="clean-kpi-label">Chờ kiểm duyệt</span>
         </div>
-        <div class="clean-kpi-val" style="color:#8c6a3e;">{{ data.kpi.pendingReviewCount }}</div>
+        <div class="clean-kpi-val" style="color:#9c7238;">{{ data.kpi.pendingReviewCount }}</div>
         <div class="clean-kpi-sub">{{ data.kpi.needsReanalysisCount }} đánh giá cần phân tích lại</div>
       </div>
 
       <div class="clean-kpi">
         <div class="clean-kpi-head">
-          <span class="kpi-dot" style="background:#1e3a2f;"></span>
+          <span class="kpi-dot" style="background:#3b7a62;"></span>
           <span class="clean-kpi-label">Tỷ lệ Tích cực</span>
         </div>
-        <div class="clean-kpi-val" style="color:#1e3a2f;">{{ data.aspectLevelSentiment.positivePct }}%</div>
+        <div class="clean-kpi-val" style="color:#2e614e;">{{ data.aspectLevelSentiment.positivePct }}%</div>
         <div class="clean-kpi-sub">{{ data.aspectLevelSentiment.positive }} / {{ data.aspectLevelSentiment.totalPairs }} cặp nhãn</div>
       </div>
 
       <div class="clean-kpi">
         <div class="clean-kpi-head">
-          <span class="kpi-dot" style="background:#a63a3a;"></span>
+          <span class="kpi-dot" style="background:#b85a4e;"></span>
           <span class="clean-kpi-label">Tỷ lệ Tiêu cực</span>
         </div>
-        <div class="clean-kpi-val" style="color:#a63a3a;">{{ data.aspectLevelSentiment.negativePct }}%</div>
+        <div class="clean-kpi-val" style="color:#a6463b;">{{ data.aspectLevelSentiment.negativePct }}%</div>
         <div class="clean-kpi-sub">{{ data.aspectLevelSentiment.negative }} tiêu cực • {{ data.aspectLevelSentiment.neutral }} trung tính</div>
       </div>
     </div>
@@ -96,11 +96,11 @@
         </div>
         <div class="clean-summary-foot">
           <span><b>{{ data.reviewLevelSentiment.analyzedReviews }}</b> đánh giá:</span>
-          <span><b style="color:#1e3a2f;">{{ data.reviewLevelSentiment.positive }}</b> tích cực</span>
+          <span><b style="color:#2e614e;">{{ data.reviewLevelSentiment.positive }}</b> tích cực</span>
           <span>•</span>
-          <span><b style="color:#8c6a3e;">{{ data.reviewLevelSentiment.neutral }}</b> trung tính</span>
+          <span><b style="color:#9c7238;">{{ data.reviewLevelSentiment.neutral }}</b> trung tính</span>
           <span>•</span>
-          <span><b style="color:#a63a3a;">{{ data.reviewLevelSentiment.negative }}</b> tiêu cực</span>
+          <span><b style="color:#a6463b;">{{ data.reviewLevelSentiment.negative }}</b> tiêu cực</span>
           <span>•</span>
           <span><b>{{ data.reviewLevelSentiment.mixed }}</b> hỗn hợp</span>
         </div>
@@ -161,7 +161,7 @@
                   </div>
                 </td>
                 <td style="text-align:right;color:var(--muted);white-space:nowrap;">
-                  <b style="color:#e11d48;">{{ a.negative }}</b> / {{ a.totalMentions }}
+                  <b style="color:#a6463b;">{{ a.negative }}</b> / {{ a.totalMentions }}
                 </td>
                 <td style="text-align:right;white-space:nowrap;">
                   <router-link
@@ -186,7 +186,7 @@ import api from '../services/api'
 import EChartBox from '../components/EChartBox.vue'
 import AppIcon from '../components/AppIcon.vue'
 
-const CHART_COLORS = ['#1e3a2f', '#8c6a3e', '#a63a3a']
+const CHART_COLORS = ['#3b7a62', '#c09352', '#b85a4e']
 
 const data = ref(null)
 const quickRange = ref('all')
@@ -409,12 +409,12 @@ onMounted(loadData)
 }
 
 .range-pill:hover {
-  color: #0f172a;
+  color: #292524;
 }
 
 .range-pill.active {
-  background: #eef3f0;
-  color: #1e3a2f;
+  background: #edf4f0;
+  color: #2e614e;
 }
 
 .dash-kpi-grid {
@@ -564,20 +564,20 @@ onMounted(loadData)
   flex: 1;
   height: 6px;
   border-radius: 999px;
-  background: #fff1f2;
+  background: #f9efed;
   overflow: hidden;
 }
 
 .neg-fill {
   height: 100%;
   border-radius: 999px;
-  background: #f43f5e;
+  background: #b85a4e;
 }
 
 .neg-pct {
   font-size: 12.5px;
   font-weight: 700;
-  color: #e11d48;
+  color: #a6463b;
   min-width: 42px;
   text-align: right;
   font-variant-numeric: tabular-nums;
