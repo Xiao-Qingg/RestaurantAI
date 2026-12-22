@@ -441,3 +441,32 @@ public class ActivityLog
     public string? Details { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+public class Employee
+{
+    [Key]
+    public int EmployeeID { get; set; }
+    public int RestaurantID { get; set; }
+    public Restaurant Restaurant { get; set; } = null!;
+    [Required, MaxLength(30)]
+    public string EmployeeCode { get; set; } = string.Empty;
+    [Required, MaxLength(150)]
+    public string FullName { get; set; } = string.Empty;
+    [Required, MaxLength(100)]
+    public string Position { get; set; } = string.Empty;
+    [Required, MaxLength(100)]
+    public string Department { get; set; } = string.Empty;
+    [Required, MaxLength(100)]
+    public string Shift { get; set; } = "Toàn thời gian";
+    [MaxLength(30)]
+    public string? Phone { get; set; }
+    [MaxLength(150)]
+    public string? Email { get; set; }
+    public DateTime? HireDate { get; set; }
+    [Required, MaxLength(30)]
+    public string EmploymentStatus { get; set; } = "Active"; // Active | OnLeave | Inactive
+    [MaxLength(500)]
+    public string? Notes { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
+}

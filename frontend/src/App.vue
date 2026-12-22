@@ -17,6 +17,7 @@
           <div class="nav-section-label">Quản trị Hệ thống</div>
           <router-link to="/dashboard" class="nav-item"><AppIcon name="dashboard" /> Dashboard hệ thống</router-link>
           <router-link to="/users" class="nav-item"><AppIcon name="users" /> Tài khoản &amp; Phân quyền</router-link>
+          <router-link to="/employees" class="nav-item"><AppIcon name="user" /> Quản lý nhân viên</router-link>
           <router-link to="/config" class="nav-item"><AppIcon name="settings" /> Cấu hình AI &amp; Nhật ký</router-link>
           <router-link to="/experiments" class="nav-item"><AppIcon name="flask" /> Quản lý thử nghiệm</router-link>
           <router-link to="/profile" class="nav-item"><AppIcon name="user" /> Thông tin cá nhân</router-link>
@@ -27,6 +28,7 @@
           <div class="nav-section-label">Quản lý Nhà hàng</div>
           <router-link to="/dashboard" class="nav-item"><AppIcon name="dashboard" /> Dashboard &amp; Báo cáo</router-link>
           <router-link to="/restaurants" class="nav-item"><AppIcon name="store" /> Nhà hàng &amp; Thực đơn</router-link>
+          <router-link to="/employees" class="nav-item"><AppIcon name="users" /> Quản lý nhân viên</router-link>
 
           <div class="nav-section-label">Đánh giá &amp; Phân tích AI</div>
           <router-link to="/reviews" class="nav-item"><AppIcon name="message" /> Đánh giá &amp; Import CSV</router-link>

@@ -28,6 +28,7 @@ public class AppDbContext : DbContext
     public DbSet<ModelExperiment> ModelExperiments => Set<ModelExperiment>();
     public DbSet<ExperimentPrediction> ExperimentPredictions => Set<ExperimentPrediction>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
+    public DbSet<Employee> Employees => Set<Employee>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

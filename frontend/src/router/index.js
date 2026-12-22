@@ -7,6 +7,7 @@ import DashboardView from '../views/DashboardView.vue'
 import ReviewsView from '../views/ReviewsView.vue'
 import CorrectionsView from '../views/CorrectionsView.vue'
 import RestaurantsView from '../views/RestaurantsView.vue'
+import EmployeesView from '../views/EmployeesView.vue'
 import ExperimentsView from '../views/ExperimentsView.vue'
 import UsersView from '../views/UsersView.vue'
 import ConfigView from '../views/ConfigView.vue'
@@ -20,6 +21,7 @@ const routes = [
   { path: '/reviews', name: 'reviews', component: ReviewsView, meta: { staffOnly: true, permission: 'reviews.view', roles: ['Manager'] } },
   { path: '/corrections', name: 'corrections', component: CorrectionsView, meta: { staffOnly: true, permission: 'corrections.review', roles: ['Manager'] } },
   { path: '/restaurants', name: 'restaurants', component: RestaurantsView, meta: { staffOnly: true, roles: ['Manager'] } },
+  { path: '/employees', name: 'employees', component: EmployeesView, meta: { staffOnly: true, roles: ['Admin', 'Manager'] } },
   { path: '/experiments', name: 'experiments', component: ExperimentsView, meta: { staffOnly: true, permission: 'experiments.view' } },
   { path: '/users', name: 'users', component: UsersView, meta: { staffOnly: true, permission: 'users.manage', roles: ['Admin'] } },
   { path: '/config', name: 'config', component: ConfigView, meta: { staffOnly: true, permission: 'config.manage', roles: ['Admin'] } },
