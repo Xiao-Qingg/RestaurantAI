@@ -232,7 +232,7 @@
         </div>
 
         <div class="card submit-form-card">
-          <h2 style="margin:0 0 6px;font-size:24px;font-family:'Playfair Display',Georgia,serif;">
+          <h2 style="margin:0 0 6px;font-size:24px;font-family:var(--font-sans);">
             {{ selectedDish ? `Đánh giá món: ${selectedDish.name}` : 'Gửi đánh giá trải nghiệm' }}
           </h2>
           <p class="page-subtitle" style="margin-bottom:16px;">Chấm điểm và chia sẻ cảm nhận chân thực của bạn tại {{ restaurant?.name }}</p>
@@ -769,7 +769,7 @@ onMounted(async () => {
 }
 
 .font-serif {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
 }
 
 /* Header */
@@ -993,7 +993,7 @@ onMounted(async () => {
 }
 
 .hero-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   font-size: clamp(36px, 5vw, 56px);
   font-weight: 600;
   line-height: 1.08;
@@ -1062,7 +1062,7 @@ onMounted(async () => {
 
 .rating-note-score {
   display: block;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 36px;
   font-weight: 600;
   line-height: 1;
@@ -1116,7 +1116,7 @@ onMounted(async () => {
 }
 
 .section-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   font-size: clamp(24px, 3vw, 32px);
   font-weight: 600;
   color: #1c1917;
@@ -1151,7 +1151,7 @@ onMounted(async () => {
 }
 
 .service-index {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 13px;
   font-style: italic;
   color: #8c6a3e;
@@ -1272,7 +1272,7 @@ onMounted(async () => {
 
 .space-title {
   margin: 0;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 600;
   color: #1c1917;
@@ -1416,7 +1416,7 @@ onMounted(async () => {
 
 .dish-name {
   margin: 0;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 18px;
   font-weight: 600;
   color: #1c1917;
@@ -1475,7 +1475,7 @@ onMounted(async () => {
 
 .cta-strip h3 {
   margin: 0 0 6px;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 26px;
   font-weight: 600;
   color: #ffffff;
@@ -1518,7 +1518,7 @@ onMounted(async () => {
 }
 
 .submit-side-body h3 {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   margin: 0 0 8px;
   font-size: 21px;
   color: #1c1917;
@@ -1720,7 +1720,7 @@ onMounted(async () => {
 }
 
 .detail-quote {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 20px;
   line-height: 1.6;
   color: #1c1917;
