@@ -2,7 +2,9 @@
   <div v-if="auth.isAuthenticated && ['Admin', 'Manager'].includes(auth.user?.roleCode) && !route.meta.standalone" class="layout">
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <div class="sidebar-logo" aria-hidden="true">SV</div>
+        <div class="sidebar-logo" aria-hidden="true">
+          <LotusLogo :size="24" />
+        </div>
         <div>
           <h1 class="font-serif">Nhà hàng Sen Việt</h1>
           <p>{{ roleBannerTitle }}</p>
@@ -76,6 +78,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
 import AppIcon from './components/AppIcon.vue'
+import LotusLogo from './components/LotusLogo.vue'
 
 const auth = useAuthStore()
 const route = useRoute()

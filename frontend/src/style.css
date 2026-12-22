@@ -1,23 +1,40 @@
 :root {
-  --bg: #f8fafc;
+  /* Semantic tokens inspired by ui-ux-pro-max (Luxury/Premium #33 + Heritage Vietnamese Lotus) */
+  --bg: #f9f7f3;
   --surface: #ffffff;
   --sidebar: #ffffff;
-  --sidebar-hover: #f1f5f9;
-  --sidebar-active: #fef3c7;
-  --text: #1e293b;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #d99b26;
-  --primary-hover: #c28416;
-  --accent-gold: #e5b34b;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #f43f5e;
-  --radius: 14px;
+  --sidebar-hover: #f3efe7;
+  --sidebar-active: #eef3f0;
+  --text: #1c1917;
+  --muted: #57534e;
+  --border: #e5e0d8;
+  --primary: #1e3a2f;
+  --primary-hover: #162b22;
+  --accent-gold: #a16207;
+  --success: #059669;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --radius: 8px;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Accessibility (ui-ux-pro-max Priority 1): clear keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Motion (ui-ux-pro-max Priority 7): respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {
@@ -66,18 +83,14 @@ a {
 .sidebar-logo {
   width: 40px;
   height: 40px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #fbbf24, #d97706);
-  color: #ffffff;
-  font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.03em;
+  border-radius: 50%;
+  background: #f3efe7;
+  border: 1px solid #1e3a2f;
+  color: #1e3a2f;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
 }
 
 .sidebar-brand h1 {

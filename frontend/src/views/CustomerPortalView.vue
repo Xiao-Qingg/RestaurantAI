@@ -4,7 +4,9 @@
     <header class="portal-header">
       <div class="portal-header-inner">
         <div class="portal-brand" @click="goSection('home')">
-          <div class="brand-logo" aria-hidden="true">SV</div>
+          <div class="brand-logo" aria-hidden="true">
+            <LotusLogo :size="26" />
+          </div>
           <div>
             <div class="brand-name font-serif">{{ restaurant?.name || 'Nhà hàng Sen Việt' }}</div>
             <div class="brand-sub">Ẩm thực Việt Nam Truyền Thống • Tinh Hoa Sen Việt</div>
@@ -520,7 +522,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
-import AppIcon from '../components/AppIcon.vue'
+import LotusLogo from '../components/LotusLogo.vue'
 import PaginationBar from '../components/PaginationBar.vue'
 
 const auth = useAuthStore()
@@ -798,17 +800,15 @@ onMounted(async () => {
 }
 
 .brand-logo {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border: 1px solid #1e3a2f;
+  background: #f3efe7;
   color: #1e3a2f;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  border-radius: 50%;
   flex-shrink: 0;
 }
 

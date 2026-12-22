@@ -7,7 +7,9 @@
         <div class="login-visual-overlay"></div>
         <div class="login-visual-content">
           <div class="login-brand">
-            <div class="login-logo font-serif" style="font-weight:800;font-size:16px;letter-spacing:0.5px;">SV</div>
+            <div class="login-logo">
+              <LotusLogo :size="26" />
+            </div>
             <div>
               <div style="font-weight:800;font-size:18px;">Nhà hàng Sen Việt</div>
               <div style="font-size:12px;color:#fde68a;">RestaurantAI • ABSA System</div>
@@ -19,7 +21,7 @@
             hỗ trợ kiểm duyệt minh bạch và thống kê trực quan.
           </p>
           <router-link to="/portal" class="login-portal-btn">
-            🌐 Khám phá Cổng Khách hàng (không cần đăng nhập) →
+            Khám phá Cổng Khách hàng (không cần đăng nhập) →
           </router-link>
         </div>
       </div>
@@ -84,6 +86,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import LotusLogo from '../components/LotusLogo.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -124,7 +127,7 @@ async function handleRegister() {
 <style scoped>
 .login-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fafc 0%, #fffbeb 55%, #f0f9ff 100%);
+  background: #f9f7f3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -133,14 +136,14 @@ async function handleRegister() {
 
 .login-shell {
   width: 100%;
-  max-width: 920px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
+  max-width: 940px;
+  background: #ffffff;
+  border: 1px solid #e5e0d8;
+  border-radius: 4px;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  grid-template-columns: 1.12fr 1fr;
+  box-shadow: 0 18px 40px rgba(28, 25, 23, 0.06);
 }
 
 @media (max-width: 780px) {
@@ -167,59 +170,65 @@ async function handleRegister() {
 .login-visual-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(22, 18, 15, 0.2) 0%, rgba(22, 18, 15, 0.82) 100%);
 }
 
 .login-visual-content {
   position: relative;
   z-index: 2;
-  padding: 28px;
+  padding: 32px;
 }
 
 .login-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .login-logo {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-radius: 50%;
+  background: rgba(249, 247, 243, 0.94);
+  color: #1e3a2f;
+  border: 1px solid rgba(249, 247, 243, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  flex-shrink: 0;
 }
 
 .login-visual-content h2 {
+  font-family: 'Playfair Display', Georgia, serif;
   margin: 0 0 10px;
-  font-size: 23px;
+  font-size: 25px;
   line-height: 1.25;
+  color: #ffffff;
 }
 
 .login-visual-content p {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   font-size: 13.5px;
-  color: #cbd5e1;
-  line-height: 1.6;
+  color: rgba(250, 248, 244, 0.86);
+  line-height: 1.65;
 }
 
 .login-portal-btn {
   display: inline-block;
-  padding: 9px 15px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #fef3c7;
+  padding: 9px 16px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(250, 248, 244, 0.45);
+  color: #faf8f4;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
+  transition: background 0.16s, border-color 0.16s;
 }
 
 .login-portal-btn:hover {
   background: rgba(255, 255, 255, 0.22);
+  border-color: #ffffff;
 }
 
 .login-form-wrap {
