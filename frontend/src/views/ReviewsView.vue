@@ -65,12 +65,12 @@
           <thead>
             <tr>
               <th style="width:32px;"><input type="checkbox" :checked="allSelected" @change="toggleAll" /></th>
-              <th>Nguồn</th>
-              <th style="min-width:210px;">Nội dung đánh giá</th>
-              <th>Ngày</th>
-              <th>Trạng thái</th>
-              <th>Nhãn hiệu lực</th>
-              <th style="text-align:right;width:130px;">Thao tác</th>
+              <th style="width:94px;">Nguồn</th>
+              <th>Nội dung đánh giá</th>
+              <th style="width:88px;">Ngày</th>
+              <th style="width:122px;">Trạng thái</th>
+              <th style="width:190px;">Nhãn hiệu lực</th>
+              <th style="text-align:right;width:118px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -86,9 +86,9 @@
                   {{ r.reviewText }}
                 </div>
                 <small v-if="r.contentVersion > 1" style="color:var(--warning);margin-right:8px;">Đã sửa nội dung (v{{ r.contentVersion }})</small>
-                <small v-if="r.replyCount > 0" style="color:var(--success);font-weight:600;">💬 Đã phản hồi ({{ r.replyCount }})</small>
+                <small v-if="r.replyCount > 0" style="color:var(--success);font-weight:600;">Đã phản hồi ({{ r.replyCount }})</small>
               </td>
-              <td style="white-space:nowrap;">{{ formatDate(r.reviewDate) }}</td>
+              <td style="white-space:nowrap;font-size:12.5px;">{{ formatDate(r.reviewDate) }}</td>
               <td>
                 <div><span class="badge" :class="analysisBadge(r.analysisStatus)">{{ formatAnalysisStatus(r.analysisStatus) }}</span></div>
                 <div style="margin-top:4px;"><span class="badge badge-neu">{{ formatReviewStatus(r.reviewStatus) }}</span></div>
@@ -98,7 +98,7 @@
               <td>
                 <div v-if="!r.effectiveLabels.length" style="color:var(--muted);font-size:12.5px;">—</div>
                 <div v-else style="display:flex;flex-wrap:wrap;gap:4px;">
-                  <span v-for="lbl in r.effectiveLabels" :key="lbl.effectiveLabelID" class="badge" :class="sentBadge(lbl.sentimentCode)">
+                  <span v-for="lbl in r.effectiveLabels" :key="lbl.effectiveLabelID" class="badge" :class="sentBadge(lbl.sentimentCode)" style="white-space:normal;line-height:1.25;">
                     {{ lbl.aspectName }}: {{ lbl.sentimentCode }}
                   </span>
                 </div>

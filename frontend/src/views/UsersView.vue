@@ -69,19 +69,21 @@
         <table>
           <thead>
             <tr>
-              <th>Phân hệ</th>
-              <th>Mã quyền</th>
+              <th style="width:110px;">Phân hệ</th>
+              <th style="width:165px;">Mã quyền</th>
               <th>Mô tả chức năng</th>
-              <th v-for="r in matrix.roles" :key="r.roleID" style="text-align:center;">{{ r.roleName }} ({{ r.roleCode }})</th>
+              <th v-for="r in matrix.roles" :key="r.roleID" style="text-align:center;width:112px;">
+                {{ r.roleName }}<br /><small style="font-weight:500;text-transform:none;">({{ r.roleCode }})</small>
+              </th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="p in pagedPermissions" :key="p.permissionID">
               <td><strong>{{ p.moduleName }}</strong></td>
-              <td><code>{{ p.permissionCode }}</code></td>
+              <td style="overflow-wrap:anywhere;"><code>{{ p.permissionCode }}</code></td>
               <td>{{ p.permissionName }}<br /><small style="color:var(--muted);">{{ p.description }}</small></td>
               <td v-for="r in matrix.roles" :key="r.roleID" style="text-align:center;">
-                <span v-if="r.permissionIds.includes(p.permissionID)" class="badge badge-pos">✓ Có quyền</span>
+                <span v-if="r.permissionIds.includes(p.permissionID)" class="badge badge-pos">Có quyền</span>
                 <span v-else style="color:var(--muted);">—</span>
               </td>
             </tr>

@@ -99,10 +99,11 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import LotusLogo from '../components/LotusLogo.vue'
 
+const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const mode = ref('login')
@@ -112,12 +113,20 @@ const reg = reactive({ fullName: '', email: '', username: '', password: '' })
 const loading = ref(false)
 const error = ref('')
 
+function getAfterLoginPath(roleCode) {
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+  if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
+    return redirect
+  }
+  return roleCode === 'Customer' ? '/' : '/dashboard'
+}
+
 async function handleLogin() {
   loading.value = true
   error.value = ''
   try {
     const data = await auth.login(username.value, password.value)
-    router.push(data.user?.roleCode === 'Customer' ? '/' : '/dashboard')
+    router.push(getAfterLoginPath(data.user?.roleCode))
   } catch (err) {
     error.value = err.response?.data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại.'
   } finally {
@@ -130,7 +139,7 @@ async function handleRegister() {
   error.value = ''
   try {
     await auth.register(reg)
-    router.push('/')
+    router.push(getAfterLoginPath('Customer'))
   } catch (err) {
     error.value = err.response?.data?.message || 'Đăng ký thất bại.'
   } finally {

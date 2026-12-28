@@ -38,12 +38,12 @@
         <table>
           <thead>
             <tr>
-              <th><input type="checkbox" :checked="allSelected" @change="toggleAll" /></th>
-              <th style="min-width:280px;">Nội dung đánh giá</th>
-              <th>Phương pháp</th>
-              <th>Trạng thái duyệt</th>
-              <th>Nhãn hiệu lực hiện tại</th>
-              <th>Thao tác</th>
+              <th style="width:32px;"><input type="checkbox" :checked="allSelected" @change="toggleAll" /></th>
+              <th>Nội dung đánh giá</th>
+              <th style="width:88px;">Phương pháp</th>
+              <th style="width:108px;">Trạng thái duyệt</th>
+              <th style="width:200px;">Nhãn hiệu lực hiện tại</th>
+              <th style="width:118px;text-align:right;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -58,15 +58,15 @@
               </td>
               <td>
                 <div style="display:flex;flex-wrap:wrap;gap:4px;">
-                  <span v-for="lbl in item.effectiveLabels" :key="lbl.effectiveLabelID" class="badge" :class="sentBadge(lbl.sentimentCode)">
+                  <span v-for="lbl in item.effectiveLabels" :key="lbl.effectiveLabelID" class="badge" :class="sentBadge(lbl.sentimentCode)" style="white-space:normal;line-height:1.25;">
                     {{ lbl.aspectName }}: {{ lbl.sentimentCode }}
-                    <small v-if="lbl.originType !== 'AIOriginal'">({{ lbl.originType === 'ManagerAdded' ? '+' : '✎' }})</small>
+                    <small v-if="lbl.originType !== 'AIOriginal'">({{ lbl.originType === 'ManagerAdded' ? '+' : 'sửa' }})</small>
                   </span>
                   <span v-if="!item.effectiveLabels.length" style="color:var(--muted);">Không có nhãn</span>
                 </div>
               </td>
-              <td>
-                <button class="btn btn-sm btn-primary" @click="openEditor(item.analysisId)">Duyệt / Hiệu chỉnh</button>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-primary" style="white-space:normal;line-height:1.25;" @click="openEditor(item.analysisId)">Duyệt /<br />Hiệu chỉnh</button>
               </td>
             </tr>
           </tbody>

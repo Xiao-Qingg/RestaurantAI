@@ -95,14 +95,13 @@
         <table>
           <thead>
             <tr>
-              <th>Mã NV</th>
+              <th style="width:82px;">Mã NV</th>
               <th>Họ và tên</th>
               <th>Bộ phận / Chức vụ</th>
-              <th>Ca làm việc</th>
+              <th>Ca làm / Ngày vào</th>
               <th>Liên hệ</th>
-              <th>Ngày vào làm</th>
-              <th>Trạng thái</th>
-              <th style="text-align:right;">Thao tác</th>
+              <th style="width:124px;">Trạng thái</th>
+              <th style="text-align:right;width:124px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -110,7 +109,7 @@
               <td style="font-weight:700;color:var(--primary);white-space:nowrap;">{{ emp.employeeCode }}</td>
               <td>
                 <div style="font-weight:600;color:var(--text);">{{ emp.fullName }}</div>
-                <div v-if="emp.notes" style="font-size:12px;color:var(--muted);margin-top:2px;max-width:260px;">
+                <div v-if="emp.notes" style="font-size:12px;color:var(--muted);margin-top:2px;max-width:200px;">
                   {{ emp.notes }}
                 </div>
               </td>
@@ -118,13 +117,15 @@
                 <div style="font-weight:600;">{{ emp.position }}</div>
                 <div style="font-size:12px;color:var(--muted);">{{ emp.department }}</div>
               </td>
-              <td style="white-space:nowrap;font-size:13px;">{{ emp.shift }}</td>
-              <td style="font-size:13px;">
+              <td style="font-size:12.5px;">
+                <div>{{ emp.shift }}</div>
+                <div style="font-size:11.5px;color:var(--muted);">Vào: {{ formatDate(emp.hireDate) }}</div>
+              </td>
+              <td style="font-size:12.5px;overflow-wrap:anywhere;">
                 <div v-if="emp.phone">{{ emp.phone }}</div>
-                <div v-if="emp.email" style="font-size:12px;color:var(--muted);">{{ emp.email }}</div>
+                <div v-if="emp.email" style="font-size:11.5px;color:var(--muted);">{{ emp.email }}</div>
                 <span v-if="!emp.phone && !emp.email" style="color:var(--muted);">—</span>
               </td>
-              <td style="white-space:nowrap;font-size:13px;">{{ formatDate(emp.hireDate) }}</td>
               <td>
                 <span class="badge" :class="statusBadgeClass(emp.employmentStatus)">
                   {{ statusLabel(emp.employmentStatus) }}

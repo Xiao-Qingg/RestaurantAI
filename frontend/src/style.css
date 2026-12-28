@@ -20,46 +20,47 @@
   --line: #efece8;
   --line-strong: #e2ddd7;
 
-  /* 2. Brand Accents — Exact Reztro Figma Palette */
+  /* 2. Brand Accents — Reztro Palette + WCAG AA Accessible Tokens */
   --primary: #f06e28;
-  --primary-hover: #dc5f1c;
+  --primary-text: #b84310;
+  --primary-hover: #9e380b;
   --primary-soft: #fff0e8;
-  --primary-border: #ffd6be;
+  --primary-border: #f7c7ab;
 
-  --sage: #f06e28;
-  --sage-hover: #dc5f1c;
-  --sage-soft: #fff0e8;
-  --sage-border: #ffd6be;
+  --sage: #245c38;
+  --sage-hover: #1b472b;
+  --sage-soft: #edf6ef;
+  --sage-border: #bfd9c5;
 
-  --amber: #e69d2c;
+  --amber: #c78816;
   --amber-soft: #fff6e5;
-  --amber-border: #f5dfb2;
+  --amber-border: #ecd39c;
 
-  --crimson: #1e1e1e;
-  --crimson-soft: #f2f2f2;
-  --crimson-border: #d9d9d9;
+  --crimson: #9f2d2d;
+  --crimson-soft: #fceeed;
+  --crimson-border: #ecc8c6;
 
-  /* 3. Semantic Aliases (shared across all existing & new views) */
+  /* 3. Semantic Aliases (decoupled so states never collide) */
   --text: var(--ink-700);
   --text-strong: var(--ink-900);
-  --muted: var(--ink-500);
-  --muted-soft: var(--ink-400);
+  --muted: #59524a;
+  --muted-soft: #70685f;
   --border: var(--line);
   --border-strong: var(--line-strong);
   --accent-gold: var(--amber);
-  --success: var(--sage);
-  --success-soft: var(--sage-soft);
-  --success-border: var(--sage-border);
-  --warning: #9c6b12;
-  --warning-soft: var(--amber-soft);
-  --warning-border: var(--amber-border);
-  --danger: var(--crimson);
-  --danger-solid: var(--crimson);
-  --danger-soft: var(--crimson-soft);
-  --danger-border: var(--crimson-border);
-  --info: var(--sage);
-  --info-soft: var(--sage-soft);
-  --info-border: var(--sage-border);
+  --success: #1e5631;
+  --success-soft: #edf6ef;
+  --success-border: #bfd9c5;
+  --warning: #8a5300;
+  --warning-soft: #fff6e5;
+  --warning-border: #ecd39c;
+  --danger: #9f2d2d;
+  --danger-solid: #9f2d2d;
+  --danger-soft: #fceeed;
+  --danger-border: #ecc8c6;
+  --info: #234e70;
+  --info-soft: #eef4f9;
+  --info-border: #c4d7e6;
 
   /* 4. Typography */
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -598,10 +599,10 @@ a {
 }
 
 .btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary-text);
+  border-color: var(--primary-text);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(240, 110, 40, 0.24);
+  box-shadow: 0 4px 12px rgba(184, 67, 16, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -656,7 +657,7 @@ table {
 }
 
 th, td {
-  padding: 12px 14px;
+  padding: 10px 10px;
   border-bottom: 1px solid #f2ede5;
   text-align: left;
   vertical-align: middle;
@@ -670,10 +671,11 @@ th {
   background: var(--bg-elevated);
   font-weight: 700;
   color: var(--ink-500);
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.3;
   font-size: 11.5px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   border-bottom: 1px solid var(--line);
 }
 
@@ -693,11 +695,11 @@ tbody tr:hover {
   border: 1px solid transparent;
 }
 
-.badge-pos { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-.badge-neu { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
-.badge-neg { background: #1e1e1e; color: #ffffff; border-color: #1e1e1e; }
-.badge-warn { background: var(--amber-soft); color: #9a6600; border-color: var(--amber-border); }
-.badge-info { background: var(--surface-muted); color: var(--ink-700); border-color: var(--line-strong); }
+.badge-pos { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+.badge-neu { background: var(--surface-muted); color: var(--muted); border-color: var(--line-strong); }
+.badge-neg { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+.badge-warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+.badge-info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
 
 .alert {
   padding: 12px 16px;

@@ -27,7 +27,7 @@
         <button class="btn btn-primary" :disabled="!leftId || !rightId" @click="runCompare">So sánh</button>
       </div>
 
-      <div v-if="comparison" class="grid-2" style="margin-top:16px;align-items:start;">
+      <div v-if="comparison" class="compare-grid" style="margin-top:16px;align-items:start;">
         <div>
           <EChartBox :option="compareChartOption" height="300px" />
         </div>
@@ -448,19 +448,36 @@ onMounted(load)
   padding: 0 4px;
 }
 
+.compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .compact-table th,
 .compact-table td {
-  padding: 9px 10px;
-  font-size: 13px;
+  padding: 8px 8px;
+  font-size: 12.5px;
 }
 
 .th-sub {
   display: block;
   font-weight: 500;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   text-transform: none;
   margin-top: 2px;
+  max-width: 130px;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .num-cell {
