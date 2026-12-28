@@ -18,7 +18,7 @@ const routes = [
   { path: '/danh-gia/:id', name: 'review-detail', component: CustomerPortalView, meta: { public: true, standalone: true } },
   { path: '/login', name: 'login', component: LoginView, meta: { public: true, standalone: true } },
   { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { staffOnly: true, permission: 'dashboard.view' } },
-  { path: '/reviews', name: 'reviews', component: ReviewsView, meta: { staffOnly: true, permission: 'reviews.view', roles: ['Manager'] } },
+  { path: '/reviews', name: 'reviews', component: ReviewsView, meta: { staffOnly: true, permission: 'reviews.view', roles: ['Admin', 'Manager'] } },
   { path: '/corrections', name: 'corrections', component: CorrectionsView, meta: { staffOnly: true, permission: 'corrections.review', roles: ['Manager'] } },
   { path: '/restaurants', name: 'restaurants', component: RestaurantsView, meta: { staffOnly: true, roles: ['Manager'] } },
   { path: '/employees', name: 'employees', component: EmployeesView, meta: { staffOnly: true, roles: ['Admin', 'Manager'] } },

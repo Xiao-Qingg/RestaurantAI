@@ -4,63 +4,63 @@
    ========================================================================== */
 
 :root {
-  /* 1. Neutrals — Reztro Crisp Light Canvas & Charcoal Ink */
-  --bg: #f7f6f4;
-  --bg-elevated: #faf9f7;
+  /* 1. Neutrals — Warm Alabaster Linen & Espresso Lacquer Ink */
+  --bg: #f6f3ee;
+  --bg-elevated: #fbf9f5;
   --surface: #ffffff;
-  --surface-muted: #f4f2ef;
-  --surface-hover: #f9f7f4;
+  --surface-muted: #efeae1;
+  --surface-hover: #f7f4ee;
 
-  --ink-900: #1e1e1e;
-  --ink-700: #3a3a3a;
-  --ink-500: #6f6f6f;
-  --ink-400: #939393;
-  --ink-300: #bcbcbc;
+  --ink-900: #1f1916;
+  --ink-700: #3d3530;
+  --ink-500: #6b6159;
+  --ink-400: #8f847b;
+  --ink-300: #bcb2a8;
 
-  --line: #efece8;
-  --line-strong: #e2ddd7;
+  --line: #e7e0d6;
+  --line-strong: #d5cbc0;
 
-  /* 2. Brand Accents — Reztro Palette + WCAG AA Accessible Tokens */
-  --primary: #f06e28;
-  --primary-text: #b84310;
-  --primary-hover: #9e380b;
-  --primary-soft: #fff0e8;
-  --primary-border: #f7c7ab;
+  /* 2. Brand Accents — Deep Jade Emerald & Burnished Antique Brass (WCAG AA) */
+  --primary: #1f4a3c;
+  --primary-text: #17382d;
+  --primary-hover: #143127;
+  --primary-soft: #edf4f1;
+  --primary-border: #c5dad2;
 
-  --sage: #245c38;
-  --sage-hover: #1b472b;
-  --sage-soft: #edf6ef;
-  --sage-border: #bfd9c5;
+  --sage: #1f5c43;
+  --sage-hover: #174632;
+  --sage-soft: #edf5f1;
+  --sage-border: #c3dfd2;
 
-  --amber: #c78816;
-  --amber-soft: #fff6e5;
-  --amber-border: #ecd39c;
+  --amber: #9a7332;
+  --amber-soft: #f8f2e6;
+  --amber-border: #e4d2b0;
 
-  --crimson: #9f2d2d;
-  --crimson-soft: #fceeed;
-  --crimson-border: #ecc8c6;
+  --crimson: #7e2c2b;
+  --crimson-soft: #f8eded;
+  --crimson-border: #e2c3c2;
 
   /* 3. Semantic Aliases (decoupled so states never collide) */
   --text: var(--ink-700);
   --text-strong: var(--ink-900);
-  --muted: #59524a;
-  --muted-soft: #70685f;
+  --muted: #5d544c;
+  --muted-soft: #756b62;
   --border: var(--line);
   --border-strong: var(--line-strong);
   --accent-gold: var(--amber);
-  --success: #1e5631;
-  --success-soft: #edf6ef;
-  --success-border: #bfd9c5;
-  --warning: #8a5300;
-  --warning-soft: #fff6e5;
-  --warning-border: #ecd39c;
-  --danger: #9f2d2d;
-  --danger-solid: #9f2d2d;
-  --danger-soft: #fceeed;
-  --danger-border: #ecc8c6;
-  --info: #234e70;
-  --info-soft: #eef4f9;
-  --info-border: #c4d7e6;
+  --success: #1f5c43;
+  --success-soft: #edf5f1;
+  --success-border: #c3dfd2;
+  --warning: #8a5e14;
+  --warning-soft: #f8f2e6;
+  --warning-border: #e4d2b0;
+  --danger: #7e2c2b;
+  --danger-solid: #7e2c2b;
+  --danger-soft: #f8eded;
+  --danger-border: #e2c3c2;
+  --info: #284b63;
+  --info-soft: #eef3f7;
+  --info-border: #c8d6e2;
 
   /* 4. Typography */
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -172,7 +172,7 @@ a {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(240, 110, 40, 0.24);
+  box-shadow: 0 4px 12px rgba(31, 74, 60, 0.22);
 }
 
 .rz-brand-title {
@@ -559,7 +559,7 @@ a {
 .input:focus, .select:focus, .textarea:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(201, 78, 38, 0.12);
+  box-shadow: 0 0 0 3px rgba(31, 74, 60, 0.12);
 }
 
 .textarea {
@@ -804,7 +804,7 @@ tbody tr:hover {
 .admin-hero-mini-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(27, 22, 17, 0.8) 0%, rgba(201, 78, 38, 0.35) 65%, rgba(27, 22, 17, 0.2) 100%);
+  background: linear-gradient(90deg, rgba(24, 20, 17, 0.84) 0%, rgba(22, 52, 42, 0.42) 65%, rgba(24, 20, 17, 0.2) 100%);
 }
 
 .admin-hero-mini-body {

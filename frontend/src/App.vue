@@ -17,6 +17,7 @@
         <template v-if="auth.isAdmin">
           <div class="rz-nav-group">Hệ thống</div>
           <router-link to="/dashboard" class="rz-nav-link"><AppIcon name="dashboard" /> Tổng quan</router-link>
+          <router-link to="/reviews" class="rz-nav-link"><AppIcon name="message" /> Đánh giá &amp; Phản hồi</router-link>
           <router-link to="/users" class="rz-nav-link"><AppIcon name="users" /> Tài khoản &amp; Quyền</router-link>
           <router-link to="/employees" class="rz-nav-link"><AppIcon name="user" /> Nhân viên</router-link>
           <router-link to="/config" class="rz-nav-link"><AppIcon name="settings" /> Cấu hình AI</router-link>

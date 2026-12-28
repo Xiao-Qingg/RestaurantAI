@@ -172,11 +172,11 @@ function onPageSizeChange(newSize) {
 }
 
 .pg-btn.active {
-  background: #f06e28;
-  border-color: #f06e28;
+  background: var(--primary);
+  border-color: var(--primary);
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 3px 8px rgba(240, 110, 40, 0.25);
+  box-shadow: 0 3px 8px rgba(31, 74, 60, 0.22);
 }
 
 .pg-btn:disabled {

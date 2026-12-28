@@ -15,7 +15,7 @@
     <!-- 4 Exact Reztro KPI cards (Solid icon box on LEFT) -->
     <div class="grid-4" style="margin-bottom:20px;">
       <div class="kpi-card" style="display:flex;align-items:center;gap:14px;">
-        <div style="width:46px;height:46px;border-radius:12px;background:#f06e28;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(240,110,40,0.22);" aria-hidden="true">
+        <div style="width:46px;height:46px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(31,74,60,0.2);" aria-hidden="true">
           <AppIcon name="users" :size="20" />
         </div>
         <div>
@@ -25,7 +25,7 @@
         </div>
       </div>
       <div class="kpi-card" style="display:flex;align-items:center;gap:14px;">
-        <div style="width:46px;height:46px;border-radius:12px;background:#f06e28;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(240,110,40,0.22);" aria-hidden="true">
+        <div style="width:46px;height:46px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(31,74,60,0.2);" aria-hidden="true">
           <AppIcon name="check" :size="20" />
         </div>
         <div>
@@ -35,7 +35,7 @@
         </div>
       </div>
       <div class="kpi-card" style="display:flex;align-items:center;gap:14px;">
-        <div style="width:46px;height:46px;border-radius:12px;background:#fff0e8;color:#f06e28;border:1px solid #ffd6be;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">
+        <div style="width:46px;height:46px;border-radius:12px;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">
           <AppIcon name="dashboard" :size="20" />
         </div>
         <div>

@@ -52,8 +52,8 @@
         </nav>
 
         <div class="portal-auth-area">
-          <router-link v-if="auth.isAdmin || auth.isManager" to="/dashboard" class="portal-ghost-btn">
-            ← Quản trị
+          <router-link v-if="auth.isStaff" to="/dashboard" class="portal-cta-btn">
+            {{ auth.isAdmin ? '← Về quản trị' : '← Về quản lý' }}
           </router-link>
           <template v-if="auth.isAuthenticated">
             <span class="portal-user-pill">{{ auth.user?.fullName }}</span>
@@ -250,9 +250,14 @@
                 <h2 class="section-title">Về Nhà hàng Sen Việt</h2>
                 <p class="story-text">{{ restaurant.story }}</p>
                 <div v-if="restaurant.commitments?.length" class="commitment-list">
-                  <div v-for="c in restaurant.commitments" :key="c.title" class="commitment-item">
-                    <strong>{{ c.title }}</strong>
-                    <span>{{ c.detail }}</span>
+                  <div v-for="(c, idx) in restaurant.commitments" :key="typeof c === 'string' ? idx : c.title" class="commitment-item">
+                    <template v-if="typeof c === 'string'">
+                      <span>{{ c }}</span>
+                    </template>
+                    <template v-else>
+                      <strong>{{ c.title }}</strong>
+                      <span v-if="c.detail">{{ c.detail }}</span>
+                    </template>
                   </div>
                 </div>
               </div>
@@ -272,9 +277,9 @@
           <section v-if="restaurant.spaces?.length" class="spaces-section">
             <h2 class="section-title">Không gian đón tiếp</h2>
             <div class="spaces-grid">
-              <div v-for="sp in restaurant.spaces" :key="sp.name" class="space-card">
+              <div v-for="(sp, idx) in restaurant.spaces" :key="sp.title || sp.name || idx" class="space-card">
                 <div class="space-cap">{{ sp.capacity }}</div>
-                <h3 class="space-name">{{ sp.name }}</h3>
+                <h3 class="space-name">{{ sp.title || sp.name }}</h3>
                 <p class="space-desc">{{ sp.description }}</p>
               </div>
             </div>
@@ -1050,8 +1055,9 @@ async function loadRestaurant() {
     ])
     restaurant.value = restRes.data
     allDishes.value = menuRes.data?.items || restRes.data?.featuredDishes || []
-    if (restRes.data?.summary?.reviewCount != null && totalPublicReviews.value === 0) {
-      totalPublicReviews.value = restRes.data.summary.reviewCount
+    const totalFromSummary = restRes.data?.summary?.totalReviews ?? restRes.data?.summary?.reviewCount
+    if (totalFromSummary != null && totalPublicReviews.value === 0) {
+      totalPublicReviews.value = totalFromSummary
     }
   } catch (err) {
     restaurantError.value = err.response?.data?.message || 'Vui lòng kiểm tra kết nối và thử lại.'
@@ -1214,15 +1220,15 @@ onMounted(async () => {
 <style scoped>
 /* Nhà hàng Sen Việt — Cổng Khách hàng (WCAG AA Deepened Terracotta + Decoupled Semantics) */
 .portal-shell {
-  --p-accent: #b84310;
-  --p-accent-hover: #9e380b;
-  --p-accent-soft: #fff2eb;
-  --p-accent-border: #f3c6ae;
-  --p-bg: #f7f6f4;
+  --p-accent: #1f4a3c;
+  --p-accent-hover: #17382d;
+  --p-accent-soft: #edf4f1;
+  --p-accent-border: #c5dad2;
+  --p-bg: #f6f3ee;
   --p-surface: #ffffff;
-  --p-border: #e5e0d8;
-  --p-ink: #1e1e1e;
-  --p-muted: #59524a;
+  --p-border: #e7e0d6;
+  --p-ink: #1f1916;
+  --p-muted: #6b6159;
 
   min-height: 100vh;
   background: var(--p-bg);
@@ -2033,8 +2039,9 @@ onMounted(async () => {
 }
 
 .commitment-item span {
-  font-size: 13.5px;
-  color: var(--p-muted);
+  font-size: 14px;
+  color: var(--p-ink);
+  line-height: 1.5;
 }
 
 .story-right {

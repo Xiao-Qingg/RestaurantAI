@@ -13,9 +13,28 @@ Hệ thống triển khai mô hình **quản lý 1 nhà hàng duy nhất** (khô
 
 | Vai trò | Phạm vi chức năng chính |
 |---|---|
-| **User – Khách hàng (`Customer`)** | Xem Trang chủ giới thiệu Nhà hàng Sen Việt (không hiển thị chỉ số phân tích nội bộ), duyệt Thực đơn 16 món có ảnh thật, chọn món để gửi đánh giá 1–5 sao, xem Danh sách đánh giá công khai/cá nhân (có phân trang) và theo dõi **Phản hồi chính thức từ nhà hàng**. |
-| **Manager – Quản lý nhà hàng (`Manager`)** | Xem Dashboard tổng quan & báo cáo theo khía cạnh/cảm xúc/thời gian, quản lý & import đánh giá (chống trùng, xử lý sửa nội dung sau phân tích), kích hoạt phân tích AI (Baseline / LLM / So sánh cả 2), kiểm duyệt & hiệu chỉnh nhãn hiệu lực (thêm/sửa/gỡ/xác nhận hàng loạt) và gửi phản hồi khách hàng. |
-| **Admin – Quản trị hệ thống (`Admin`)** | Toàn quyền quản lý tài khoản & bảng ma trận phân quyền, cập nhật hồ sơ thông tin nhà hàng, quản lý Taxonomy 9 khía cạnh, xem trạng thái kết nối AI/LLM API (read-only), theo dõi kết quả thử nghiệm & dự đoán mô hình, và xem Nhật ký hoạt động. |
+| **User – Khách hàng (`Customer`)** | Xem Trang chủ giới thiệu Nhà hàng Sen Việt (không hiển thị chỉ số phân tích nội bộ), duyệt Thực đơn **28 món** có ảnh thật khớp tên món, chọn món để gửi đánh giá 1–5 sao, xem Danh sách đánh giá công khai/cá nhân (có phân trang) và theo dõi **Phản hồi chính thức từ nhà hàng**. |
+| **Manager – Quản lý nhà hàng (`Manager`)** | Xem Dashboard tổng quan & báo cáo theo khía cạnh/cảm xúc/thời gian, quản lý nhà hàng & thực đơn, quản lý nhân viên (`/employees`), quản lý & import đánh giá (chống trùng, xử lý sửa nội dung sau phân tích), kích hoạt phân tích AI (Baseline / LLM / So sánh cả 2), kiểm duyệt & hiệu chỉnh nhãn hiệu lực (thêm/sửa/gỡ/xác nhận hàng loạt), gửi phản hồi khách hàng và có nút **`← Về quản lý`** khi xem trang chủ `/`. |
+| **Admin – Quản trị hệ thống (`Admin`)** | Toàn quyền quản lý tài khoản & bảng ma trận phân quyền, quản lý nhân viên (`/employees`), **đọc đánh giá của khách & phản hồi trực tiếp (`/reviews`)**, quản lý Taxonomy 9 khía cạnh, xem trạng thái kết nối AI/LLM API (read-only), theo dõi kết quả thử nghiệm & dự đoán mô hình, xem Nhật ký hoạt động và có nút **`← Về quản trị`** khi xem trang chủ `/`. |
+
+---
+
+## Hệ màu & Giao diện mới (Fine-Dining Sen Việt)
+
+Giao diện đã được nâng cấp đồng bộ trên toàn bộ module và cả 3 vai trò theo phong cách ẩm thực Việt cao cấp, sử dụng font **`Be Vietnam Pro`** và bảng màu đạt chuẩn tương phản WCAG AA:
+
+| Vai trò màu | Mã màu | Ứng dụng |
+|---|---|---|
+| **Ngà ấm (Warm Alabaster Linen)** | `#f6f3ee` / `#fbf9f5` / `#ffffff` | Nền trang, thanh điều hướng phụ, thẻ nội dung |
+| **Mực sơn mài (Espresso Lacquer)** | `#1f1916` / `#3d3530` | Tiêu đề, số liệu KPI, văn bản chính |
+| **Ngọc lục bảo sâu (Deep Jade Emerald)** | `#1f4a3c` (hover `#143127`, tint `#edf4f1`) | Nút chính, mục đang chọn, thương hiệu, biểu đồ & nhãn **Tích cực** |
+| **Đồng cổ (Burnished Antique Brass)** | `#9a7332` / `#b69050` (tint `#f8f2e6`) | Điểm sao, *Món đặc sắc*, *Chờ duyệt*, series **Trung tính** & cột **LLM** |
+| **Đỏ rượu vang (Oxblood Burgundy)** | `#7e2c2b` (tint `#f8eded`) | Nút xóa, nhãn & thanh cảnh báo **Tiêu cực** |
+
+- Tất cả các bảng dữ liệu quản trị (`/users`, `/employees`, `/experiments`, `/reviews`, `/corrections`) đã được tối ưu hiển thị trọn khung ở độ phân giải desktop **`1280×800`** (không tràn ngang, không cắt nút thao tác).
+- Cổng khách hàng hiển thị đầy đủ các mục **Về Nhà hàng Sen Việt** (cam kết chất lượng), **Không gian đón tiếp**, thực đơn **28 món** và luồng gửi đánh giá trực tiếp qua `/api/customer/reviews`.
+
+> **Lưu ý:** Ảnh chụp màn hình cũ dưới đây trong `docs/screenshots/` được lưu từ phiên bản trước khi đổi bảng màu Fine-Dining.
 
 ---
 
@@ -68,8 +87,10 @@ D:\DA\DATN
 │   ├── 06_customer_role.sql    # Vai trò Customer & quyền khách hàng
 │   └── 07_rating_and_replies.sql       # Cột Rating (1-5★) & bảng ReviewReplies
 ├── frontend/                   # Vue 3 + Vite + Pinia + Vue Router + ECharts
-│   ├── public/images/          # 16 ảnh minh họa (1 hero không gian + 15 ảnh món ăn)
-│   └── src/                    # Views (CustomerPortal, Dashboard, Reviews, Corrections, ...)
+│   ├── public/images/          # Ảnh minh họa không gian & món ăn (28 món trên thực đơn)
+│   └── src/                    # Views (CustomerPortal, Dashboard, Reviews, Corrections, Employees, ...)
+├── PRODUCT.md                  # Tài liệu sản phẩm & ngữ cảnh thiết kế
+├── .agent/ / .agents/          # Skill thiết kế giao diện project-scope (impeccable, unslop)
 ├── harness/                    # Kiểm chứng giao diện tự động (`npm run verify:ui`)
 ├── tests/                      # Kiểm thử tích hợp TC01–TC08 (`run-tc01-tc08.mjs`) & k6 (`load-test-k6.js`)
 ├── docs/                       # Thiết kế hệ thống, đề cương, ảnh giao diện & hướng dẫn Docker
@@ -102,7 +123,7 @@ D:\DA\DATN
 |---|---|---|---|
 | **Admin** | `admin` | `Admin@123` | `/dashboard` |
 | **Manager** | `manager1` | `Manager@123` | `/dashboard` |
-| **User (Khách hàng)** | `lethaovy` *(cùng `nguyenminhduc`, `tranhaianh`, `phamquochuy`, `vothimyduyen`, `hoangtuananh`)* | `Customer@123` | `/portal` |
+| **User (Khách hàng)** | `lethaovy` *(cùng `nguyenminhduc`, `tranhaianh`, `phamquochuy`, `vothimyduyen`, `hoangtuananh`)* | `Customer@123` | `/` |
 
 ---
 
@@ -110,7 +131,7 @@ D:\DA\DATN
 
 ### Cách nhanh nhất (1 chạm / tự động khi mở dự án)
 - **Khi mở thư mục `D:\DA\DATN` bằng VS Code / Antigravity IDE:** Hệ thống đã cấu hình `.vscode/tasks.json` (`runOn: "folderOpen"`) tự động kiểm tra và bật ngầm đủ 3 dịch vụ (`AI Service :8000`, `Backend API :5050`, `Frontend :5173`) nếu chưa chạy.
-- **Khi mở từ Windows Explorer hoặc Terminal:** Nháy đúp trực tiếp **`run.bat`** (hoặc chạy `.\run.bat`) để tự động kiểm tra SQL Server, bật toàn bộ 3 dịch vụ và mở ngay `http://localhost:5173/portal`.
+- **Khi mở từ Windows Explorer hoặc Terminal:** Nháy đúp trực tiếp **`run.bat`** (hoặc chạy `.\run.bat`) để tự động kiểm tra SQL Server, bật toàn bộ 3 dịch vụ và mở ngay `http://localhost:5173/`.
 - **Khi muốn tắt toàn bộ dịch vụ:** Nháy đúp **`stop.bat`** (hoặc chạy `.\stop.bat`).
 
 ### Khởi tạo cơ sở dữ liệu (chỉ cần chạy lần đầu trên máy mới)
@@ -145,7 +166,7 @@ dotnet run --urls http://localhost:5050
 cd D:\DA\DATN\frontend
 npm run dev
 ```
-- **Cổng Khách hàng (User):** http://localhost:5173/portal
+- **Cổng Khách hàng (User):** http://localhost:5173/
 - **Trang Đăng nhập / Quản trị (Manager & Admin):** http://localhost:5173/login
 
 ---

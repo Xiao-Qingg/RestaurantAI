@@ -396,7 +396,7 @@ const compareChartOption = computed(() => {
       axisLabel: { interval: 0, fontSize: 11.5 }
     },
     yAxis: { type: 'value', max: 1 },
-    color: ['#f06e28', '#1e1e1e'],
+    color: ['#1f4a3c', '#9a7332'],
     series: [
       {
         name: `${comparison.value.left.method} (#${comparison.value.left.experimentID})`,
