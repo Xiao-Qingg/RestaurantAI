@@ -13,7 +13,7 @@
 
     <!-- Banner nhận diện nhà hàng -->
     <div v-if="profile" class="admin-hero-mini">
-      <img src="/images/hero-restaurant.jpg" alt="Không gian Nhà hàng Sen Việt" />
+      <img src="/images/hero-restaurant.jpg?v=2" alt="Không gian Nhà hàng Sen Việt" />
       <div class="admin-hero-mini-overlay"></div>
       <div class="admin-hero-mini-body">
         <div>
