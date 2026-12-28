@@ -1,18 +1,18 @@
 :root {
   /* Design System — UI-UX-Pro-Max Priority 1-10: Warm Ivory & Lotus-Sage Bento Editorial */
-  --bg: #fbf9f5;
-  --bg-subtle: #f5f1e9;
+  --bg: #f8f6f4;
+  --bg-subtle: #f2ede6;
   --surface: #ffffff;
-  --surface-hover: #fdfcf9;
-  --sidebar: #fdfcf9;
-  --sidebar-hover: #f3eee5;
-  --sidebar-active: #ebf3ee;
-  --text: #292524;
-  --text-strong: #1c1917;
-  --muted: #615a51;
-  --muted-soft: #787166;
-  --border: #eae4da;
-  --border-strong: #d9d0c2;
+  --surface-hover: #fdfbfa;
+  --sidebar: #ffffff;
+  --sidebar-hover: #f6f2ec;
+  --sidebar-active: #edf4f0;
+  --text: #2a221a;
+  --text-strong: #1a150b;
+  --muted: #655b4f;
+  --muted-soft: #85796a;
+  --border: #ebe5dc;
+  --border-strong: #dcd3c5;
 
   /* Brand Palette (bright, refined, heritage Vietnamese) */
   --primary: #2e614e;
@@ -113,7 +113,7 @@ a {
   top: 0;
   z-index: 30;
   height: var(--topbar-height);
-  background: rgba(251, 249, 245, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
