@@ -12,27 +12,47 @@
       {{ bannerMsg }}
     </div>
 
-    <!-- 4 KPI cards -->
-    <div class="grid-4" style="margin-bottom:18px;">
-      <div class="kpi-card" style="border-top-color:#2e614e;">
-        <div class="kpi-label">Tổng nhân viên</div>
-        <div class="kpi-value">{{ summary.total }}</div>
-        <div class="kpi-sub">Toàn bộ hồ sơ đã lưu</div>
+    <!-- 4 Exact Reztro KPI cards (Solid icon box on LEFT) -->
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="kpi-card" style="display:flex;align-items:center;gap:14px;">
+        <div style="width:46px;height:46px;border-radius:12px;background:#f06e28;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(240,110,40,0.22);" aria-hidden="true">
+          <AppIcon name="users" :size="20" />
+        </div>
+        <div>
+          <div class="kpi-label">Tổng nhân viên</div>
+          <div class="kpi-value" style="margin-top:2px;">{{ summary.total }}</div>
+          <div class="kpi-sub" style="margin-top:2px;">Toàn bộ hồ sơ đã lưu</div>
+        </div>
       </div>
-      <div class="kpi-card" style="border-top-color:#3b7a62;">
-        <div class="kpi-label">Đang làm việc</div>
-        <div class="kpi-value" style="color:#2e614e;">{{ summary.active }}</div>
-        <div class="kpi-sub">Sẵn sàng xếp ca</div>
+      <div class="kpi-card" style="display:flex;align-items:center;gap:14px;">
+        <div style="width:46px;height:46px;border-radius:12px;background:#f06e28;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(240,110,40,0.22);" aria-hidden="true">
+          <AppIcon name="check" :size="20" />
+        </div>
+        <div>
+          <div class="kpi-label">Đang làm việc</div>
+          <div class="kpi-value" style="margin-top:2px;">{{ summary.active }}</div>
+          <div class="kpi-sub" style="margin-top:2px;">Sẵn sàng xếp ca</div>
+        </div>
       </div>
-      <div class="kpi-card" style="border-top-color:#b08344;">
-        <div class="kpi-label">Nghỉ phép</div>
-        <div class="kpi-value" style="color:#9c7238;">{{ summary.onLeave }}</div>
-        <div class="kpi-sub">Tạm nghỉ có phép</div>
+      <div class="kpi-card" style="display:flex;align-items:center;gap:14px;">
+        <div style="width:46px;height:46px;border-radius:12px;background:#fff0e8;color:#f06e28;border:1px solid #ffd6be;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">
+          <AppIcon name="dashboard" :size="20" />
+        </div>
+        <div>
+          <div class="kpi-label">Nghỉ phép</div>
+          <div class="kpi-value" style="margin-top:2px;">{{ summary.onLeave }}</div>
+          <div class="kpi-sub" style="margin-top:2px;">Tạm nghỉ có phép</div>
+        </div>
       </div>
-      <div class="kpi-card" style="border-top-color:#b85a4e;">
-        <div class="kpi-label">Đã nghỉ việc</div>
-        <div class="kpi-value" style="color:#a6463b;">{{ summary.inactive }}</div>
-        <div class="kpi-sub">Lưu trữ hồ sơ cũ</div>
+      <div class="kpi-card" style="display:flex;align-items:center;gap:14px;">
+        <div style="width:46px;height:46px;border-radius:12px;background:#1e1e1e;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">
+          <AppIcon name="user" :size="20" />
+        </div>
+        <div>
+          <div class="kpi-label">Đã nghỉ việc</div>
+          <div class="kpi-value" style="margin-top:2px;">{{ summary.inactive }}</div>
+          <div class="kpi-sub" style="margin-top:2px;">Lưu trữ hồ sơ cũ</div>
+        </div>
       </div>
     </div>
 
@@ -87,7 +107,7 @@
           </thead>
           <tbody>
             <tr v-for="emp in items" :key="emp.employeeID">
-              <td style="font-weight:700;color:#2e614e;white-space:nowrap;">{{ emp.employeeCode }}</td>
+              <td style="font-weight:700;color:var(--primary);white-space:nowrap;">{{ emp.employeeCode }}</td>
               <td>
                 <div style="font-weight:600;color:var(--text);">{{ emp.fullName }}</div>
                 <div v-if="emp.notes" style="font-size:12px;color:var(--muted);margin-top:2px;max-width:260px;">
@@ -230,6 +250,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import api from '../services/api'
 import PaginationBar from '../components/PaginationBar.vue'
+import AppIcon from '../components/AppIcon.vue'
 
 const departmentOptions = ['Bếp', 'Phục vụ', 'Thu ngân & Lễ tân', 'Quản lý']
 const shiftOptions = [

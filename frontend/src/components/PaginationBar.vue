@@ -166,16 +166,17 @@ function onPageSizeChange(newSize) {
 }
 
 .pg-btn:hover:not(:disabled):not(.active) {
-  border-color: var(--accent-gold);
-  background: #faf6ee;
-  color: #121821;
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .pg-btn.active {
-  background: linear-gradient(135deg, #d4af70, #b08745);
-  border-color: #b08745;
-  color: #121821;
+  background: #f06e28;
+  border-color: #f06e28;
+  color: #ffffff;
   font-weight: 700;
+  box-shadow: 0 3px 8px rgba(240, 110, 40, 0.25);
 }
 
 .pg-btn:disabled {

@@ -48,7 +48,7 @@
       <!-- ================================================================= -->
       <div v-if="section === 'home' && restaurant">
         <section class="hero-banner">
-          <img src="/images/hero-restaurant.jpg?v=2" alt="Không gian Nhà hàng Sen Việt" class="hero-bg-img" />
+          <img src="/images/hero-restaurant.jpg?v=3" alt="Không gian Nhà hàng Sen Việt" class="hero-bg-img" />
           <div class="hero-overlay"></div>
 
           <div class="hero-content">
@@ -167,7 +167,7 @@
               @click="reviewDish(dish)"
             >
               <div class="dish-img-wrap">
-                <img :src="dish.imageUrl || dishImages[idx % dishImages.length]" :alt="dish.name" class="dish-img" loading="lazy" />
+                <img :src="withImgVersion(dish.imageUrl || dishImages[idx % dishImages.length])" :alt="dish.name" class="dish-img" loading="lazy" />
               </div>
               <div class="dish-body">
                 <div class="dish-meta-line">
@@ -204,7 +204,7 @@
             <h3>Bạn vừa dùng bữa tại {{ restaurant.name }}?</h3>
             <p>Mỗi lời góp ý về món ăn, phục vụ và không gian giúp chúng tôi hoàn thiện từng bữa cơm.</p>
           </div>
-          <button class="btn-editorial" style="background:#f9f7f3;color:#1c1917;border-color:#f9f7f3;" @click="goSection('submit')">Gửi đánh giá</button>
+          <button class="btn-editorial" style="background:#f7f6f4;color:#1c1917;border-color:#f7f6f4;" @click="goSection('submit')">Gửi đánh giá</button>
         </section>
       </div>
 
@@ -213,7 +213,7 @@
       <!-- ================================================================= -->
       <div v-if="section === 'submit'" class="submit-layout">
         <div class="submit-side">
-          <img src="/images/hero-restaurant.jpg?v=2" alt="Nhà hàng Sen Việt" class="submit-side-img" />
+          <img src="/images/hero-restaurant.jpg?v=3" alt="Nhà hàng Sen Việt" class="submit-side-img" />
           <div class="submit-side-body">
             <h3>Ý kiến của bạn tạo nên chất lượng</h3>
             <p>
@@ -238,9 +238,9 @@
           <p class="page-subtitle" style="margin-bottom:16px;">Chấm điểm và chia sẻ cảm nhận chân thực của bạn tại {{ restaurant?.name }}</p>
 
           <div v-if="selectedDish" class="selected-dish-banner">
-            <img :src="selectedDish.imageUrl || '/images/dish-pho.jpg'" :alt="selectedDish.name" class="selected-dish-thumb" />
+            <img :src="withImgVersion(selectedDish.imageUrl || '/images/dish-pho.jpg')" :alt="selectedDish.name" class="selected-dish-thumb" />
             <div style="flex:1;min-width:0;">
-              <div style="font-weight:700;color:#121821;">{{ selectedDish.name }}</div>
+              <div style="font-weight:700;color:var(--ink-900);">{{ selectedDish.name }}</div>
               <div style="font-size:12.5px;color:var(--muted);">{{ selectedDish.category }} • {{ selectedDish.price }}</div>
             </div>
             <button type="button" class="btn btn-sm" @click="clearSelectedDishAndBackToMenu">Bỏ chọn</button>
@@ -529,6 +529,12 @@ const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
+const IMG_VERSION = '20261228'
+function withImgVersion(url) {
+  if (!url) return ''
+  return url.includes('?') ? url : `${url}?v=${IMG_VERSION}`
+}
+
 const dishImages = [
   '/images/dish-pho.jpg',
   '/images/dish-goicuon.jpg',
@@ -736,7 +742,7 @@ onMounted(async () => {
  */
 .portal-shell {
   min-height: 100vh;
-  background: #f9f7f3;
+  background: #f7f6f4;
   color: #1c1917;
   display: flex;
   flex-direction: column;
@@ -744,16 +750,16 @@ onMounted(async () => {
 
 /* Override global bright-orange button/tab styles inside Customer Portal */
 .portal-shell :deep(.btn-primary) {
-  background: #1e3a2f;
-  border: 1px solid #1e3a2f;
-  color: #f9f7f3;
+  background: #f06e28;
+  border: 1px solid #f06e28;
+  color: #f7f6f4;
   border-radius: 2px;
   box-shadow: none;
 }
 
 .portal-shell :deep(.btn-primary:hover) {
-  background: #162b22;
-  border-color: #162b22;
+  background: #dc5f1c;
+  border-color: #dc5f1c;
 }
 
 .portal-shell :deep(.btn) {
@@ -770,8 +776,8 @@ onMounted(async () => {
 }
 
 .portal-shell :deep(.tab-btn.active) {
-  color: #1e3a2f;
-  border-bottom-color: #1e3a2f;
+  color: #f06e28;
+  border-bottom-color: #f06e28;
 }
 
 .font-serif {
@@ -808,9 +814,9 @@ onMounted(async () => {
 .brand-logo {
   width: 38px;
   height: 38px;
-  border: 1px solid #1e3a2f;
+  border: 1px solid #f06e28;
   background: #f3efe7;
-  color: #1e3a2f;
+  color: #f06e28;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -856,9 +862,9 @@ onMounted(async () => {
 }
 
 .portal-nav-btn.active {
-  color: #1e3a2f;
+  color: #f06e28;
   font-weight: 600;
-  border-bottom-color: #1e3a2f;
+  border-bottom-color: #f06e28;
 }
 
 .portal-auth {
@@ -886,8 +892,8 @@ onMounted(async () => {
 }
 
 .portal-cta-btn {
-  background: #1e3a2f;
-  color: #f9f7f3;
+  background: #f06e28;
+  color: #f7f6f4;
   padding: 8px 16px;
   border-radius: 2px;
   font-size: 13px;
@@ -898,7 +904,7 @@ onMounted(async () => {
 }
 
 .portal-cta-btn:hover {
-  background: #162b22;
+  background: #dc5f1c;
 }
 
 .user-pill {
@@ -1024,9 +1030,9 @@ onMounted(async () => {
 }
 
 .btn-editorial {
-  background: #1e3a2f;
-  color: #f9f7f3;
-  border: 1px solid #1e3a2f;
+  background: #f06e28;
+  color: #f7f6f4;
+  border: 1px solid #f06e28;
   padding: 11px 22px;
   border-radius: 2px;
   font-size: 13.5px;
@@ -1037,8 +1043,8 @@ onMounted(async () => {
 }
 
 .btn-editorial:hover {
-  background: #162b22;
-  border-color: #162b22;
+  background: #dc5f1c;
+  border-color: #dc5f1c;
 }
 
 .btn-editorial-link {
@@ -1312,7 +1318,7 @@ onMounted(async () => {
 }
 
 .editorial-search:focus {
-  border-bottom-color: #1e3a2f;
+  border-bottom-color: #f06e28;
 }
 
 .menu-cat-bar {
@@ -1342,9 +1348,9 @@ onMounted(async () => {
 }
 
 .menu-cat-pill.active {
-  color: #1e3a2f;
+  color: #f06e28;
   font-weight: 600;
-  border-bottom-color: #1e3a2f;
+  border-bottom-color: #f06e28;
 }
 
 .dish-grid {
@@ -1432,7 +1438,7 @@ onMounted(async () => {
 .dish-price {
   font-size: 14px;
   font-weight: 600;
-  color: #1e3a2f;
+  color: #f06e28;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -1456,7 +1462,7 @@ onMounted(async () => {
   padding: 0;
   font-size: 12.5px;
   font-weight: 500;
-  color: #1e3a2f;
+  color: #f06e28;
   cursor: pointer;
   letter-spacing: 0.02em;
 }
@@ -1468,8 +1474,8 @@ onMounted(async () => {
 
 /* CTA strip */
 .cta-strip {
-  background: #1e3a2f;
-  color: #f9f7f3;
+  background: #f06e28;
+  color: #f7f6f4;
   border-radius: 4px;
   padding: 40px 44px;
   display: flex;
@@ -1564,7 +1570,7 @@ onMounted(async () => {
   gap: 12px;
   padding: 10px 12px;
   border: 1px solid #e5e0d8;
-  background: #f9f7f3;
+  background: #f7f6f4;
   border-radius: 2px;
   margin-bottom: 16px;
 }
@@ -1620,8 +1626,8 @@ onMounted(async () => {
 }
 
 .chip-btn:hover {
-  border-color: #1e3a2f;
-  color: #1e3a2f;
+  border-color: #f06e28;
+  color: #f06e28;
 }
 
 /* Reviews list & detail */
@@ -1711,7 +1717,7 @@ onMounted(async () => {
 .reply-preview {
   margin-top: 12px;
   padding: 10px 14px;
-  border-left: 2px solid #1e3a2f;
+  border-left: 2px solid #f06e28;
   background: #f5f3ee;
   font-size: 13px;
   color: #292524;
@@ -1734,7 +1740,7 @@ onMounted(async () => {
 }
 
 .reply-box {
-  border-left: 2px solid #1e3a2f;
+  border-left: 2px solid #f06e28;
   background: #f5f3ee;
   padding: 14px 16px;
   margin-top: 10px;
@@ -1753,7 +1759,7 @@ onMounted(async () => {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #1e3a2f;
+  color: #f06e28;
 }
 
 .reply-box-text {
@@ -1764,7 +1770,7 @@ onMounted(async () => {
 
 /* Minimal editorial footer */
 .portal-footer {
-  background: #f9f7f3;
+  background: #f7f6f4;
   border-top: 1px solid #e5e0d8;
   color: #78716c;
   text-align: center;

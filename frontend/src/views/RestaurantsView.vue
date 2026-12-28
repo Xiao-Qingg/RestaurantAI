@@ -13,7 +13,7 @@
 
     <!-- Banner nhận diện nhà hàng -->
     <div v-if="profile" class="admin-hero-mini">
-      <img src="/images/hero-restaurant.jpg?v=2" alt="Không gian Nhà hàng Sen Việt" />
+      <img src="/images/hero-restaurant.jpg?v=3" alt="Không gian Nhà hàng Sen Việt" />
       <div class="admin-hero-mini-overlay"></div>
       <div class="admin-hero-mini-body">
         <div>
@@ -65,7 +65,7 @@
           <div class="form-group"><label>Giờ hoạt động</label><input v-model="form.openingHours" class="input" style="width:100%;" :disabled="!canEditProfile" /></div>
           <div class="form-group"><label>Mô tả giới thiệu</label><textarea v-model="form.description" class="textarea" :disabled="!canEditProfile"></textarea></div>
           <button v-if="canEditProfile" class="btn btn-primary" @click="saveProfile">Lưu thông tin nhà hàng</button>
-          <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);font-size:13px;color:#334155;display:grid;gap:6px;">
+          <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);font-size:13px;color:var(--ink-700);display:grid;gap:6px;">
             <div><strong>Năm thành lập:</strong> 2016</div>
             <div><strong>Sức chứa &amp; Không gian:</strong> 120 khách (Sảnh chính 80 khách • 3 phòng VIP riêng 10–20 khách)</div>
             <div><strong>Mức giá tham khảo:</strong> 75.000đ – 380.000đ / món</div>
@@ -123,7 +123,7 @@
           <tbody>
             <tr v-for="m in pagedMenu" :key="m.menuItemID">
               <td style="width:68px;">
-                <img :src="m.imageUrl || '/images/dish-pho.jpg'" :alt="m.name" style="width:56px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />
+                <img :src="withImgVersion(m.imageUrl || '/images/dish-pho.jpg')" :alt="m.name" style="width:56px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />
               </td>
               <td>
                 <strong>{{ m.name }}</strong> <code style="margin-left:4px;font-size:11.5px;">{{ m.code }}</code>
@@ -223,6 +223,12 @@ const notice = ref('')
 const errorMsg = ref('')
 
 const categoryOptions = ['Khai vị', 'Món chính & Phở', 'Lẩu & Hải sản', 'Món rau & Ăn kèm', 'Tráng miệng', 'Đồ uống & Trà']
+const IMG_VERSION = '20261228'
+function withImgVersion(url) {
+  if (!url) return ''
+  return url.includes('?') ? url : `${url}?v=${IMG_VERSION}`
+}
+
 const imageOptions = [
   { url: '/images/dish-pho.jpg', label: 'Phở Bò Đặc Biệt' },
   { url: '/images/dish-buncha.jpg', label: 'Bún Chả Hà Nội' },

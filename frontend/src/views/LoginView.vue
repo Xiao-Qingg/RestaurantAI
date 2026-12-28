@@ -1,23 +1,23 @@
 <template>
-  <div class="login-page">
-    <img src="/images/hero-restaurant.jpg?v=2" alt="Không gian Nhà hàng Sen Việt" class="login-bg-img" />
-    <div class="login-overlay"></div>
+  <div class="rz-auth-page">
+    <img src="/images/hero-restaurant.jpg?v=3" alt="Không gian ẩm thực Nhà hàng Sen Việt" class="rz-auth-bg" />
+    <div class="rz-auth-scrim" aria-hidden="true" />
 
-    <div class="login-card">
-      <div class="login-brand">
-        <div class="login-logo">
+    <div class="rz-auth-card">
+      <div class="rz-auth-brand">
+        <div class="rz-auth-logo" aria-hidden="true">
           <LotusLogo :size="28" />
         </div>
-        <div>
-          <h1 class="login-brand-name font-serif">Nhà hàng Sen Việt</h1>
-          <div class="login-brand-sub">Ẩm thực Việt Nam 3 miền</div>
-        </div>
+        <h1 class="rz-auth-title">Nhà hàng Sen Việt</h1>
+        <p class="rz-auth-sub">Hệ thống Quản lý &amp; Cổng Khách hàng</p>
       </div>
 
-      <div class="login-tabs" role="tablist">
+      <div class="rz-auth-tabs" role="tablist">
         <button
           type="button"
-          class="login-tab"
+          role="tab"
+          :aria-selected="mode === 'login'"
+          class="rz-auth-tab"
           :class="{ active: mode === 'login' }"
           @click="mode = 'login'; error = ''"
         >
@@ -25,11 +25,13 @@
         </button>
         <button
           type="button"
-          class="login-tab"
+          role="tab"
+          :aria-selected="mode === 'register'"
+          class="rz-auth-tab"
           :class="{ active: mode === 'register' }"
           @click="mode = 'register'; error = ''"
         >
-          Đăng ký Khách hàng
+          Đăng ký khách
         </button>
       </div>
 
@@ -37,12 +39,13 @@
 
       <form v-if="mode === 'login'" @submit.prevent="handleLogin">
         <div class="form-group">
-          <label for="login-username">Tên đăng nhập hoặc Email</label>
+          <label for="login-username">Tên đăng nhập</label>
           <input
             id="login-username"
             v-model="username"
-            class="input login-input"
-            placeholder="Nhập tên đăng nhập hoặc email"
+            class="input"
+            style="width:100%;"
+            placeholder="Nhập tên đăng nhập"
             autocomplete="username"
             required
           />
@@ -53,13 +56,14 @@
             id="login-password"
             v-model="password"
             type="password"
-            class="input login-input"
+            class="input"
+            style="width:100%;"
             placeholder="Nhập mật khẩu"
             autocomplete="current-password"
             required
           />
         </div>
-        <button class="login-submit-btn" :disabled="loading">
+        <button type="submit" class="btn btn-primary rz-auth-submit" :disabled="loading">
           {{ loading ? 'Đang đăng nhập...' : 'Đăng nhập' }}
         </button>
       </form>
@@ -67,55 +71,27 @@
       <form v-else @submit.prevent="handleRegister">
         <div class="form-group">
           <label for="reg-fullname">Họ và tên</label>
-          <input
-            id="reg-fullname"
-            v-model="reg.fullName"
-            class="input login-input"
-            placeholder="Nguyễn Văn A"
-            required
-          />
+          <input id="reg-fullname" v-model="reg.fullName" class="input" style="width:100%;" placeholder="Nguyễn Văn A" required />
         </div>
         <div class="form-group">
           <label for="reg-email">Email</label>
-          <input
-            id="reg-email"
-            v-model="reg.email"
-            type="email"
-            class="input login-input"
-            placeholder="email@example.com"
-            required
-          />
+          <input id="reg-email" v-model="reg.email" type="email" class="input" style="width:100%;" placeholder="email@example.com" required />
         </div>
         <div class="form-group">
           <label for="reg-username">Tên đăng nhập</label>
-          <input
-            id="reg-username"
-            v-model="reg.username"
-            class="input login-input"
-            placeholder="Tên đăng nhập của bạn"
-            required
-          />
+          <input id="reg-username" v-model="reg.username" class="input" style="width:100%;" placeholder="Tên đăng nhập của bạn" required />
         </div>
         <div class="form-group">
           <label for="reg-password">Mật khẩu (tối thiểu 6 ký tự)</label>
-          <input
-            id="reg-password"
-            v-model="reg.password"
-            type="password"
-            class="input login-input"
-            placeholder="Tối thiểu 6 ký tự"
-            required
-          />
+          <input id="reg-password" v-model="reg.password" type="password" class="input" style="width:100%;" placeholder="Tối thiểu 6 ký tự" required />
         </div>
-        <button class="login-submit-btn" :disabled="loading">
+        <button type="submit" class="btn btn-primary rz-auth-submit" :disabled="loading">
           {{ loading ? 'Đang đăng ký...' : 'Tạo tài khoản Khách hàng' }}
         </button>
       </form>
 
-      <div class="login-footer">
-        <router-link to="/" class="login-back-link">
-          ← Quay lại Cổng Khách hàng
-        </router-link>
+      <div class="rz-auth-footer">
+        <router-link to="/" class="rz-auth-back">← Quay lại Trang chủ</router-link>
       </div>
     </div>
   </div>
@@ -164,7 +140,7 @@ async function handleRegister() {
 </script>
 
 <style scoped>
-.login-page {
+.rz-auth-page {
   position: relative;
   min-height: 100vh;
   width: 100%;
@@ -173,172 +149,125 @@ async function handleRegister() {
   justify-content: center;
   padding: 24px;
   overflow: hidden;
-  background: #1c1917;
+  background: var(--ink-900);
 }
 
-.login-bg-img {
+.rz-auth-bg {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.88);
-  z-index: 0;
+  transform: scale(1.02);
+  filter: brightness(0.84) saturate(1.06);
 }
 
-.login-overlay {
+.rz-auth-scrim {
   position: fixed;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(20, 17, 15, 0.45) 0%,
-    rgba(20, 17, 15, 0.62) 100%
-  );
+  background: radial-gradient(circle at center, rgba(27, 22, 17, 0.25) 0%, rgba(27, 22, 17, 0.56) 100%);
   backdrop-filter: blur(2px);
-  z-index: 1;
 }
 
-.login-card {
+.rz-auth-card {
   position: relative;
   z-index: 2;
   width: 100%;
   max-width: 430px;
-  background: rgba(249, 247, 243, 0.94);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 6px;
-  padding: 36px 34px 28px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 24px;
+  padding: 34px 32px 26px;
+  box-shadow: 0 28px 70px rgba(27, 22, 17, 0.34);
 }
 
-.login-brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  margin-bottom: 24px;
+.rz-auth-brand {
+  text-align: center;
+  margin-bottom: 22px;
 }
 
-.login-logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #f3efe7;
-  color: #1e3a2f;
-  border: 1px solid #1e3a2f;
+.rz-auth-logo {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
-.login-brand-name {
+.rz-auth-title {
   margin: 0;
-  font-size: 21px;
-  font-weight: 700;
-  color: #1c1917;
-  line-height: 1.15;
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--ink-900);
+  letter-spacing: -0.025em;
 }
 
-.login-brand-sub {
-  margin-top: 2px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #57534e;
+.rz-auth-sub {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--ink-500);
 }
 
-.login-tabs {
-  display: flex;
-  gap: 20px;
-  border-bottom: 1px solid #d6d0c4;
+.rz-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 12px;
   margin-bottom: 20px;
 }
 
-.login-tab {
-  background: transparent;
+.rz-auth-tab {
+  min-height: 38px;
   border: none;
-  border-bottom: 2px solid transparent;
-  padding: 8px 0 10px;
-  margin-bottom: -1px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-500);
+  font-family: inherit;
   font-size: 13.5px;
-  font-weight: 500;
-  color: #78716c;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.login-tab:hover {
-  color: #1c1917;
-}
-
-.login-tab.active {
-  color: #1e3a2f;
   font-weight: 600;
-  border-bottom-color: #1e3a2f;
-}
-
-.login-input {
-  width: 100%;
-  background: #ffffff;
-  border: 1px solid #d6d0c4;
-  border-radius: 3px;
-  padding: 10px 12px;
-  font-size: 14px;
-  color: #1c1917;
-}
-
-.login-input:focus {
-  border-color: #1e3a2f;
-  outline: none;
-}
-
-.login-submit-btn {
-  width: 100%;
-  margin-top: 10px;
-  padding: 11px 16px;
-  background: #1e3a2f;
-  color: #f9f7f3;
-  border: 1px solid #1e3a2f;
-  border-radius: 3px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: all 0.16s ease;
 }
 
-.login-submit-btn:hover:not(:disabled) {
-  background: #162b22;
+.rz-auth-tab.active {
+  background: var(--surface);
+  color: var(--ink-900);
+  box-shadow: 0 2px 6px rgba(27, 22, 17, 0.08);
 }
 
-.login-submit-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+.rz-auth-submit {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 12px;
 }
 
-.login-footer {
-  margin-top: 22px;
+.rz-auth-footer {
+  margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid #e5e0d8;
+  border-top: 1px solid var(--line);
   text-align: center;
 }
 
-.login-back-link {
+.rz-auth-back {
   font-size: 13px;
-  color: #57534e;
-  text-decoration: none;
-  transition: color 0.15s;
+  font-weight: 600;
+  color: var(--ink-500);
+  transition: color 0.15s ease;
 }
 
-.login-back-link:hover {
-  color: #1e3a2f;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-@media (max-width: 480px) {
-  .login-card {
-    padding: 28px 22px 22px;
-  }
+.rz-auth-back:hover {
+  color: var(--primary);
 }
 </style>

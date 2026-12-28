@@ -82,7 +82,7 @@
               </td>
               <td>
                 <div>
-                  <span v-if="r.rating" style="color:#f59e0b;font-weight:700;margin-right:6px;">{{ r.rating }}★</span>
+                  <span v-if="r.rating" style="color:var(--amber);font-weight:700;margin-right:6px;">{{ r.rating }}★</span>
                   {{ r.reviewText }}
                 </div>
                 <small v-if="r.contentVersion > 1" style="color:var(--warning);margin-right:8px;">Đã sửa nội dung (v{{ r.contentVersion }})</small>
@@ -253,7 +253,7 @@
           <h3 style="margin:0;">Chi tiết đánh giá #{{ detail.reviewID }}</h3>
           <button class="btn btn-sm" @click="detail = null">Đóng</button>
         </div>
-        <p style="margin:8px 0;font-size:14.5px;background:#f8fafc;padding:12px;border-radius:8px;border:1px solid var(--border);">
+        <p style="margin:8px 0;font-size:14.5px;background:var(--bg-elevated);padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--line);color:var(--ink-900);">
           {{ detail.reviewText }}
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">

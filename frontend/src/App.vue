@@ -1,104 +1,92 @@
 <template>
-  <div v-if="showShell" class="layout">
-    <div v-if="mobileNavOpen" class="sidebar-backdrop" aria-hidden="true" @click="mobileNavOpen = false" />
+  <div v-if="showShell" class="rz-shell">
+    <div v-if="mobileNavOpen" class="rz-backdrop" aria-hidden="true" @click="mobileNavOpen = false" />
 
-    <aside class="sidebar" :class="{ open: mobileNavOpen }" aria-label="Thanh điều hướng bên">
-      <div class="sidebar-brand">
-        <div class="sidebar-logo" aria-hidden="true">
+    <aside class="rz-sidebar" :class="{ open: mobileNavOpen }" aria-label="Menu điều hướng">
+      <div class="rz-brand">
+        <div class="rz-brand-mark" aria-hidden="true">
           <LotusLogo :size="24" />
         </div>
         <div style="min-width:0;">
-          <h1>Nhà hàng Sen Việt</h1>
-          <p>{{ roleBannerTitle }}</p>
+          <h1 class="rz-brand-title">Sen Việt</h1>
+          <p class="rz-brand-sub">{{ roleBannerTitle }}</p>
         </div>
       </div>
 
-      <nav class="sidebar-nav" aria-label="Điều hướng chính" @click="onNavClick">
-        <!-- Menu dành riêng cho Quản trị viên (Admin) -->
+      <nav class="rz-nav" aria-label="Điều hướng chính" @click="onNavClick">
         <template v-if="auth.isAdmin">
-          <div class="nav-section-label">Quản trị Hệ thống</div>
-          <router-link to="/dashboard" class="nav-item"><AppIcon name="dashboard" /> Dashboard hệ thống</router-link>
-          <router-link to="/users" class="nav-item"><AppIcon name="users" /> Tài khoản &amp; Phân quyền</router-link>
-          <router-link to="/employees" class="nav-item"><AppIcon name="user" /> Quản lý nhân viên</router-link>
-          <router-link to="/config" class="nav-item"><AppIcon name="settings" /> Cấu hình AI &amp; Nhật ký</router-link>
-          <router-link to="/experiments" class="nav-item"><AppIcon name="flask" /> Quản lý thử nghiệm</router-link>
-          <router-link to="/profile" class="nav-item"><AppIcon name="user" /> Thông tin cá nhân</router-link>
+          <div class="rz-nav-group">Hệ thống</div>
+          <router-link to="/dashboard" class="rz-nav-link"><AppIcon name="dashboard" /> Tổng quan</router-link>
+          <router-link to="/users" class="rz-nav-link"><AppIcon name="users" /> Tài khoản &amp; Quyền</router-link>
+          <router-link to="/employees" class="rz-nav-link"><AppIcon name="user" /> Nhân viên</router-link>
+          <router-link to="/config" class="rz-nav-link"><AppIcon name="settings" /> Cấu hình AI</router-link>
+          <router-link to="/experiments" class="rz-nav-link"><AppIcon name="flask" /> Thử nghiệm</router-link>
+          <router-link to="/profile" class="rz-nav-link"><AppIcon name="user" /> Cá nhân</router-link>
         </template>
 
-        <!-- Menu dành riêng cho Quản lý nhà hàng (Manager) -->
         <template v-else>
-          <div class="nav-section-label">Quản lý Nhà hàng</div>
-          <router-link to="/dashboard" class="nav-item"><AppIcon name="dashboard" /> Dashboard &amp; Báo cáo</router-link>
-          <router-link to="/restaurants" class="nav-item"><AppIcon name="store" /> Nhà hàng &amp; Thực đơn</router-link>
-          <router-link to="/employees" class="nav-item"><AppIcon name="users" /> Quản lý nhân viên</router-link>
+          <div class="rz-nav-group">Vận hành</div>
+          <router-link to="/dashboard" class="rz-nav-link"><AppIcon name="dashboard" /> Tổng quan</router-link>
+          <router-link to="/restaurants" class="rz-nav-link"><AppIcon name="store" /> Nhà hàng &amp; Thực đơn</router-link>
+          <router-link to="/employees" class="rz-nav-link"><AppIcon name="users" /> Nhân viên</router-link>
 
-          <div class="nav-section-label">Đánh giá &amp; Phân tích AI</div>
-          <router-link to="/reviews" class="nav-item"><AppIcon name="message" /> Đánh giá &amp; Import CSV</router-link>
-          <router-link to="/corrections" class="nav-item"><AppIcon name="check" /> Kiểm duyệt &amp; Hiệu chỉnh AI</router-link>
-          <router-link to="/experiments" class="nav-item"><AppIcon name="flask" /> Thử nghiệm mô hình</router-link>
+          <div class="rz-nav-group">Chất lượng &amp; AI</div>
+          <router-link to="/reviews" class="rz-nav-link"><AppIcon name="message" /> Đánh giá &amp; CSV</router-link>
+          <router-link to="/corrections" class="rz-nav-link"><AppIcon name="check" /> Kiểm duyệt AI</router-link>
+          <router-link to="/experiments" class="rz-nav-link"><AppIcon name="flask" /> Thử nghiệm</router-link>
 
-          <div class="nav-section-label">Cá nhân</div>
-          <router-link to="/profile" class="nav-item"><AppIcon name="user" /> Thông tin cá nhân</router-link>
+          <div class="rz-nav-group">Tài khoản</div>
+          <router-link to="/profile" class="rz-nav-link"><AppIcon name="user" /> Cá nhân</router-link>
         </template>
 
-        <router-link to="/" class="nav-item nav-item-portal">
-          <AppIcon name="globe" /> Mở Cổng Khách hàng
+        <router-link to="/" class="rz-nav-link rz-nav-portal">
+          <AppIcon name="globe" /> Trang chủ khách
         </router-link>
       </nav>
 
-      <div class="sidebar-footer">
-        <div class="sidebar-user-box">
-          <div class="sidebar-avatar" aria-hidden="true">{{ getInitials(auth.user?.fullName) }}</div>
+      <div class="rz-sidebar-foot">
+        <div class="rz-user-card">
+          <div class="rz-avatar" aria-hidden="true">{{ getInitials(auth.user?.fullName) }}</div>
           <div style="min-width:0;">
-            <div style="font-weight:700;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              {{ auth.user?.fullName }}
-            </div>
-            <div style="color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              {{ auth.user?.roleName }} • {{ auth.user?.username }}
-            </div>
+            <div class="rz-user-name">{{ auth.user?.fullName }}</div>
+            <div class="rz-user-meta">{{ auth.user?.roleName }} • {{ auth.user?.username }}</div>
           </div>
         </div>
-        <button class="sidebar-logout-btn" style="display:flex;align-items:center;justify-content:center;gap:6px;" @click="onLogout">
+        <button class="rz-logout-btn" @click="onLogout">
           <AppIcon name="logout" :size="14" /> Đăng xuất
         </button>
       </div>
     </aside>
 
-    <div class="layout-main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button
-            class="mobile-menu-btn"
-            type="button"
-            aria-label="Mở menu điều hướng"
-            @click="mobileNavOpen = !mobileNavOpen"
-          >
+    <div class="rz-main-wrap">
+      <header class="rz-topbar">
+        <div class="rz-topbar-left">
+          <button class="rz-menu-btn" type="button" aria-label="Mở menu" @click="mobileNavOpen = !mobileNavOpen">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <line x1="3" y1="6" x2="21" y2="6" />
               <line x1="3" y1="12" x2="21" y2="12" />
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <div class="topbar-title-group">
-            <span class="topbar-breadcrumb">{{ roleBannerTitle }}</span>
-            <span class="topbar-sep">/</span>
-            <span class="topbar-page-title">{{ currentPageTitle }}</span>
+          <div class="rz-topbar-heading">
+            <span class="rz-topbar-kicker">Nhà hàng Sen Việt • {{ roleBannerTitle }}</span>
+            <span class="rz-topbar-title">{{ currentPageTitle }}</span>
           </div>
         </div>
 
-        <div class="topbar-right">
-          <span class="topbar-role-pill">
-            <span class="topbar-role-dot" aria-hidden="true"></span>
+        <div class="rz-topbar-right">
+          <span class="rz-role-chip">
+            <span class="rz-role-dot" aria-hidden="true"></span>
             {{ auth.user?.roleName || auth.user?.roleCode }}
           </span>
-          <router-link to="/" class="topbar-portal-link" title="Mở Cổng Khách hàng">
+          <router-link to="/" class="rz-portal-btn">
             <AppIcon name="globe" :size="15" />
-            <span>Trang chủ</span>
+            <span>Xem trang khách</span>
           </router-link>
         </div>
       </header>
 
-      <main class="main-content">
+      <main class="rz-content">
         <router-view v-slot="{ Component }">
           <Transition name="page-fade" mode="out-in">
             <component :is="Component" />
@@ -133,12 +121,10 @@ const showShell = computed(() =>
   !route.meta.standalone
 )
 
-const roleBannerTitle = computed(() => {
-  return auth.isAdmin ? 'Quản trị Hệ thống' : 'Quản lý Nhà hàng'
-})
+const roleBannerTitle = computed(() => (auth.isAdmin ? 'Quản trị hệ thống' : 'Quản lý nhà hàng'))
 
 const ROUTE_TITLES = {
-  dashboard: 'Dashboard & Báo cáo',
+  dashboard: 'Tổng quan & Báo cáo',
   restaurants: 'Nhà hàng & Thực đơn',
   employees: 'Quản lý nhân viên',
   reviews: 'Đánh giá & Import CSV',
@@ -156,9 +142,7 @@ watch(() => route.fullPath, () => {
 })
 
 function onNavClick(e) {
-  if (e.target.closest('a')) {
-    mobileNavOpen.value = false
-  }
+  if (e.target.closest('a')) mobileNavOpen.value = false
 }
 
 function getInitials(name) {

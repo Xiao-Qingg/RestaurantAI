@@ -40,63 +40,53 @@
       <button v-if="hasActiveFilters" class="btn btn-sm" @click="resetFilters">Đặt lại</button>
     </div>
 
-    <!-- 4 Reztro Icon-Badged Stat KPI Cards -->
+    <!-- 4 Exact Reztro KPI Cards (Solid #F06E28 icon box on LEFT) -->
     <div v-if="data" class="reztro-kpi-grid">
       <div class="reztro-kpi">
-        <div class="reztro-kpi-top">
-          <div>
-            <div class="reztro-kpi-label">Tổng đánh giá</div>
-            <div class="reztro-kpi-val">
-              <span>{{ data.kpi.totalReviews }}</span>
-              <span v-if="data.kpi.avgRating" class="reztro-kpi-chip reztro-chip-gold">{{ data.kpi.avgRating }} ★</span>
-            </div>
-          </div>
-          <div class="reztro-kpi-icon" style="background:#edf4f0;color:#2e614e;" aria-hidden="true">
-            <AppIcon name="message" :size="20" />
-          </div>
+        <div class="reztro-kpi-icon-left" style="background:#f06e28;color:#fff;" aria-hidden="true">
+          <AppIcon name="message" :size="21" />
         </div>
-        <div class="reztro-kpi-foot">
-          Phản hồi <b>{{ data.kpi.responseRatePct ?? 0 }}%</b> • {{ data.kpi.unrepliedCount ?? 0 }} chưa trả lời
+        <div class="reztro-kpi-body">
+          <div class="reztro-kpi-label">Tổng đánh giá</div>
+          <div class="reztro-kpi-val">
+            <span>{{ data.kpi.totalReviews }}</span>
+            <span v-if="data.kpi.avgRating" class="reztro-kpi-chip reztro-chip-peach">{{ data.kpi.avgRating }} ★</span>
+          </div>
+          <div class="reztro-kpi-sub">Phản hồi <b>{{ data.kpi.responseRatePct ?? 0 }}%</b> • {{ data.kpi.unrepliedCount ?? 0 }} chưa trả lời</div>
         </div>
       </div>
 
       <div class="reztro-kpi">
-        <div class="reztro-kpi-top">
-          <div>
-            <div class="reztro-kpi-label">Chờ kiểm duyệt</div>
-            <div class="reztro-kpi-val" style="color:#8f6322;">{{ data.kpi.pendingReviewCount }}</div>
-          </div>
-          <div class="reztro-kpi-icon" style="background:#faf3e4;color:#b08344;" aria-hidden="true">
-            <AppIcon name="check" :size="20" />
-          </div>
+        <div class="reztro-kpi-icon-left" style="background:#f06e28;color:#fff;" aria-hidden="true">
+          <AppIcon name="check" :size="21" />
         </div>
-        <div class="reztro-kpi-foot">{{ data.kpi.needsReanalysisCount }} đánh giá cần phân tích lại</div>
+        <div class="reztro-kpi-body">
+          <div class="reztro-kpi-label">Chờ kiểm duyệt</div>
+          <div class="reztro-kpi-val">{{ data.kpi.pendingReviewCount }}</div>
+          <div class="reztro-kpi-sub">{{ data.kpi.needsReanalysisCount }} cần phân tích lại</div>
+        </div>
       </div>
 
       <div class="reztro-kpi">
-        <div class="reztro-kpi-top">
-          <div>
-            <div class="reztro-kpi-label">Tỷ lệ tích cực</div>
-            <div class="reztro-kpi-val" style="color:#2e614e;">{{ data.aspectLevelSentiment.positivePct }}%</div>
-          </div>
-          <div class="reztro-kpi-icon" style="background:#e9f4ee;color:#2e614e;" aria-hidden="true">
-            <AppIcon name="dashboard" :size="20" />
-          </div>
+        <div class="reztro-kpi-icon-left" style="background:#f06e28;color:#fff;" aria-hidden="true">
+          <AppIcon name="dashboard" :size="21" />
         </div>
-        <div class="reztro-kpi-foot">{{ data.aspectLevelSentiment.positive }} / {{ data.aspectLevelSentiment.totalPairs }} cặp nhãn</div>
+        <div class="reztro-kpi-body">
+          <div class="reztro-kpi-label">Tỷ lệ tích cực</div>
+          <div class="reztro-kpi-val">{{ data.aspectLevelSentiment.positivePct }}%</div>
+          <div class="reztro-kpi-sub">{{ data.aspectLevelSentiment.positive }} / {{ data.aspectLevelSentiment.totalPairs }} cặp nhãn</div>
+        </div>
       </div>
 
       <div class="reztro-kpi">
-        <div class="reztro-kpi-top">
-          <div>
-            <div class="reztro-kpi-label">Tỷ lệ tiêu cực</div>
-            <div class="reztro-kpi-val" style="color:#a6463b;">{{ data.aspectLevelSentiment.negativePct }}%</div>
-          </div>
-          <div class="reztro-kpi-icon" style="background:#faf0ee;color:#b85a4e;" aria-hidden="true">
-            <AppIcon name="flask" :size="20" />
-          </div>
+        <div class="reztro-kpi-icon-left" style="background:#1e1e1e;color:#fff;" aria-hidden="true">
+          <AppIcon name="flask" :size="21" />
         </div>
-        <div class="reztro-kpi-foot">{{ data.aspectLevelSentiment.negative }} tiêu cực • {{ data.aspectLevelSentiment.neutral }} trung tính</div>
+        <div class="reztro-kpi-body">
+          <div class="reztro-kpi-label">Tỷ lệ tiêu cực</div>
+          <div class="reztro-kpi-val">{{ data.aspectLevelSentiment.negativePct }}%</div>
+          <div class="reztro-kpi-sub">{{ data.aspectLevelSentiment.negative }} tiêu cực • {{ data.aspectLevelSentiment.neutral }} trung tính</div>
+        </div>
       </div>
     </div>
 
@@ -128,15 +118,15 @@
         </div>
         <div class="reztro-donut-stats">
           <div class="reztro-stat-row">
-            <span class="reztro-stat-label"><i style="background:#3b7a62;"></i> Tích cực</span>
+            <span class="reztro-stat-label"><i style="background:#f06e28;"></i> Tích cực</span>
             <b>{{ data.reviewLevelSentiment.positive }} đánh giá</b>
           </div>
           <div class="reztro-stat-row">
-            <span class="reztro-stat-label"><i style="background:#c09352;"></i> Trung tính</span>
+            <span class="reztro-stat-label"><i style="background:#ffb580;"></i> Trung tính</span>
             <b>{{ data.reviewLevelSentiment.neutral }} đánh giá</b>
           </div>
           <div class="reztro-stat-row">
-            <span class="reztro-stat-label"><i style="background:#b85a4e;"></i> Tiêu cực</span>
+            <span class="reztro-stat-label"><i style="background:#1e1e1e;"></i> Tiêu cực</span>
             <b>{{ data.reviewLevelSentiment.negative }} đánh giá</b>
           </div>
         </div>
@@ -218,7 +208,7 @@ import api from '../services/api'
 import EChartBox from '../components/EChartBox.vue'
 import AppIcon from '../components/AppIcon.vue'
 
-const CHART_COLORS = ['#3b7a62', '#c09352', '#b85a4e']
+const CHART_COLORS = ['#f06e28', '#ffb580', '#1e1e1e']
 
 const data = ref(null)
 const quickRange = ref('all')
@@ -445,8 +435,8 @@ onMounted(loadData)
 }
 
 .range-pill.active {
-  background: #edf4f0;
-  color: #2e614e;
+  background: #f06e28;
+  color: #ffffff;
 }
 
 .dash-kpi-grid {
@@ -599,20 +589,20 @@ onMounted(loadData)
   flex: 1;
   height: 6px;
   border-radius: 999px;
-  background: #f9efed;
+  background: #fff0e8;
   overflow: hidden;
 }
 
 .neg-fill {
   height: 100%;
   border-radius: 999px;
-  background: #b85a4e;
+  background: #1e1e1e;
 }
 
 .neg-pct {
   font-size: 12.5px;
   font-weight: 700;
-  color: #a6463b;
+  color: #1e1e1e;
   min-width: 42px;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -646,10 +636,38 @@ onMounted(loadData)
   border-radius: 16px;
   padding: 18px 20px;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 15px;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.reztro-kpi-icon-left {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(240, 110, 40, 0.22);
+}
+
+.reztro-kpi-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.reztro-kpi-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.reztro-chip-peach {
+  background: #fff0e8;
+  color: #f06e28;
+  border: 1px solid #ffd6be;
 }
 
 .reztro-kpi:hover {

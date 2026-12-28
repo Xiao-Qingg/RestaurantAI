@@ -96,7 +96,7 @@
 
         <div v-if="modalError" class="alert alert-error" style="margin-top:10px;margin-bottom:0;">{{ modalError }}</div>
 
-        <p style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid var(--border);margin:10px 0 14px;">
+        <p style="background:var(--bg-elevated);padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--line);margin:10px 0 14px;color:var(--ink-900);">
           <strong>{{ active.restaurantName }}:</strong> {{ active.reviewText }}
         </p>
 
