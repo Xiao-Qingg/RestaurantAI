@@ -546,7 +546,8 @@
               class="select"
               @change="publicPage = 1; loadPublicReviews()"
             >
-              <option value="newest">Mới nhất</option>
+              <option value="newest">Mới nhất trước</option>
+              <option value="oldest">Cũ nhất trước</option>
               <option value="highest">Sao cao nhất</option>
               <option value="lowest">Sao thấp nhất</option>
             </select>
@@ -767,7 +768,9 @@ function formatDate(val) {
   if (!val) return ''
   const d = new Date(val)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleDateString('vi-VN')
+  const datePart = d.toLocaleDateString('vi-VN')
+  const timePart = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false })
+  return `${datePart} • ${timePart}`
 }
 
 function formatPrice(p) {

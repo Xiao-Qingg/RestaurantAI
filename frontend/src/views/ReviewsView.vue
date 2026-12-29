@@ -2,12 +2,20 @@
   <div>
     <div class="page-header">
       <div>
-        <h2>Quản lý Đánh giá &amp; Phân tích AI</h2>
-        <p class="page-subtitle">Thêm mới, import CSV chống trùng, theo dõi trạng thái phân tích và chọn kết quả chính thức</p>
+        <h2>{{ isAiMode ? 'Phân tích AI (ABSA)' : 'Quản lý Đánh giá' }}</h2>
+        <p class="page-subtitle">
+          {{ isAiMode
+            ? 'Chạy mô hình Baseline / LLM đơn lẻ hoặc hàng loạt, tách câu và chọn kết quả chính thức'
+            : 'Thêm mới, import CSV chống trùng, chỉnh sửa, ẩn/khôi phục và phản hồi đánh giá của khách hàng' }}
+        </p>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn" @click="showImport = true">📥 Import CSV</button>
+      <div v-if="!isAiMode" style="display:flex;gap:8px;">
+        <button class="btn" @click="showImport = true">Import CSV</button>
         <button class="btn btn-primary" @click="openCreate">+ Thêm đánh giá</button>
+      </div>
+      <div v-else style="display:flex;gap:8px;">
+        <router-link to="/reviews" class="btn">← Quản lý Đánh giá</router-link>
+        <router-link to="/corrections" class="btn btn-primary">Kiểm duyệt nhãn →</router-link>
       </div>
     </div>
 
@@ -17,12 +25,12 @@
     <div class="card">
       <div class="toolbar">
         <input v-model="filters.search" class="input" placeholder="Tìm theo nội dung..." style="min-width:200px;" @keyup.enter="applyFilters" />
-        <select v-model="filters.dataOrigin" class="select" @change="applyFilters">
+        <select v-if="!isAiMode" v-model="filters.dataOrigin" class="select" @change="applyFilters">
           <option value="">Tất cả loại dữ liệu</option>
           <option value="Operational">Operational (Vận hành)</option>
           <option value="ResearchDataset">ResearchDataset (Nghiên cứu)</option>
         </select>
-        <select v-model="filters.analysisStatus" class="select" @change="applyFilters">
+        <select v-if="isAiMode" v-model="filters.analysisStatus" class="select" @change="applyFilters">
           <option value="">Trạng thái phân tích</option>
           <option value="NotAnalyzed">Chưa phân tích</option>
           <option value="Analyzed">Đã phân tích</option>
@@ -30,17 +38,17 @@
           <option value="NeedsReanalysis">Cần phân tích lại (đã sửa)</option>
           <option value="Failed">Lỗi phân tích</option>
         </select>
-        <select v-model="filters.aspectCode" class="select" @change="applyFilters">
+        <select v-if="isAiMode" v-model="filters.aspectCode" class="select" @change="applyFilters">
           <option value="">Lọc theo khía cạnh</option>
           <option v-for="a in aspects" :key="a.aspectID" :value="a.aspectCode">{{ a.aspectName }}</option>
         </select>
-        <select v-model="filters.sentiment" class="select" @change="applyFilters">
+        <select v-if="isAiMode" v-model="filters.sentiment" class="select" @change="applyFilters">
           <option value="">Lọc theo cảm xúc</option>
           <option value="Positive">Positive</option>
           <option value="Neutral">Neutral</option>
           <option value="Negative">Negative</option>
         </select>
-        <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;">
+        <label v-if="!isAiMode" style="display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;">
           <input type="checkbox" v-model="filters.onlyUnreplied" @change="applyFilters" /> Chưa phản hồi
         </label>
         <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;">
@@ -49,7 +57,7 @@
         <button class="btn" @click="applyFilters">Lọc</button>
       </div>
 
-      <div class="toolbar" style="padding-top:8px;border-top:1px solid var(--border);">
+      <div v-if="isAiMode" class="toolbar" style="padding-top:8px;border-top:1px solid var(--border);">
         <span style="font-weight:600;">Đã chọn: {{ selectedIds.length }} đánh giá</span>
         <select v-model="batchMethod" class="select">
           <option value="Baseline">Phương pháp: Baseline (TF-IDF + LR)</option>
@@ -64,19 +72,20 @@
         <table class="reviews-table">
           <thead>
             <tr>
-              <th style="width:32px;"><input type="checkbox" :checked="allSelected" @change="toggleAll" /></th>
-              <th style="width:94px;">Nguồn</th>
+              <th v-if="isAiMode" style="width:32px;"><input type="checkbox" :checked="allSelected" @change="toggleAll" /></th>
+              <th v-if="!isAiMode" style="width:110px;">Nguồn</th>
               <th>Nội dung đánh giá</th>
-              <th style="width:88px;">Ngày</th>
-              <th style="width:122px;">Trạng thái</th>
-              <th style="width:190px;">Nhãn hiệu lực</th>
-              <th style="text-align:right;width:118px;">Thao tác</th>
+              <th style="width:110px;">Ngày</th>
+              <th v-if="!isAiMode" style="width:130px;">Phản hồi / Trạng thái</th>
+              <th v-if="isAiMode" style="width:135px;">Trạng thái AI</th>
+              <th v-if="isAiMode" style="width:220px;">Nhãn hiệu lực</th>
+              <th style="text-align:right;width:128px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="r in reviews" :key="r.reviewID">
-              <td><input type="checkbox" :value="r.reviewID" v-model="selectedIds" /></td>
-              <td>
+              <td v-if="isAiMode"><input type="checkbox" :value="r.reviewID" v-model="selectedIds" /></td>
+              <td v-if="!isAiMode">
                 <span class="badge badge-info">{{ formatDataOrigin(r.dataOrigin) }}</span>
                 <div><small style="color:var(--muted);">{{ r.source }}</small></div>
               </td>
@@ -86,16 +95,22 @@
                   {{ r.reviewText }}
                 </div>
                 <small v-if="r.contentVersion > 1" style="color:var(--warning);margin-right:8px;">Đã sửa nội dung (v{{ r.contentVersion }})</small>
-                <small v-if="r.replyCount > 0" style="color:var(--success);font-weight:600;">Đã phản hồi ({{ r.replyCount }})</small>
+                <small v-if="r.replyCount > 0 && isAiMode" style="color:var(--success);font-weight:600;">Đã phản hồi ({{ r.replyCount }})</small>
               </td>
               <td style="white-space:nowrap;font-size:12.5px;">{{ formatDate(r.reviewDate) }}</td>
-              <td>
+              <td v-if="!isAiMode">
+                <div>
+                  <span v-if="r.replyCount > 0" class="badge badge-pos">Đã phản hồi ({{ r.replyCount }})</span>
+                  <span v-else class="badge badge-warn">Chưa phản hồi</span>
+                </div>
+                <div v-if="r.recordStatus === 'Hidden'" style="margin-top:4px;"><span class="badge badge-neg">Đã ẩn</span></div>
+              </td>
+              <td v-if="isAiMode">
                 <div><span class="badge" :class="analysisBadge(r.analysisStatus)">{{ formatAnalysisStatus(r.analysisStatus) }}</span></div>
                 <div style="margin-top:4px;"><span class="badge badge-neu">{{ formatReviewStatus(r.reviewStatus) }}</span></div>
-                <div v-if="r.recordStatus === 'Hidden'" style="margin-top:4px;"><span class="badge badge-neg">Đã ẩn</span></div>
                 <small v-if="r.officialMethod" style="color:var(--muted);">Chính thức: {{ r.officialMethod }}</small>
               </td>
-              <td>
+              <td v-if="isAiMode">
                 <div v-if="!r.effectiveLabels.length" style="color:var(--muted);font-size:12.5px;">—</div>
                 <div v-else style="display:flex;flex-wrap:wrap;gap:4px;">
                   <span v-for="lbl in r.effectiveLabels" :key="lbl.effectiveLabelID" class="badge" :class="sentBadge(lbl.sentimentCode)" style="white-space:normal;line-height:1.25;">
@@ -105,13 +120,16 @@
               </td>
               <td style="text-align:right;">
                 <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
-                  <button class="btn btn-sm btn-primary" style="width:100%;max-width:110px;" @click="openDetail(r.reviewID)">Chi tiết / AI</button>
-                  <div style="display:flex;gap:4px;">
-                    <button class="btn btn-sm" @click="openEdit(r)">Sửa</button>
-                    <button class="btn btn-sm" @click="toggleHide(r)">
-                      {{ r.recordStatus === 'Hidden' ? 'Khôi phục' : 'Ẩn' }}
-                    </button>
-                  </div>
+                  <button v-if="isAiMode" class="btn btn-sm btn-primary" style="width:100%;max-width:116px;" @click="openDetail(r.reviewID)">Phân tích AI</button>
+                  <template v-else>
+                    <button class="btn btn-sm btn-primary" style="width:100%;max-width:116px;" @click="openDetail(r.reviewID)">Xem / Phản hồi</button>
+                    <div style="display:flex;gap:4px;">
+                      <button class="btn btn-sm" @click="openEdit(r)">Sửa</button>
+                      <button class="btn btn-sm" @click="toggleHide(r)">
+                        {{ r.recordStatus === 'Hidden' ? 'Khôi phục' : 'Ẩn' }}
+                      </button>
+                    </div>
+                  </template>
                 </div>
               </td>
             </tr>
@@ -250,7 +268,7 @@
     <div v-if="detail" class="modal-backdrop" @click.self="detail = null">
       <div class="modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <h3 style="margin:0;">Chi tiết đánh giá #{{ detail.reviewID }}</h3>
+          <h3 style="margin:0;">{{ isAiMode ? `Phân tích AI — Đánh giá #${detail.reviewID}` : `Chi tiết & Phản hồi — Đánh giá #${detail.reviewID}` }}</h3>
           <button class="btn btn-sm" @click="detail = null">Đóng</button>
         </div>
         <p style="margin:8px 0;font-size:14.5px;background:var(--bg-elevated);padding:14px 16px;border-radius:var(--r-md);border:1px solid var(--line);color:var(--ink-900);">
@@ -258,21 +276,24 @@
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
           <span class="badge badge-info">{{ detail.restaurantName }}</span>
-          <span class="badge" :class="analysisBadge(detail.analysisStatus)">{{ formatAnalysisStatus(detail.analysisStatus) }}</span>
-          <span class="badge badge-neu">{{ formatReviewStatus(detail.reviewStatus) }}</span>
-          <span style="margin-left:auto;display:flex;gap:6px;">
+          <span v-if="isAiMode" class="badge" :class="analysisBadge(detail.analysisStatus)">{{ formatAnalysisStatus(detail.analysisStatus) }}</span>
+          <span v-if="isAiMode" class="badge badge-neu">{{ formatReviewStatus(detail.reviewStatus) }}</span>
+          <span v-if="isAiMode" style="margin-left:auto;display:flex;gap:6px;">
             <button class="btn btn-sm btn-primary" :disabled="analyzing" @click="analyzeSingle('Baseline')">Chạy Baseline</button>
             <button class="btn btn-sm btn-primary" :disabled="analyzing" @click="analyzeSingle('LLM')">Chạy LLM</button>
             <button class="btn btn-sm btn-success" :disabled="analyzing" @click="analyzeSingle('Both')">Chạy cả 2 (So sánh)</button>
           </span>
+          <router-link v-else to="/ai-analysis" class="btn btn-sm" style="margin-left:auto;" @click="detail = null">
+            Mở trong Phân tích AI →
+          </router-link>
         </div>
 
-        <div v-if="!detail.analyses.length" class="alert alert-info">Chưa có lần phân tích AI nào cho đánh giá này.</div>
+        <div v-if="isAiMode && !detail.analyses.length" class="alert alert-info">Chưa có lần phân tích AI nào cho đánh giá này.</div>
 
-        <!-- Khung Phản hồi chính thức từ nhà hàng (Manager / Admin) -->
-        <div class="card" style="padding:12px 14px;margin-bottom:12px;background:#f0fdf4;border-color:#bbf7d0;">
-          <h4 class="card-title" style="margin:0 0 8px;">💬 Phản hồi từ nhà hàng tới khách hàng</h4>
-          <div v-for="rp in detail.replies || []" :key="rp.replyID" style="padding:8px 10px;background:#fff;border:1px solid #bbf7d0;border-radius:6px;margin-bottom:8px;font-size:13px;">
+        <!-- Khung Phản hồi chính thức từ nhà hàng (chế độ Quản lý Đánh giá) -->
+        <div v-if="!isAiMode" class="card" style="padding:14px 16px;margin-bottom:12px;background:var(--success-soft);border-color:var(--success-border);">
+          <h4 class="card-title" style="margin:0 0 8px;">Phản hồi từ nhà hàng tới khách hàng</h4>
+          <div v-for="rp in detail.replies || []" :key="rp.replyID" style="padding:8px 10px;background:#fff;border:1px solid var(--success-border);border-radius:8px;margin-bottom:8px;font-size:13px;">
             <div style="display:flex;justify-content:space-between;">
               <strong>{{ rp.repliedByName }}</strong>
               <small style="color:var(--muted);">{{ new Date(rp.createdAt).toLocaleString('vi-VN') }}</small>
@@ -285,6 +306,7 @@
           </div>
         </div>
 
+        <template v-if="isAiMode">
         <div v-for="a in detail.analyses" :key="a.analysisID" class="card" style="padding:12px 14px;margin-bottom:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
             <div>
@@ -325,6 +347,7 @@
             </span>
           </div>
         </div>
+        </template>
       </div>
     </div>
   </div>
@@ -337,6 +360,7 @@ import api from '../services/api'
 import PaginationBar from '../components/PaginationBar.vue'
 
 const route = useRoute()
+const isAiMode = computed(() => route.meta.mode === 'ai')
 const restaurants = ref([])
 const aspects = ref([])
 const reviews = ref([])

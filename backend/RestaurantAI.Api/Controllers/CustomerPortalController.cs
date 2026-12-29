@@ -154,6 +154,7 @@ public class CustomerPortalController : ControllerBase
 
         query = sort?.ToLowerInvariant() switch
         {
+            "oldest" => query.OrderBy(r => r.ReviewDate).ThenBy(r => r.ReviewID),
             "lowest" => query.OrderBy(r => r.Rating ?? 6).ThenByDescending(r => r.ReviewDate),
             "highest" => query.OrderByDescending(r => r.Rating ?? 0).ThenByDescending(r => r.ReviewDate),
             _ => query.OrderByDescending(r => r.ReviewDate).ThenByDescending(r => r.ReviewID)

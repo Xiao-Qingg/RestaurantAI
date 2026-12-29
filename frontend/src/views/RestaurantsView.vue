@@ -178,10 +178,40 @@
         <div class="grid-2">
           <div class="form-group"><label>Giá bán (VNĐ)</label><input v-model.number="dishForm.price" type="number" step="5000" class="input" style="width:100%;" /></div>
           <div class="form-group">
-            <label>Hình ảnh minh họa</label>
+            <label>Chọn ảnh có sẵn</label>
             <select v-model="dishForm.imageUrl" class="select" style="width:100%;">
+              <option v-if="dishForm.imageUrl && !imageOptions.some(x => x.url === dishForm.imageUrl)" :value="dishForm.imageUrl">
+                Ảnh đã tải lên / tùy chỉnh
+              </option>
               <option v-for="img in imageOptions" :key="img.url" :value="img.url">{{ img.label }}</option>
             </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Hoặc tải ảnh món ăn từ máy (JPG, PNG, WEBP — tối đa 5MB)</label>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:var(--r-sm);background:var(--bg-elevated);">
+            <img
+              v-if="dishForm.imageUrl"
+              :src="withImgVersion(dishForm.imageUrl)"
+              alt="Xem trước ảnh món ăn"
+              style="width:72px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);"
+            />
+            <div style="flex:1;min-width:180px;">
+              <input
+                ref="dishImageInput"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                style="display:none;"
+                @change="onUploadDishImage"
+              />
+              <button type="button" class="btn btn-sm" :disabled="uploadingImage" @click="dishImageInput?.click()">
+                {{ uploadingImage ? 'Đang tải ảnh lên...' : 'Tải ảnh từ máy tính' }}
+              </button>
+              <div v-if="uploadError" style="color:var(--danger);font-size:12px;margin-top:4px;">{{ uploadError }}</div>
+              <div v-else-if="dishForm.imageUrl" style="color:var(--muted);font-size:11.5px;margin-top:4px;overflow-wrap:anywhere;">
+                {{ dishForm.imageUrl }}
+              </div>
+            </div>
           </div>
         </div>
         <div class="form-group"><label>Mô tả món ăn</label><textarea v-model="dishForm.description" class="textarea"></textarea></div>
@@ -247,6 +277,9 @@ const imageOptions = [
 const form = reactive({ code: '', name: '', category: '', openingHours: '', description: '' })
 const showDishModal = ref(false)
 const editingDishId = ref(null)
+const dishImageInput = ref(null)
+const uploadingImage = ref(false)
+const uploadError = ref('')
 const dishForm = reactive({
   code: '',
   name: '',
@@ -306,6 +339,31 @@ async function loadAll() {
   })
 }
 
+async function onUploadDishImage(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  uploadError.value = ''
+  if (file.size > 5 * 1024 * 1024) {
+    uploadError.value = 'Dung lượng ảnh tối đa là 5 MB.'
+    event.target.value = ''
+    return
+  }
+  const fd = new FormData()
+  fd.append('file', file)
+  uploadingImage.value = true
+  try {
+    const { data } = await api.post('/menu/upload-image', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    dishForm.imageUrl = data.imageUrl
+  } catch (err) {
+    uploadError.value = err.response?.data?.message || 'Không thể tải ảnh lên.'
+  } finally {
+    uploadingImage.value = false
+    event.target.value = ''
+  }
+}
+
 async function saveProfile() {
   notice.value = ''
   errorMsg.value = ''
@@ -320,6 +378,7 @@ async function saveProfile() {
 
 function openCreateDish() {
   editingDishId.value = null
+  uploadError.value = ''
   Object.assign(dishForm, {
     code: `MN-${menuItems.value.length + 1}`,
     name: '',
@@ -336,6 +395,7 @@ function openCreateDish() {
 
 function openEditDish(m) {
   editingDishId.value = m.menuItemID
+  uploadError.value = ''
   Object.assign(dishForm, {
     code: m.code,
     name: m.name,

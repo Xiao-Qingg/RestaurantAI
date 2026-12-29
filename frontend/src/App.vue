@@ -17,7 +17,9 @@
         <template v-if="auth.isAdmin">
           <div class="rz-nav-group">Hệ thống</div>
           <router-link to="/dashboard" class="rz-nav-link"><AppIcon name="dashboard" /> Tổng quan</router-link>
-          <router-link to="/reviews" class="rz-nav-link"><AppIcon name="message" /> Đánh giá &amp; Phản hồi</router-link>
+          <router-link to="/restaurants" class="rz-nav-link"><AppIcon name="store" /> Nhà hàng &amp; Thực đơn</router-link>
+          <router-link to="/reviews" class="rz-nav-link"><AppIcon name="message" /> Quản lý Đánh giá</router-link>
+          <router-link to="/ai-analysis" class="rz-nav-link"><AppIcon name="flask" /> Phân tích AI</router-link>
           <router-link to="/users" class="rz-nav-link"><AppIcon name="users" /> Tài khoản &amp; Quyền</router-link>
           <router-link to="/employees" class="rz-nav-link"><AppIcon name="user" /> Nhân viên</router-link>
           <router-link to="/config" class="rz-nav-link"><AppIcon name="settings" /> Cấu hình AI</router-link>
@@ -30,9 +32,10 @@
           <router-link to="/dashboard" class="rz-nav-link"><AppIcon name="dashboard" /> Tổng quan</router-link>
           <router-link to="/restaurants" class="rz-nav-link"><AppIcon name="store" /> Nhà hàng &amp; Thực đơn</router-link>
           <router-link to="/employees" class="rz-nav-link"><AppIcon name="users" /> Nhân viên</router-link>
+          <router-link to="/reviews" class="rz-nav-link"><AppIcon name="message" /> Quản lý Đánh giá</router-link>
 
           <div class="rz-nav-group">Chất lượng &amp; AI</div>
-          <router-link to="/reviews" class="rz-nav-link"><AppIcon name="message" /> Đánh giá &amp; CSV</router-link>
+          <router-link to="/ai-analysis" class="rz-nav-link"><AppIcon name="flask" /> Phân tích AI</router-link>
           <router-link to="/corrections" class="rz-nav-link"><AppIcon name="check" /> Kiểm duyệt AI</router-link>
           <router-link to="/experiments" class="rz-nav-link"><AppIcon name="flask" /> Thử nghiệm</router-link>
 
@@ -90,7 +93,7 @@
       <main class="rz-content">
         <router-view v-slot="{ Component }">
           <Transition name="page-fade" mode="out-in">
-            <component :is="Component" />
+            <component :is="Component" :key="route.name" />
           </Transition>
         </router-view>
       </main>
@@ -128,7 +131,8 @@ const ROUTE_TITLES = {
   dashboard: 'Tổng quan & Báo cáo',
   restaurants: 'Nhà hàng & Thực đơn',
   employees: 'Quản lý nhân viên',
-  reviews: 'Đánh giá & Import CSV',
+  reviews: 'Quản lý Đánh giá',
+  'ai-analysis': 'Phân tích AI (ABSA)',
   corrections: 'Kiểm duyệt & Hiệu chỉnh AI',
   experiments: 'Thử nghiệm mô hình',
   users: 'Tài khoản & Phân quyền',

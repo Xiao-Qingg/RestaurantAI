@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,12 +13,24 @@ public class MenuController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly CurrentUserService _current;
+    private readonly IWebHostEnvironment _env;
+    private static readonly Regex SafeImageFileRegex = new(@"^dish-[a-f0-9]{32}\.(jpg|jpeg|png|webp)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Dictionary<string, string> ImageContentTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".jpg"] = "image/jpeg",
+        [".jpeg"] = "image/jpeg",
+        [".png"] = "image/png",
+        [".webp"] = "image/webp"
+    };
 
-    public MenuController(AppDbContext db, CurrentUserService current)
+    public MenuController(AppDbContext db, CurrentUserService current, IWebHostEnvironment env)
     {
         _db = db;
         _current = current;
+        _env = env;
     }
+
+    private string MenuUploadsDir => Path.Combine(_env.ContentRootPath, "uploads", "menu");
 
     public record SaveMenuItemRequest(
         string Code,
@@ -187,6 +200,55 @@ public class MenuController : ControllerBase
 
         await _current.LogActivityAsync(_current.GetUserId(User), "TOGGLE_MENU_ITEM", "MenuItem", id.ToString(), $"{item.Name} -> Available={req.IsAvailable}");
         return Ok(new { message = req.IsAvailable ? "Đã mở bán lại món ăn." : "Đã đánh dấu tạm hết món." });
+    }
+
+    [HttpPost("api/menu/upload-image")]
+    [Authorize]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<IActionResult> UploadImage(IFormFile? file)
+    {
+        if (!_current.HasPermission(User, "restaurants.manage") && !_current.HasPermission(User, "reviews.manage"))
+            return Forbid();
+
+        if (file == null || file.Length == 0)
+            return BadRequest(new { message = "Vui lòng chọn file ảnh để tải lên." });
+
+        const long maxBytes = 5 * 1024 * 1024;
+        if (file.Length > maxBytes)
+            return BadRequest(new { message = "Dung lượng ảnh tối đa là 5 MB." });
+
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!ImageContentTypes.ContainsKey(ext))
+            return BadRequest(new { message = "Chỉ hỗ trợ định dạng ảnh JPG, JPEG, PNG hoặc WEBP." });
+
+        Directory.CreateDirectory(MenuUploadsDir);
+        var safeName = $"dish-{Guid.NewGuid():N}{ext}";
+        var fullPath = Path.Combine(MenuUploadsDir, safeName);
+
+        await using (var stream = new FileStream(fullPath, FileMode.CreateNew))
+        {
+            await file.CopyToAsync(stream);
+        }
+
+        await _current.LogActivityAsync(_current.GetUserId(User), "UPLOAD_MENU_IMAGE", "MenuItem", safeName, $"Tải ảnh món ăn ({file.Length} bytes)");
+        return Ok(new { imageUrl = $"/api/menu/images/{safeName}", fileName = safeName, message = "Đã tải ảnh món ăn lên thành công." });
+    }
+
+    [HttpGet("api/menu/images/{fileName}")]
+    [AllowAnonymous]
+    public IActionResult GetUploadedImage(string fileName)
+    {
+        var clean = Path.GetFileName(fileName);
+        if (string.IsNullOrEmpty(clean) || !SafeImageFileRegex.IsMatch(clean))
+            return NotFound();
+
+        var fullPath = Path.Combine(MenuUploadsDir, clean);
+        if (!System.IO.File.Exists(fullPath))
+            return NotFound();
+
+        var ext = Path.GetExtension(clean);
+        var contentType = ImageContentTypes.GetValueOrDefault(ext, "application/octet-stream");
+        return PhysicalFile(fullPath, contentType);
     }
 
     [HttpDelete("api/menu/{id:int}")]
