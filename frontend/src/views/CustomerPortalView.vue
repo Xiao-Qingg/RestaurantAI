@@ -17,8 +17,8 @@
           <button
             type="button"
             class="portal-nav-btn"
-            :class="{ active: section === 'home' && !activeMenuJump }"
-            :aria-current="section === 'home' && !activeMenuJump ? 'page' : undefined"
+            :class="{ active: section === 'home' }"
+            :aria-current="section === 'home' ? 'page' : undefined"
             @click="goSection('home')"
           >
             Trang chủ
@@ -26,8 +26,9 @@
           <button
             type="button"
             class="portal-nav-btn"
-            :class="{ active: activeMenuJump }"
-            @click="jumpToMenu"
+            :class="{ active: section === 'menu' }"
+            :aria-current="section === 'menu' ? 'page' : undefined"
+            @click="goSection('menu')"
           >
             Thực đơn
           </button>
@@ -168,13 +169,16 @@
             </div>
           </div>
 
-          <!-- 3 Món Bestseller gợi ý nổi bật -->
-          <section v-if="bestsellerDishes.length" class="bestseller-section" aria-label="3 món bán chạy gợi ý">
-            <div class="bestseller-header">
+          <!-- Món Bestseller gợi ý nổi bật -->
+          <section v-if="bestsellerDishes.length" class="bestseller-section" aria-label="Món Bestseller nên thử">
+            <div class="bestseller-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
               <div>
                 <h2 class="section-title">Món Bestseller nên thử</h2>
                 <p class="section-sub">Lựa chọn được thực khách gọi nhiều và yêu thích nhất tại Sen Việt.</p>
               </div>
+              <button type="button" class="btn-portal-outline btn-compact" @click="goSection('menu')">
+                Xem toàn bộ thực đơn ({{ allDishes.length }}) →
+              </button>
             </div>
             <div class="bestseller-grid">
               <article v-for="(dish, idx) in bestsellerDishes" :key="'bs-' + dish.menuItemID" class="bestseller-card">
@@ -206,123 +210,6 @@
                 </div>
               </article>
             </div>
-          </section>
-
-          <!-- Thực đơn (đặt gần đầu trang để thực khách xem món nhanh) -->
-          <section id="menu-section" class="menu-section">
-            <div class="menu-header">
-              <div>
-                <h2 class="section-title">Món ngon tại bàn ({{ filteredDishes.length }})</h2>
-                <p class="section-sub">Chọn món bạn đã thưởng thức để chia sẻ cảm nhận cùng nhà hàng.</p>
-              </div>
-              <div class="menu-search-wrap">
-                <label for="dish-search-input" class="sr-only">Tìm món ăn</label>
-                <input
-                  id="dish-search-input"
-                  v-model="dishSearchInput"
-                  type="search"
-                  class="portal-search-input"
-                  placeholder="Tìm món ăn..."
-                  @input="onDishSearchInput"
-                />
-                <button
-                  v-if="hasMenuFilter"
-                  type="button"
-                  class="portal-link-reset"
-                  @click="resetMenuFilters"
-                >
-                  Xóa lọc
-                </button>
-              </div>
-            </div>
-
-            <div class="menu-cat-bar" role="tablist" aria-label="Danh mục món ăn">
-              <button
-                type="button"
-                role="tab"
-                :aria-selected="selectedCategory === ''"
-                class="menu-cat-pill"
-                :class="{ active: selectedCategory === '' }"
-                @click="selectCategory('')"
-              >
-                Tất cả ({{ allDishes.length }})
-              </button>
-              <button
-                v-for="cat in menuCategories"
-                :key="cat.name"
-                type="button"
-                role="tab"
-                :aria-selected="selectedCategory === cat.name"
-                class="menu-cat-pill"
-                :class="{ active: selectedCategory === cat.name }"
-                @click="selectCategory(cat.name)"
-              >
-                {{ cat.name }} ({{ cat.count }})
-              </button>
-            </div>
-
-            <!-- Empty menu state -->
-            <div v-if="!filteredDishes.length" class="portal-empty-card">
-              <p>Không tìm thấy món ăn phù hợp với điều kiện tìm kiếm hiện tại.</p>
-              <button type="button" class="btn-portal-outline" @click="resetMenuFilters">Xem tất cả món</button>
-            </div>
-
-            <div v-else class="dish-grid">
-              <article v-for="dish in pagedDishes" :key="dish.menuItemID" class="dish-card">
-                <div class="dish-img-wrap">
-                  <img
-                    v-if="dish.imageUrl && !failedDishIds[dish.menuItemID]"
-                    :src="withImgVersion(dish.imageUrl)"
-                    :alt="dish.name"
-                    class="dish-img"
-                    loading="lazy"
-                    @error="markDishImageFailed(dish.menuItemID)"
-                  />
-                  <div v-else class="dish-img-placeholder" aria-label="Chưa có ảnh minh họa">
-                    <LotusLogo :size="30" />
-                    <span>{{ dish.category }}</span>
-                  </div>
-                </div>
-                <div class="dish-body">
-                  <div class="dish-meta-row">
-                    <span class="dish-cat">{{ dish.category }}</span>
-                    <span v-if="dish.isSignature" class="dish-sig">Món đặc sắc</span>
-                  </div>
-                  <div class="dish-title-row">
-                    <h3 class="dish-name">{{ dish.name }}</h3>
-                    <span class="dish-price">{{ formatPrice(dish.price) }}</span>
-                  </div>
-                  <p class="dish-desc">{{ dish.description }}</p>
-                  <div class="dish-actions-row">
-                    <button
-                      type="button"
-                      class="dish-review-btn"
-                      @click="startReviewDish(dish)"
-                    >
-                      Đánh giá món này →
-                    </button>
-                    <button
-                      type="button"
-                      class="dish-see-reviews-btn"
-                      @click="viewDishReviews(dish)"
-                    >
-                      Xem đánh giá
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <PaginationBar
-              v-if="filteredDishes.length > 0"
-              :page="dishPage"
-              :page-size="dishPageSize"
-              :total="filteredDishes.length"
-              :page-size-options="[6, 9, 18]"
-              label="món"
-              @update:page="dishPage = $event"
-              @update:page-size="(sz) => { dishPageSize = sz; dishPage = 1 }"
-            />
           </section>
 
           <!-- Điểm nổi bật -->
@@ -388,6 +275,132 @@
             </button>
           </section>
         </template>
+      </section>
+
+      <!-- ==================== THỰC ĐƠN (TAB RIÊNG) ==================== -->
+      <section v-else-if="section === 'menu'" aria-label="Thực đơn Nhà hàng Sen Việt">
+        <div v-if="loadingRestaurant" class="skeleton-grid-3" aria-busy="true">
+          <div v-for="n in 6" :key="n" class="skeleton-box" style="height:280px;border-radius:14px;"></div>
+        </div>
+        <div v-else-if="restaurantError" class="portal-error-card" role="alert">
+          <h2>Không thể tải thực đơn</h2>
+          <p>{{ restaurantError }}</p>
+          <button type="button" class="btn-portal-primary" @click="loadRestaurant">Thử lại</button>
+        </div>
+        <section v-else id="menu-section" class="menu-section" style="margin-top:0;">
+          <div class="menu-header">
+            <div>
+              <h1 class="portal-page-title">Thực đơn Nhà hàng Sen Việt ({{ filteredDishes.length }})</h1>
+              <p class="portal-page-sub">Chọn món bạn muốn xem đánh giá từ thực khách hoặc chia sẻ cảm nhận cùng nhà hàng.</p>
+            </div>
+            <div class="menu-search-wrap">
+              <label for="dish-search-input" class="sr-only">Tìm món ăn</label>
+              <input
+                id="dish-search-input"
+                v-model="dishSearchInput"
+                type="search"
+                class="portal-search-input"
+                placeholder="Tìm món ăn..."
+                @input="onDishSearchInput"
+              />
+              <button
+                v-if="hasMenuFilter"
+                type="button"
+                class="portal-link-reset"
+                @click="resetMenuFilters"
+              >
+                Xóa lọc
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-cat-bar" role="tablist" aria-label="Danh mục món ăn">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="selectedCategory === ''"
+              class="menu-cat-pill"
+              :class="{ active: selectedCategory === '' }"
+              @click="selectCategory('')"
+            >
+              Tất cả ({{ allDishes.length }})
+            </button>
+            <button
+              v-for="cat in menuCategories"
+              :key="cat.name"
+              type="button"
+              role="tab"
+              :aria-selected="selectedCategory === cat.name"
+              class="menu-cat-pill"
+              :class="{ active: selectedCategory === cat.name }"
+              @click="selectCategory(cat.name)"
+            >
+              {{ cat.name }} ({{ cat.count }})
+            </button>
+          </div>
+
+          <div v-if="!filteredDishes.length" class="portal-empty-card">
+            <p>Không tìm thấy món ăn phù hợp với điều kiện tìm kiếm hiện tại.</p>
+            <button type="button" class="btn-portal-outline" @click="resetMenuFilters">Xem tất cả món</button>
+          </div>
+
+          <div v-else class="dish-grid">
+            <article v-for="dish in pagedDishes" :key="dish.menuItemID" class="dish-card">
+              <div class="dish-img-wrap">
+                <img
+                  v-if="dish.imageUrl && !failedDishIds[dish.menuItemID]"
+                  :src="withImgVersion(dish.imageUrl)"
+                  :alt="dish.name"
+                  class="dish-img"
+                  loading="lazy"
+                  @error="markDishImageFailed(dish.menuItemID)"
+                />
+                <div v-else class="dish-img-placeholder" aria-label="Chưa có ảnh minh họa">
+                  <LotusLogo :size="30" />
+                  <span>{{ dish.category }}</span>
+                </div>
+              </div>
+              <div class="dish-body">
+                <div class="dish-meta-row">
+                  <span class="dish-cat">{{ dish.category }}</span>
+                  <span v-if="dish.isSignature" class="dish-sig">Món đặc sắc</span>
+                </div>
+                <div class="dish-title-row">
+                  <h3 class="dish-name">{{ dish.name }}</h3>
+                  <span class="dish-price">{{ formatPrice(dish.price) }}</span>
+                </div>
+                <p class="dish-desc">{{ dish.description }}</p>
+                <div class="dish-actions-row">
+                  <button
+                    type="button"
+                    class="dish-review-btn"
+                    @click="startReviewDish(dish)"
+                  >
+                    Đánh giá món này →
+                  </button>
+                  <button
+                    type="button"
+                    class="dish-see-reviews-btn"
+                    @click="viewDishReviews(dish)"
+                  >
+                    Xem đánh giá
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <PaginationBar
+            v-if="filteredDishes.length > 0"
+            :page="dishPage"
+            :page-size="dishPageSize"
+            :total="filteredDishes.length"
+            :page-size-options="[6, 9, 18]"
+            label="món"
+            @update:page="dishPage = $event"
+            @update:page-size="(sz) => { dishPageSize = sz; dishPage = 1 }"
+          />
+        </section>
       </section>
 
       <!-- ==================== GỬI ĐÁNH GIÁ ==================== -->
@@ -1334,6 +1347,8 @@ function syncUrlForSection(sec) {
     if (route.path !== '/' || Object.keys(route.query).length) {
       router.push({ path: '/' })
     }
+  } else if (sec === 'menu') {
+    router.push({ path: '/', query: { tab: 'thuc-don' } })
   } else if (sec === 'submit') {
     router.push({ path: '/', query: { tab: 'gui-danh-gia' } })
   } else if (sec === 'list') {
@@ -1352,18 +1367,8 @@ function goSection(sec, syncUrl = true) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-async function jumpToMenu() {
-  activeMenuJump.value = true
-  if (section.value !== 'home') {
-    section.value = 'home'
-    router.push({ path: '/' })
-    await nextTick()
-    setTimeout(() => {
-      document.getElementById('menu-section')?.scrollIntoView({ behavior: 'smooth' })
-    }, 80)
-    return
-  }
-  document.getElementById('menu-section')?.scrollIntoView({ behavior: 'smooth' })
+function jumpToMenu() {
+  goSection('menu')
 }
 
 function startReviewDish(dish) {
@@ -1565,7 +1570,9 @@ function applyRouteState() {
     return
   }
   const tab = route.query.tab
-  if (tab === 'gui-danh-gia') {
+  if (tab === 'thuc-don') {
+    section.value = 'menu'
+  } else if (tab === 'gui-danh-gia') {
     section.value = 'submit'
     restorePendingDish()
   } else if (tab === 'danh-gia') {
