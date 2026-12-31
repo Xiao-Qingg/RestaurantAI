@@ -30,6 +30,7 @@ public class CustomerPortalController : ControllerBase
     }
 
     public record SubmitCustomerReviewRequest(string ReviewText, int Rating = 5);
+    public record CustomerChatRequest(string Message);
 
     [HttpGet("api/public/restaurant")]
     [AllowAnonymous]
@@ -402,5 +403,226 @@ public class CustomerPortalController : ControllerBase
             review.Rating,
             message = "Cảm ơn bạn đã gửi đánh giá! Nhà hàng Sen Việt đã tiếp nhận ý kiến của bạn."
         });
+    }
+
+    [HttpPost("api/customer/chatbot")]
+    [AllowAnonymous]
+    public async Task<IActionResult> AskChatbot([FromBody] CustomerChatRequest req)
+    {
+        var raw = req?.Message?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(raw))
+            return BadRequest(new { message = "Vui lòng nhập câu hỏi cần tra cứu." });
+        if (raw.Length > 500)
+            return BadRequest(new { message = "Câu hỏi quá dài (tối đa 500 ký tự)." });
+
+        var q = RemoveDiacritics(raw).ToLowerInvariant();
+        var restaurant = await _db.Restaurants.OrderBy(r => r.RestaurantID).FirstOrDefaultAsync();
+        var restName = restaurant?.Name ?? "Nhà hàng Sen Việt";
+        var openingHours = restaurant?.OpeningHours ?? "09:00 – 22:30 (Thứ 2 – Chủ Nhật)";
+
+        var menu = await _db.MenuItems
+            .Where(m => m.IsAvailable)
+            .OrderBy(m => m.DisplayOrder)
+            .ThenBy(m => m.MenuItemID)
+            .ToListAsync();
+
+        var activeReviews = await _db.Reviews
+            .Where(r => r.RecordStatus == "Active")
+            .Select(r => new { r.Rating, r.ReviewText })
+            .ToListAsync();
+
+        var rated = activeReviews.Where(r => r.Rating.HasValue).Select(r => r.Rating!.Value).ToList();
+        var avgRating = rated.Count > 0 ? Math.Round(rated.Average(), 1) : (double?)null;
+
+        var suggested = new List<object>();
+        string reply;
+
+        object ToDishCard(MenuItem m) => new
+        {
+            m.MenuItemID,
+            m.Code,
+            m.Name,
+            m.Category,
+            m.Price,
+            m.Description,
+            m.ImageUrl,
+            m.IsSignature
+        };
+
+        // 1. Check budget query: "dưới 100k", "dưới 100.000", "dưới 80 nghìn"
+        var budgetMatch = System.Text.RegularExpressions.Regex.Match(q, @"(?:duoi|tam|khoang|tu|<=|nho hon)\s*(\d+(?:[.,]\d+)?)\s*(k|nghin|ngan|d|vnd)?");
+        if (budgetMatch.Success && (q.Contains("gia") || q.Contains("duoi") || q.Contains("tien") || q.Contains("mon") || q.Contains("an")))
+        {
+            var numStr = budgetMatch.Groups[1].Value.Replace(".", "").Replace(",", "");
+            if (decimal.TryParse(numStr, out var amount))
+            {
+                var unit = budgetMatch.Groups[2].Value;
+                if (unit is "k" or "nghin" or "ngan" || (string.IsNullOrEmpty(unit) && amount < 1000))
+                    amount *= 1000;
+
+                var affordable = menu.Where(m => m.Price <= amount).OrderByDescending(m => m.IsSignature).ThenBy(m => m.Price).Take(5).ToList();
+                if (affordable.Count > 0)
+                {
+                    suggested.AddRange(affordable.Select(ToDishCard));
+                    reply = $"Dưới {amount:N0}đ hiện {restName} có {menu.Count(m => m.Price <= amount)} món đang phục vụ. Một số gợi ý nổi bật: {string.Join(", ", affordable.Select(m => $"{m.Name} ({m.Price:N0}đ)"))}.";
+                }
+                else
+                {
+                    var cheapest = menu.OrderBy(m => m.Price).Take(3).ToList();
+                    suggested.AddRange(cheapest.Select(ToDishCard));
+                    reply = $"Hiện chưa có món nào dưới {amount:N0}đ. Các món có mức giá nhẹ nhất tại {restName} là: {string.Join(", ", cheapest.Select(m => $"{m.Name} ({m.Price:N0}đ)"))}.";
+                }
+                return Ok(new { reply, dishes = suggested });
+            }
+        }
+
+        // 2. Greeting
+        if (System.Text.RegularExpressions.Regex.IsMatch(q, @"^(xin chao|chao|hello|hi|alo|hey)\b") && q.Length < 25)
+        {
+            var sig = menu.Where(m => m.IsSignature).Take(3).ToList();
+            suggested.AddRange(sig.Select(ToDishCard));
+            reply = $"Xin chào! Mình là trợ lý của {restName}. Bạn có thể hỏi mình về món ăn, giá tham khảo, món đặc sắc, chất lượng đánh giá của thực khách, giờ mở cửa hoặc phòng VIP.";
+            return Ok(new { reply, dishes = suggested });
+        }
+
+        // 3. Direct dish name matching
+        var matchedDishes = menu
+            .Select(m =>
+            {
+                var normName = RemoveDiacritics(m.Name).ToLowerInvariant();
+                var normDesc = RemoveDiacritics(m.Description ?? "").ToLowerInvariant();
+                int score = 0;
+                if (q.Contains(normName)) score += 100;
+                var qWords = System.Text.RegularExpressions.Regex.Split(q, @"[^a-z0-9]+")
+                    .Where(w => w.Length >= 2 && w is not ("mon" or "an" or "co" or "gi" or "bao" or "nhieu" or "gia" or "cua" or "cho" or "tai" or "nay" or "khong" or "duoc" or "nha" or "hang" or "sen" or "viet" or "tu" or "van" or "gioi" or "thieu" or "voi" or "va" or "la" or "ban" or "minh" or "toi" or "muon" or "xem" or "tim"))
+                    .Distinct()
+                    .ToList();
+                foreach (var w in qWords)
+                {
+                    if (normName.Contains(w)) score += 15;
+                    else if (normDesc.Contains(w)) score += 5;
+                }
+                return new { Dish = m, Score = score };
+            })
+            .Where(x => x.Score >= 15)
+            .OrderByDescending(x => x.Score)
+            .ThenByDescending(x => x.Dish.IsSignature)
+            .Take(4)
+            .Select(x => x.Dish)
+            .ToList();
+
+        // 4. Quality / Reviews / Hygiene / Service
+        if (q.Contains("chat luong") || q.Contains("danh gia") || q.Contains("review") || q.Contains("sao") || q.Contains("ngon khong") || q.Contains("ve sinh") || q.Contains("an toan") || q.Contains("phuc vu") || q.Contains("tuoi"))
+        {
+            var ratingText = avgRating.HasValue
+                ? $"điểm trung bình {avgRating.Value:0.0}/5 sao từ {rated.Count} lượt chấm điểm"
+                : "nhiều nhận xét tích cực từ thực khách";
+            var sampleGood = activeReviews
+                .Where(r => r.Rating >= 4)
+                .OrderByDescending(r => r.Rating)
+                .Select(r => r.ReviewText)
+                .FirstOrDefault();
+
+            var topSig = menu.Where(m => m.IsSignature).Take(3).ToList();
+            suggested.AddRange(topSig.Select(ToDishCard));
+
+            reply = $"{restName} hiện có {activeReviews.Count} đánh giá công khai với {ratingText}. " +
+                    "Cam kết chất lượng: nguyên liệu tươi sạch tuyển chọn mỗi sáng, chế biến giữ trọn vị truyền thống 3 miền, không lạm dụng phụ gia và đội ngũ phục vụ luôn lắng nghe góp ý của thực khách." +
+                    (!string.IsNullOrWhiteSpace(sampleGood) ? $" Một nhận xét nổi bật: \"{sampleGood.Trim()}\"" : "");
+            return Ok(new { reply, dishes = suggested });
+        }
+
+        // 5. Opening hours / Spaces / VIP / Parking / Capacity / Amenities
+        if (q.Contains("gio mo cua") || q.Contains("mo cua") || q.Contains("dong cua") || q.Contains("khong gian") || q.Contains("vip") || q.Contains("phong rieng") || q.Contains("suc chua") || q.Contains("do xe") || q.Contains("wifi") || q.Contains("tien ich") || q.Contains("dat ban"))
+        {
+            reply = $"Thông tin đón tiếp tại {restName}:\n" +
+                    $"• Giờ mở cửa: {openingHours}\n" +
+                    "• Sức chứa: 120 khách (Sảnh chính 80 khách & 3 phòng VIP riêng tư 10–20 khách/phòng)\n" +
+                    "• Tiện ích miễn phí: điều hòa trung tâm, wifi tốc độ cao, ghế trẻ em và khu vực đỗ xe rộng rãi\n" +
+                    "• Mức giá tham khảo: 75.000đ – 380.000đ / món, phù hợp gia đình, tiếp khách và tiệc nhóm.";
+            return Ok(new { reply, dishes = suggested });
+        }
+
+        // 6. Signature / Best seller / Recommendation
+        if (q.Contains("dac sac") || q.Contains("signature") || q.Contains("ban chay") || q.Contains("noi bat") || q.Contains("goi y") || q.Contains("nen thu") || q.Contains("ngon nhat"))
+        {
+            var sigs = menu.Where(m => m.IsSignature).Take(4).ToList();
+            suggested.AddRange(sigs.Select(ToDishCard));
+            reply = $"Các món đặc sắc (Signature) được thực khách yêu thích nhất tại {restName}: {string.Join(", ", sigs.Select(m => $"{m.Name} ({m.Price:N0}đ)"))}. Bạn có thể bấm trực tiếp vào từng món bên dưới để xem hoặc gửi đánh giá.";
+            return Ok(new { reply, dishes = suggested });
+        }
+
+        // 7. Matched specific dishes (prioritize exact dish over broad category)
+        if (matchedDishes.Count > 0)
+        {
+            suggested.AddRange(matchedDishes.Select(ToDishCard));
+            if (matchedDishes.Count == 1)
+            {
+                var d = matchedDishes[0];
+                reply = $"Thông tin món {d.Name} ({d.Category}): giá {d.Price:N0}đ" +
+                        (d.IsSignature ? " • Món đặc sắc của nhà hàng." : ".") +
+                        (!string.IsNullOrWhiteSpace(d.Description) ? $" {d.Description}" : "");
+            }
+            else
+            {
+                reply = $"Mình tìm thấy {matchedDishes.Count} món phù hợp với câu hỏi của bạn: {string.Join(", ", matchedDishes.Select(m => $"{m.Name} ({m.Price:N0}đ)"))}.";
+            }
+            return Ok(new { reply, dishes = suggested });
+        }
+
+        // 8. Category browsing
+        var matchedCat = menu
+            .Select(m => m.Category)
+            .Distinct()
+            .FirstOrDefault(cat =>
+            {
+                var nc = RemoveDiacritics(cat).ToLowerInvariant();
+                return nc.Split('&', ' ', ',').Any(tok => tok.Length >= 3 && q.Contains(tok));
+            });
+
+        if (matchedCat != null)
+        {
+            var catDishes = menu.Where(m => m.Category == matchedCat).Take(5).ToList();
+            suggested.AddRange(catDishes.Select(ToDishCard));
+            reply = $"Nhóm \"{matchedCat}\" hiện có {menu.Count(m => m.Category == matchedCat)} món đang phục vụ. Một số món tiêu biểu: {string.Join(", ", catDishes.Select(m => $"{m.Name} ({m.Price:N0}đ)"))}.";
+            return Ok(new { reply, dishes = suggested });
+        }
+
+        // 9. How to review
+        if (q.Contains("gui danh gia") || q.Contains("cach danh gia") || q.Contains("phan hoi"))
+        {
+            reply = "Để gửi đánh giá, bạn bấm mục \"Gửi đánh giá\" ở thanh menu trên cùng (hoặc chọn \"Đánh giá món này\" ngay dưới thẻ món ăn), chấm từ 1 đến 5 sao và nhập cảm nhận tối thiểu 10 ký tự. Nhà hàng sẽ đọc và phản hồi công khai sớm nhất!";
+            return Ok(new { reply, dishes = suggested });
+        }
+
+        // 10. Menu overview fallback
+        if (q.Contains("thuc don") || q.Contains("menu") || q.Contains("bao nhieu mon"))
+        {
+            var cats = menu.GroupBy(m => m.Category).Select(g => $"{g.Key} ({g.Count()})");
+            var sigs = menu.Where(m => m.IsSignature).Take(3).ToList();
+            suggested.AddRange(sigs.Select(ToDishCard));
+            reply = $"{restName} hiện phục vụ {menu.Count} món thuộc các nhóm: {string.Join(", ", cats)}. Mức giá từ {menu.Min(m => m.Price):N0}đ đến {menu.Max(m => m.Price):N0}đ.";
+            return Ok(new { reply, dishes = suggested });
+        }
+
+        // Default helpful response
+        var fallbackDishes = menu.Where(m => m.IsSignature).Take(3).ToList();
+        suggested.AddRange(fallbackDishes.Select(ToDishCard));
+        reply = $"Mình chưa tìm thấy thông tin khớp chính xác với \"{raw}\". Bạn có thể hỏi mình về:\n• Tên món ăn & giá (vd: \"Phở bò giá bao nhiêu?\", \"Món dưới 100k\")\n• Món đặc sắc hoặc danh mục (khai vị, lẩu, hải sản, đồ uống, tráng miệng)\n• Chất lượng, vệ sinh & đánh giá thực khách\n• Giờ mở cửa, phòng VIP & tiện ích";
+        return Ok(new { reply, dishes = suggested });
+    }
+
+    private static string RemoveDiacritics(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        var normalized = text.Normalize(System.Text.NormalizationForm.FormD);
+        var sb = new System.Text.StringBuilder(normalized.Length);
+        foreach (var ch in normalized)
+        {
+            var cat = System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch);
+            if (cat != System.Globalization.UnicodeCategory.NonSpacingMark)
+                sb.Append(ch);
+        }
+        return sb.ToString().Normalize(System.Text.NormalizationForm.FormC).Replace('đ', 'd').Replace('Đ', 'D');
     }
 }

@@ -91,27 +91,58 @@
         </div>
 
         <template v-else-if="restaurant">
-          <!-- Hero -->
-          <div class="hero-editorial">
-            <img
-              :src="withImgVersion('/images/hero-restaurant.jpg')"
-              alt="Mâm cơm truyền thống tại Nhà hàng Sen Việt"
-              class="hero-bg-img"
-            />
+          <!-- Hero Carousel (5 ảnh tự động chuyển mượt) -->
+          <div
+            class="hero-editorial"
+            @mouseenter="pauseHeroTimer"
+            @mouseleave="startHeroTimer"
+          >
+            <div
+              class="hero-track"
+              :style="{ transform: `translate3d(-${currentHeroIndex * 100}%, 0, 0)` }"
+            >
+              <div
+                v-for="(slide, idx) in heroSlides"
+                :key="slide.src"
+                class="hero-slide"
+                :aria-hidden="idx !== currentHeroIndex"
+              >
+                <img
+                  :src="withImgVersion(slide.src)"
+                  :alt="slide.alt"
+                  class="hero-slide-img"
+                />
+              </div>
+            </div>
             <div class="hero-overlay" aria-hidden="true"></div>
+            <button
+              type="button"
+              class="hero-nav-btn hero-nav-prev"
+              aria-label="Ảnh banner trước"
+              @click="prevHeroSlide"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              class="hero-nav-btn hero-nav-next"
+              aria-label="Ảnh banner tiếp theo"
+              @click="nextHeroSlide"
+            >
+              ›
+            </button>
             <div class="hero-inner">
               <div class="hero-copy">
+                <h1 class="hero-title">{{ restaurant.name }}</h1>
                 <p class="hero-meta">
                   {{ restaurant.category || 'Ẩm thực Việt Nam 3 miền' }} • {{ restaurant.openingHours || '09:00 – 22:30' }}
                 </p>
-                <h1 class="hero-title">{{ restaurant.name }}</h1>
-                <p class="hero-desc">{{ restaurant.description }}</p>
                 <div class="hero-actions">
-                  <button type="button" class="btn-portal-primary" @click="goSection('submit')">
-                    Gửi đánh giá
+                  <button type="button" class="btn-portal-primary" @click="jumpToMenu">
+                    Xem thực đơn
                   </button>
-                  <button type="button" class="hero-link-btn" @click="jumpToMenu">
-                    Xem thực đơn ({{ allDishes.length }})
+                  <button type="button" class="hero-link-btn" @click="goSection('submit')">
+                    Gửi đánh giá
                   </button>
                 </div>
               </div>
@@ -119,11 +150,58 @@
                 <span class="rating-note-score">
                   {{ restaurant.summary.avgRating }}<small>/5</small>
                 </span>
-                <span class="rating-note-label">Điểm trung bình từ thực khách</span>
-                <span class="rating-note-count">{{ totalPublicReviews }} đánh giá công khai</span>
+                <span class="rating-note-count">{{ totalPublicReviews }} đánh giá</span>
               </div>
             </div>
+            <div class="hero-dots" role="tablist" aria-label="Chọn ảnh banner">
+              <button
+                v-for="(slide, idx) in heroSlides"
+                :key="slide.src"
+                type="button"
+                role="tab"
+                class="hero-dot"
+                :class="{ active: idx === currentHeroIndex }"
+                :aria-selected="idx === currentHeroIndex"
+                :aria-label="`Ảnh ${idx + 1}: ${slide.alt}`"
+                @click="goHeroSlide(idx)"
+              />
+            </div>
           </div>
+
+          <!-- 3 Món Bestseller gợi ý nổi bật -->
+          <section v-if="bestsellerDishes.length" class="bestseller-section" aria-label="3 món bán chạy gợi ý">
+            <div class="bestseller-header">
+              <div>
+                <h2 class="section-title">3 Món Bestseller nên thử</h2>
+                <p class="section-sub">Lựa chọn được thực khách gọi nhiều và yêu thích nhất tại Sen Việt.</p>
+              </div>
+            </div>
+            <div class="bestseller-grid">
+              <article v-for="(dish, idx) in bestsellerDishes" :key="'bs-' + dish.menuItemID" class="bestseller-card">
+                <div class="bestseller-img-wrap">
+                  <img
+                    v-if="dish.imageUrl && !failedDishIds[dish.menuItemID]"
+                    :src="withImgVersion(dish.imageUrl)"
+                    :alt="dish.name"
+                    class="bestseller-img"
+                    loading="lazy"
+                    @error="markDishImageFailed(dish.menuItemID)"
+                  />
+                  <span class="bestseller-badge">Bestseller #{{ idx + 1 }}</span>
+                </div>
+                <div class="bestseller-body">
+                  <div class="dish-title-row">
+                    <h3 class="dish-name">{{ dish.name }}</h3>
+                    <span class="dish-price">{{ formatPrice(dish.price) }}</span>
+                  </div>
+                  <p class="dish-desc">{{ dish.description }}</p>
+                  <button type="button" class="dish-review-btn" @click="startReviewDish(dish)">
+                    Đánh giá món này →
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
 
           <!-- Thực đơn (đặt gần đầu trang để thực khách xem món nhanh) -->
           <section id="menu-section" class="menu-section">
@@ -338,7 +416,7 @@
             </router-link>
           </div>
 
-          <!-- Xác nhận gửi thành công -->
+          <!-- Xác nhận gửi thành công + Đánh giá của người khác về cùng món/chủ đề -->
           <div v-if="submitResult" class="portal-banner portal-banner-success" role="status" aria-live="polite">
             <div class="banner-head">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -359,13 +437,56 @@
             </div>
           </div>
 
+          <div v-if="submitResult" class="related-reviews-box">
+            <h3 class="related-reviews-title">
+              Đánh giá của thực khách khác về "{{ submitResult.targetLabel }}"
+            </h3>
+            <div v-if="loadingRelated" class="related-reviews-empty">Đang tải đánh giá liên quan...</div>
+            <div v-else-if="!relatedReviews.length" class="related-reviews-empty">
+              Bạn là người đầu tiên chia sẻ cảm nhận về "{{ submitResult.targetLabel }}".
+            </div>
+            <div v-else class="related-reviews-list">
+              <article v-for="rv in relatedReviews" :key="'rel-' + rv.reviewID" class="related-review-item">
+                <div class="related-review-head">
+                  <span v-if="rv.rating" class="review-stars">
+                    {{ '★'.repeat(clampStars(rv.rating)) }}<span class="star-muted">{{ '★'.repeat(5 - clampStars(rv.rating)) }}</span>
+                  </span>
+                  <span class="review-date">{{ formatDate(rv.reviewDate) }}</span>
+                </div>
+                <p class="related-review-text">{{ rv.reviewText }}</p>
+                <div v-if="rv.latestReply" class="related-review-reply">
+                  <strong>{{ rv.latestReply.repliedByName }}:</strong> {{ rv.latestReply.replyText }}
+                </div>
+              </article>
+            </div>
+          </div>
+
           <div v-if="submitError" class="portal-banner portal-banner-error" role="alert">
             {{ submitError }}
           </div>
 
           <!-- Form -->
           <form v-if="auth.isAuthenticated" novalidate @submit.prevent="submitReview">
+            <!-- Tabs chọn khía cạnh đánh giá -->
             <div class="form-group">
+              <span class="field-label">Bạn muốn đánh giá về vấn đề nào?</span>
+              <div class="topic-tabs" role="tablist" aria-label="Chủ đề đánh giá">
+                <button
+                  v-for="t in reviewTopics"
+                  :key="t.key"
+                  type="button"
+                  role="tab"
+                  class="topic-tab-btn"
+                  :class="{ active: reviewTopic === t.key }"
+                  :aria-selected="reviewTopic === t.key"
+                  @click="selectReviewTopic(t.key)"
+                >
+                  {{ t.label }}
+                </button>
+              </div>
+            </div>
+
+            <div v-if="reviewTopic === 'food'" class="form-group">
               <label for="review-dish-select">Món ăn muốn đánh giá (tùy chọn)</label>
               <select
                 id="review-dish-select"
@@ -373,7 +494,7 @@
                 class="select portal-full"
                 @change="onSelectDishById($event.target.value)"
               >
-                <option value="">— Đánh giá chung toàn nhà hàng —</option>
+                <option value="">— Đánh giá chung về món ăn —</option>
                 <optgroup v-for="group in dishesByCategory" :key="group.name" :label="group.name">
                   <option v-for="d in group.items" :key="d.menuItemID" :value="d.menuItemID">
                     {{ d.name }} ({{ formatPrice(d.price) }})
@@ -408,10 +529,10 @@
             </div>
 
             <div class="form-group">
-              <span class="field-label">Gợi ý nhanh (nhấn để thêm hoặc gỡ)</span>
+              <span class="field-label">Gợi ý nhanh cho "{{ activeTopicObj.label }}" (nhấn để thêm hoặc gỡ)</span>
               <div class="quick-chips">
                 <button
-                  v-for="chip in quickChips"
+                  v-for="chip in activeTopicObj.chips"
                   :key="chip"
                   type="button"
                   class="chip-btn"
@@ -431,12 +552,12 @@
                 class="textarea portal-full"
                 rows="5"
                 maxlength="1000"
-                placeholder="Ví dụ: Phở bò nước dùng thanh, thịt mềm, nhân viên phục vụ chu đáo. Tuy nhiên giờ cao điểm lên món hơi chậm..."
+                :placeholder="activeTopicObj.placeholder"
                 required
                 @input="onDraftInput"
               ></textarea>
               <div class="textarea-meta">
-                <span v-if="selectedDish" class="dish-tag-note">
+                <span v-if="reviewTopic === 'food' && selectedDish" class="dish-tag-note">
                   Món ăn được gắn thẻ riêng: <strong>{{ selectedDish.name }}</strong>
                 </span>
                 <span v-else class="field-hint">Tối thiểu 10 ký tự để nhà hàng hiểu rõ góp ý của bạn.</span>
@@ -739,20 +860,61 @@
         <span>{{ restaurant?.openingHours || '09:00 – 22:30 (Thứ 2 – Chủ Nhật)' }}</span>
       </div>
     </footer>
+
+    <CustomerChatbot
+      v-if="!auth.isStaff"
+      @select-dish="startReviewDish"
+    />
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import api from '../services/api'
 import PaginationBar from '../components/PaginationBar.vue'
 import LotusLogo from '../components/LotusLogo.vue'
+import CustomerChatbot from '../components/CustomerChatbot.vue'
 
 const IMG_VERSION = '20261228'
 const PENDING_DISH_KEY = 'senviet_pending_dish'
 const DRAFT_STORAGE_KEY = 'senviet_review_draft'
+
+const heroSlides = [
+  { src: '/images/hero-restaurant.jpg', alt: 'Không gian mâm cơm truyền thống tại Nhà hàng Sen Việt' },
+  { src: '/images/dish-ganuong.jpg', alt: 'Gà nướng mật ong lá chanh đặc sắc tại Sen Việt' },
+  { src: '/images/dish-laurieucua.jpg', alt: 'Lẩu riêu cua bắp bò nóng hổi cho bữa ăn gia đình' },
+  { src: '/images/dish-comnieu.jpg', alt: 'Cơm niêu cá kho tộ đậm đà hương vị truyền thống' },
+  { src: '/images/dish-goicuon.jpg', alt: 'Gỏi cuốn tôm thịt tươi mát mỗi ngày' }
+]
+const currentHeroIndex = ref(0)
+let heroTimer = null
+
+function nextHeroSlide() {
+  currentHeroIndex.value = (currentHeroIndex.value + 1) % heroSlides.length
+}
+
+function prevHeroSlide() {
+  currentHeroIndex.value = (currentHeroIndex.value - 1 + heroSlides.length) % heroSlides.length
+}
+
+function goHeroSlide(idx) {
+  currentHeroIndex.value = idx
+  startHeroTimer()
+}
+
+function pauseHeroTimer() {
+  if (heroTimer) {
+    clearInterval(heroTimer)
+    heroTimer = null
+  }
+}
+
+function startHeroTimer() {
+  pauseHeroTimer()
+  heroTimer = setInterval(nextHeroSlide, 1800)
+}
 
 function withImgVersion(url) {
   if (!url) return ''
@@ -783,6 +945,98 @@ const ratingLabels = {
   3: 'Bình thường',
   4: 'Hài lòng',
   5: 'Rất tuyệt vời'
+}
+
+const reviewTopics = [
+  {
+    key: 'food',
+    label: 'Món ăn',
+    searchKey: 'món',
+    placeholder: 'Ví dụ: Phở bò nước dùng thanh, thịt mềm, gia vị vừa miệng và trình bày đẹp mắt...',
+    chips: [
+      'Hương vị đậm đà, vừa miệng',
+      'Nguyên liệu tươi ngon, nóng hổi',
+      'Khẩu phần đầy đặn',
+      'Món ăn hơi nguội hoặc mặn'
+    ]
+  },
+  {
+    key: 'service',
+    label: 'Dịch vụ',
+    searchKey: 'phục vụ',
+    placeholder: 'Ví dụ: Nhân viên lễ phép, tư vấn nhiệt tình, tốc độ lên món nhanh...',
+    chips: [
+      'Nhân viên phục vụ chu đáo, thân thiện',
+      'Lên món nhanh, đúng order',
+      'Tư vấn món ăn nhiệt tình',
+      'Chờ món hơi lâu vào giờ cao điểm'
+    ]
+  },
+  {
+    key: 'hygiene',
+    label: 'Vệ sinh',
+    searchKey: 'sạch',
+    placeholder: 'Ví dụ: Bàn ghế, chén đũa sạch sẽ, khu vực ăn uống và nhà vệ sinh gọn gàng...',
+    chips: [
+      'Bàn ghế và chén đũa rất sạch sẽ',
+      'Không gian gọn gàng, thoáng khí',
+      'Nhà vệ sinh sạch, không có mùi',
+      'Cần dọn bàn nhanh hơn sau khách cũ'
+    ]
+  },
+  {
+    key: 'ambience',
+    label: 'Không gian',
+    searchKey: 'không gian',
+    placeholder: 'Ví dụ: Ánh sáng ấm cúng, ngồi thoải mái, có chỗ đỗ xe thuận tiện...',
+    chips: [
+      'Không gian ấm cúng, ánh sáng dễ chịu',
+      'Yên tĩnh, phù hợp gia đình & tiếp khách',
+      'Bãi đỗ xe rộng rãi, thuận tiện',
+      'Giờ cao điểm hơi ồn hoặc đông'
+    ]
+  },
+  {
+    key: 'price',
+    label: 'Giá cả',
+    searchKey: 'giá',
+    placeholder: 'Ví dụ: Mức giá hợp lý so với chất lượng món và dịch vụ, hóa đơn minh bạch...',
+    chips: [
+      'Giá cả hợp lý với chất lượng',
+      'Hóa đơn rõ ràng, minh bạch',
+      'Xứng đáng để quay lại',
+      'Một số món giá hơi cao so với khẩu phần'
+    ]
+  }
+]
+
+const reviewTopic = ref('food')
+const relatedReviews = ref([])
+const loadingRelated = ref(false)
+const activeTopicObj = computed(() => reviewTopics.find(t => t.key === reviewTopic.value) || reviewTopics[0])
+
+function selectReviewTopic(key) {
+  reviewTopic.value = key
+  submitError.value = ''
+  if (key !== 'food' && selectedDish.value) {
+    selectedDish.value = null
+    persistPendingDish(null)
+  }
+}
+
+async function loadRelatedReviews(searchKeyword, excludeId) {
+  loadingRelated.value = true
+  relatedReviews.value = []
+  try {
+    const params = { page: 1, pageSize: 6, sort: 'newest' }
+    if (searchKeyword) params.search = searchKeyword
+    const { data } = await api.get('/public/reviews', { params })
+    relatedReviews.value = (data.items || []).filter(rv => rv.reviewID !== excludeId).slice(0, 4)
+  } catch {
+    relatedReviews.value = []
+  } finally {
+    loadingRelated.value = false
+  }
 }
 
 const quickChips = [
@@ -858,6 +1112,11 @@ const loginLinkTarget = computed(() => {
 })
 
 const allDishes = ref([])
+const bestsellerDishes = computed(() => {
+  const sig = allDishes.value.filter(d => d.isSignature)
+  const pool = sig.length >= 3 ? sig : allDishes.value
+  return pool.slice(0, 3)
+})
 const menuLoading = ref(false)
 
 const menuCategories = computed(() => {
@@ -1015,6 +1274,7 @@ async function jumpToMenu() {
 }
 
 function startReviewDish(dish) {
+  reviewTopic.value = 'food'
   selectedDish.value = dish
   persistPendingDish(dish)
   submitResult.value = null
@@ -1042,6 +1302,7 @@ function onSelectDishById(idStr) {
 
 function resetSubmitResult() {
   submitResult.value = null
+  relatedReviews.value = []
   submitError.value = ''
   rating.value = 0
   reviewText.value = ''
@@ -1145,24 +1406,39 @@ async function submitReview() {
   }
 
   submitting.value = true
+  const topicObj = activeTopicObj.value
+  const dishJustReviewed = reviewTopic.value === 'food' ? selectedDish.value : null
+  const targetLabel = dishJustReviewed ? dishJustReviewed.name : topicObj.label
+  const searchKey = dishJustReviewed ? dishJustReviewed.name : topicObj.searchKey
+
   try {
+    let finalReviewText = cleanText
+    if (dishJustReviewed && !cleanText.toLowerCase().includes(dishJustReviewed.name.toLowerCase())) {
+      finalReviewText = `[Món: ${dishJustReviewed.name}] ${cleanText}`
+    } else if (!dishJustReviewed && !cleanText.toLowerCase().includes(topicObj.label.toLowerCase())) {
+      finalReviewText = `[Chủ đề: ${topicObj.label}] ${cleanText}`
+    }
     const payload = {
       rating: rating.value,
-      reviewText: selectedDish.value && !cleanText.toLowerCase().includes(selectedDish.value.name.toLowerCase())
-        ? `${selectedDish.value.name}: ${cleanText}`
-        : cleanText
+      reviewText: finalReviewText
     }
     const { data } = await api.post('/customer/reviews', payload)
     submitResult.value = {
       reviewID: data.reviewID,
-      rating: rating.value
+      rating: rating.value,
+      targetLabel
     }
     rating.value = 0
     reviewText.value = ''
     selectedDish.value = null
     persistPendingDish(null)
     try { sessionStorage.removeItem(DRAFT_STORAGE_KEY) } catch {}
-    await Promise.all([loadRestaurant(), loadPublicReviews(), loadMyReviews()])
+    await Promise.all([
+      loadRestaurant(),
+      loadPublicReviews(),
+      loadMyReviews(),
+      loadRelatedReviews(searchKey, data.reviewID)
+    ])
   } catch (err) {
     submitError.value = err.response?.data?.message || 'Không thể gửi đánh giá. Vui lòng thử lại.'
   } finally {
@@ -1216,7 +1492,12 @@ onMounted(async () => {
   } catch {}
   restorePendingDish()
   applyRouteState()
+  startHeroTimer()
   await Promise.all([loadRestaurant(), loadPublicReviews(), loadMyReviews()])
+})
+
+onUnmounted(() => {
+  pauseHeroTimer()
 })
 </script>
 
@@ -1607,6 +1888,78 @@ onMounted(async () => {
 }
 
 /* Hero */
+.bestseller-section {
+  margin-bottom: 40px;
+}
+
+.bestseller-header {
+  margin-bottom: 18px;
+}
+
+.bestseller-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.bestseller-card {
+  background: var(--p-surface);
+  border: 1px solid #e4d2b0;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 20px rgba(31, 25, 22, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bestseller-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(31, 25, 22, 0.1);
+}
+
+.bestseller-img-wrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #efeae1;
+}
+
+.bestseller-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bestseller-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #9a7332;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(31, 25, 22, 0.22);
+}
+
+.bestseller-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .bestseller-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .hero-editorial {
   position: relative;
   border-radius: 16px;
@@ -1624,6 +1977,97 @@ onMounted(async () => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.hero-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.hero-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(20, 16, 13, 0.36);
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.hero-editorial:hover .hero-nav-btn,
+.hero-nav-btn:focus-visible {
+  opacity: 1;
+}
+
+.hero-nav-btn:hover {
+  background: rgba(31, 74, 60, 0.8);
+}
+
+.hero-nav-prev { left: 16px; }
+.hero-nav-next { right: 16px; }
+
+.hero-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.hero-dot.active {
+  width: 24px;
+  background: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-img {
+    transition: opacity 0.2s ease;
+    transform: none;
+  }
 }
 
 .hero-overlay {
@@ -2160,6 +2604,95 @@ onMounted(async () => {
   font-size: 14px;
   color: #e5e0d8;
   max-width: 58ch;
+}
+
+.topic-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topic-tab-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #d5cbc0;
+  background: #ffffff;
+  color: var(--p-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.topic-tab-btn:hover {
+  border-color: var(--p-accent);
+  background: var(--p-accent-soft);
+  color: var(--p-accent);
+}
+
+.topic-tab-btn.active {
+  background: var(--p-accent);
+  border-color: var(--p-accent);
+  color: #ffffff;
+}
+
+.related-reviews-box {
+  margin: 14px 0 18px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--p-border);
+  background: #fbf9f5;
+}
+
+.related-reviews-title {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--p-ink);
+}
+
+.related-reviews-empty {
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+.related-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.related-review-item {
+  background: #ffffff;
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.related-review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.related-review-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--p-ink);
+}
+
+.related-review-reply {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #edf4f1;
+  border: 1px solid #c5dad2;
+  font-size: 12.5px;
+  color: #1f4a3c;
 }
 
 /* Submit View */
