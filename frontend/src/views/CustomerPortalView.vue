@@ -172,7 +172,7 @@
           <section v-if="bestsellerDishes.length" class="bestseller-section" aria-label="3 món bán chạy gợi ý">
             <div class="bestseller-header">
               <div>
-                <h2 class="section-title">3 Món Bestseller nên thử</h2>
+                <h2 class="section-title">Món Bestseller nên thử</h2>
                 <p class="section-sub">Lựa chọn được thực khách gọi nhiều và yêu thích nhất tại Sen Việt.</p>
               </div>
             </div>
