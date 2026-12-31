@@ -195,9 +195,14 @@
                     <span class="dish-price">{{ formatPrice(dish.price) }}</span>
                   </div>
                   <p class="dish-desc">{{ dish.description }}</p>
-                  <button type="button" class="dish-review-btn" @click="startReviewDish(dish)">
-                    Đánh giá món này →
-                  </button>
+                  <div class="dish-actions-row">
+                    <button type="button" class="dish-review-btn" @click="startReviewDish(dish)">
+                      Đánh giá món này →
+                    </button>
+                    <button type="button" class="dish-see-reviews-btn" @click="viewDishReviews(dish)">
+                      Xem đánh giá
+                    </button>
+                  </div>
                 </div>
               </article>
             </div>
@@ -288,13 +293,22 @@
                     <span class="dish-price">{{ formatPrice(dish.price) }}</span>
                   </div>
                   <p class="dish-desc">{{ dish.description }}</p>
-                  <button
-                    type="button"
-                    class="dish-review-btn"
-                    @click="startReviewDish(dish)"
-                  >
-                    Đánh giá món này →
-                  </button>
+                  <div class="dish-actions-row">
+                    <button
+                      type="button"
+                      class="dish-review-btn"
+                      @click="startReviewDish(dish)"
+                    >
+                      Đánh giá món này →
+                    </button>
+                    <button
+                      type="button"
+                      class="dish-see-reviews-btn"
+                      @click="viewDishReviews(dish)"
+                    >
+                      Xem đánh giá
+                    </button>
+                  </div>
                 </div>
               </article>
             </div>
@@ -675,6 +689,20 @@
               @input="onPublicSearchInput"
               @keyup.enter="publicPage = 1; loadPublicReviews()"
             />
+            <select
+              v-if="publicTopicFilter === 'food'"
+              :value="selectedReviewDishId"
+              class="select"
+              aria-label="Lọc đánh giá theo món ăn"
+              @change="onFilterReviewDishById($event.target.value)"
+            >
+              <option value="">Tất cả món ăn</option>
+              <optgroup v-for="group in dishesByCategory" :key="'flt-' + group.name" :label="group.name">
+                <option v-for="d in group.items" :key="'flt-d-' + d.menuItemID" :value="d.menuItemID">
+                  {{ d.name }}
+                </option>
+              </optgroup>
+            </select>
             <label for="review-rating-filter" class="sr-only">Lọc theo số sao</label>
             <select
               id="review-rating-filter"
@@ -1128,10 +1156,41 @@ let publicSearchTimer = null
 
 const hasMenuFilter = computed(() => Boolean(selectedCategory.value || dishSearchInput.value.trim()))
 const publicTopicFilter = ref('')
+const selectedReviewDishId = ref('')
 const hasReviewFilter = computed(() => Boolean(searchPublic.value.trim() || filterRating.value || publicTopicFilter.value || sortPublic.value !== 'newest'))
 
 function selectPublicTopic(key) {
   publicTopicFilter.value = key
+  if (key !== 'food' && selectedReviewDishId.value) {
+    selectedReviewDishId.value = ''
+    searchPublic.value = ''
+  }
+  publicPage.value = 1
+  loadPublicReviews()
+}
+
+function viewDishReviews(dish) {
+  if (!dish) return
+  publicTopicFilter.value = 'food'
+  selectedReviewDishId.value = String(dish.menuItemID)
+  searchPublic.value = dish.name
+  filterRating.value = ''
+  sortPublic.value = 'newest'
+  publicPage.value = 1
+  listTab.value = 'public'
+  activeMenuJump.value = false
+  section.value = 'list'
+  if (route.query.tab !== 'danh-gia') {
+    router.push({ path: '/', query: { tab: 'danh-gia' } })
+  }
+  loadPublicReviews()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function onFilterReviewDishById(id) {
+  selectedReviewDishId.value = id ? String(id) : ''
+  const dish = allDishes.value.find(d => String(d.menuItemID) === String(id))
+  searchPublic.value = dish ? dish.name : ''
   publicPage.value = 1
   loadPublicReviews()
 }
@@ -1219,6 +1278,7 @@ function resetReviewFilters() {
   searchPublic.value = ''
   filterRating.value = ''
   publicTopicFilter.value = ''
+  selectedReviewDishId.value = ''
   sortPublic.value = 'newest'
   publicPage.value = 1
   loadPublicReviews()
@@ -2428,6 +2488,33 @@ onUnmounted(() => {
   color: var(--p-muted);
   line-height: 1.5;
   flex: 1;
+}
+
+.dish-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+
+.dish-see-reviews-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--p-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.dish-see-reviews-btn:hover {
+  color: var(--p-accent);
+  text-decoration: underline;
 }
 
 .dish-review-btn {
