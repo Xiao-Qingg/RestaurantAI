@@ -131,6 +131,7 @@ public class CustomerPortalController : ControllerBase
     public async Task<IActionResult> GetPublicReviews(
         [FromQuery] int? rating,
         [FromQuery] string? search,
+        [FromQuery] string? topic,
         [FromQuery] string? sort,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 15)
@@ -142,6 +143,64 @@ public class CustomerPortalController : ControllerBase
 
         if (rating.HasValue)
             query = query.Where(r => r.Rating == rating.Value);
+
+        if (!string.IsNullOrWhiteSpace(topic))
+        {
+            var t = topic.Trim().ToLowerInvariant();
+            query = t switch
+            {
+                "food" => query.Where(r =>
+                    r.ReviewText.ToLower().Contains("món") ||
+                    r.ReviewText.ToLower().Contains("phở") ||
+                    r.ReviewText.ToLower().Contains("bún") ||
+                    r.ReviewText.ToLower().Contains("cơm") ||
+                    r.ReviewText.ToLower().Contains("lẩu") ||
+                    r.ReviewText.ToLower().Contains("gỏi") ||
+                    r.ReviewText.ToLower().Contains("chả") ||
+                    r.ReviewText.ToLower().Contains("tôm") ||
+                    r.ReviewText.ToLower().Contains("cá") ||
+                    r.ReviewText.ToLower().Contains("bò") ||
+                    r.ReviewText.ToLower().Contains("trà") ||
+                    r.ReviewText.ToLower().Contains("cà phê") ||
+                    r.ReviewText.ToLower().Contains("ngon") ||
+                    r.ReviewText.ToLower().Contains("hương vị")),
+                "service" => query.Where(r =>
+                    r.ReviewText.ToLower().Contains("dịch vụ") ||
+                    r.ReviewText.ToLower().Contains("phục vụ") ||
+                    r.ReviewText.ToLower().Contains("nhân viên") ||
+                    r.ReviewText.ToLower().Contains("thái độ") ||
+                    r.ReviewText.ToLower().Contains("chờ") ||
+                    r.ReviewText.ToLower().Contains("order") ||
+                    r.ReviewText.ToLower().Contains("nhiệt tình") ||
+                    r.ReviewText.ToLower().Contains("chu đáo")),
+                "hygiene" => query.Where(r =>
+                    r.ReviewText.ToLower().Contains("vệ sinh") ||
+                    r.ReviewText.ToLower().Contains("sạch") ||
+                    r.ReviewText.ToLower().Contains("bẩn") ||
+                    r.ReviewText.ToLower().Contains("dơ") ||
+                    r.ReviewText.ToLower().Contains("gọn gàng") ||
+                    r.ReviewText.ToLower().Contains("chén") ||
+                    r.ReviewText.ToLower().Contains("toilet")),
+                "ambience" => query.Where(r =>
+                    r.ReviewText.ToLower().Contains("không gian") ||
+                    r.ReviewText.ToLower().Contains("ấm cúng") ||
+                    r.ReviewText.ToLower().Contains("yên tĩnh") ||
+                    r.ReviewText.ToLower().Contains("ồn") ||
+                    r.ReviewText.ToLower().Contains("view") ||
+                    r.ReviewText.ToLower().Contains("đỗ xe") ||
+                    r.ReviewText.ToLower().Contains("thoáng") ||
+                    r.ReviewText.ToLower().Contains("máy lạnh")),
+                "price" => query.Where(r =>
+                    r.ReviewText.ToLower().Contains("giá") ||
+                    r.ReviewText.ToLower().Contains("đắt") ||
+                    r.ReviewText.ToLower().Contains("rẻ") ||
+                    r.ReviewText.ToLower().Contains("mắc") ||
+                    r.ReviewText.ToLower().Contains("hợp lý") ||
+                    r.ReviewText.ToLower().Contains("hóa đơn") ||
+                    r.ReviewText.ToLower().Contains("bill")),
+                _ => query
+            };
+        }
 
         if (!string.IsNullOrWhiteSpace(search))
         {

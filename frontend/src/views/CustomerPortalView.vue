@@ -639,6 +639,31 @@
 
         <!-- Công khai -->
         <template v-if="listTab === 'public' || !auth.isAuthenticated">
+          <div class="topic-tabs public-topic-tabs" role="tablist" aria-label="Lọc đánh giá theo chủ đề">
+            <button
+              type="button"
+              role="tab"
+              class="topic-tab-btn"
+              :class="{ active: publicTopicFilter === '' }"
+              :aria-selected="publicTopicFilter === ''"
+              @click="selectPublicTopic('')"
+            >
+              Tất cả
+            </button>
+            <button
+              v-for="t in reviewTopics"
+              :key="'pub-topic-' + t.key"
+              type="button"
+              role="tab"
+              class="topic-tab-btn"
+              :class="{ active: publicTopicFilter === t.key }"
+              :aria-selected="publicTopicFilter === t.key"
+              @click="selectPublicTopic(t.key)"
+            >
+              {{ t.label }}
+            </button>
+          </div>
+
           <div class="review-toolbar">
             <label for="review-search-input" class="sr-only">Tìm trong nội dung đánh giá</label>
             <input
@@ -1102,7 +1127,14 @@ let dishSearchTimer = null
 let publicSearchTimer = null
 
 const hasMenuFilter = computed(() => Boolean(selectedCategory.value || dishSearchInput.value.trim()))
-const hasReviewFilter = computed(() => Boolean(searchPublic.value.trim() || filterRating.value || sortPublic.value !== 'newest'))
+const publicTopicFilter = ref('')
+const hasReviewFilter = computed(() => Boolean(searchPublic.value.trim() || filterRating.value || publicTopicFilter.value || sortPublic.value !== 'newest'))
+
+function selectPublicTopic(key) {
+  publicTopicFilter.value = key
+  publicPage.value = 1
+  loadPublicReviews()
+}
 
 const loginLinkTarget = computed(() => {
   if (section.value === 'submit') {
@@ -1186,6 +1218,7 @@ function onPublicSearchInput() {
 function resetReviewFilters() {
   searchPublic.value = ''
   filterRating.value = ''
+  publicTopicFilter.value = ''
   sortPublic.value = 'newest'
   publicPage.value = 1
   loadPublicReviews()
@@ -1341,6 +1374,7 @@ async function loadPublicReviews() {
     }
     if (searchPublic.value.trim()) params.search = searchPublic.value.trim()
     if (filterRating.value) params.rating = filterRating.value
+    if (publicTopicFilter.value) params.topic = publicTopicFilter.value
 
     const { data } = await api.get('/public/reviews', { params })
     publicReviews.value = data.items || []
@@ -2604,6 +2638,10 @@ onUnmounted(() => {
   font-size: 14px;
   color: #e5e0d8;
   max-width: 58ch;
+}
+
+.public-topic-tabs {
+  margin-bottom: 14px;
 }
 
 .topic-tabs {
