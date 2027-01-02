@@ -205,6 +205,14 @@
                     <h3 class="dish-name">{{ dish.name }}</h3>
                     <span class="dish-price">{{ formatPrice(dish.price) }}</span>
                   </div>
+                  <div class="dish-rating-row">
+                    <template v-if="dish.reviewCount > 0 && dish.avgRating != null">
+                      <span class="dish-rating-stars">{{ '★'.repeat(clampStars(dish.avgRating)) }}<span class="star-muted">{{ '★'.repeat(5 - clampStars(dish.avgRating)) }}</span></span>
+                      <span class="dish-rating-score">{{ dish.avgRating.toFixed(1) }}</span>
+                      <span class="dish-rating-count">({{ dish.reviewCount }} đánh giá)</span>
+                    </template>
+                    <span v-else class="dish-rating-empty">Chưa có đánh giá</span>
+                  </div>
                   <p class="dish-desc">{{ dish.description }}</p>
                   <div class="dish-actions-row">
                     <button type="button" class="dish-review-btn" @click="startReviewDish(dish)">
@@ -375,6 +383,14 @@
                 <div class="dish-title-row">
                   <h3 class="dish-name">{{ dish.name }}</h3>
                   <span class="dish-price">{{ formatPrice(dish.price) }}</span>
+                </div>
+                <div class="dish-rating-row">
+                  <template v-if="dish.reviewCount > 0 && dish.avgRating != null">
+                    <span class="dish-rating-stars">{{ '★'.repeat(clampStars(dish.avgRating)) }}<span class="star-muted">{{ '★'.repeat(5 - clampStars(dish.avgRating)) }}</span></span>
+                    <span class="dish-rating-score">{{ dish.avgRating.toFixed(1) }}</span>
+                    <span class="dish-rating-count">({{ dish.reviewCount }} đánh giá)</span>
+                  </template>
+                  <span v-else class="dish-rating-empty">Chưa có đánh giá</span>
                 </div>
                 <p class="dish-desc">{{ dish.description }}</p>
                 <div class="dish-actions-row">
@@ -2516,6 +2532,36 @@ onUnmounted(() => {
   color: var(--p-muted);
   line-height: 1.5;
   flex: 1;
+}
+
+.dish-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.dish-rating-stars {
+  color: #9a7332;
+  letter-spacing: 0.04em;
+  font-size: 13px;
+}
+
+.dish-rating-score {
+  font-weight: 700;
+  color: var(--p-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dish-rating-count {
+  color: var(--p-muted);
+  font-size: 12px;
+}
+
+.dish-rating-empty {
+  color: var(--p-muted);
+  font-size: 12px;
 }
 
 .dish-actions-row {

@@ -60,7 +60,7 @@ public class MenuController : ControllerBase
             query = query.Where(m => m.Name.ToLower().Contains(s) || (m.Description != null && m.Description.ToLower().Contains(s)));
         }
 
-        var items = await query
+        var rawItems = await query
             .OrderBy(m => m.DisplayOrder)
             .ThenBy(m => m.MenuItemID)
             .Select(m => new
@@ -77,6 +77,34 @@ public class MenuController : ControllerBase
                 m.DisplayOrder
             })
             .ToListAsync();
+
+        var ratedReviews = await _db.Reviews
+            .Where(r => r.RecordStatus == "Active" && r.Rating.HasValue)
+            .Select(r => new { r.ReviewText, Rating = r.Rating!.Value })
+            .ToListAsync();
+
+        var items = rawItems.Select(m =>
+        {
+            var matched = ratedReviews
+                .Where(r => r.ReviewText.Contains(m.Name, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            double? avgRating = matched.Count > 0 ? Math.Round(matched.Average(r => r.Rating), 1) : null;
+            return new
+            {
+                m.MenuItemID,
+                m.Code,
+                m.Name,
+                m.Category,
+                m.Price,
+                m.Description,
+                m.ImageUrl,
+                m.IsSignature,
+                m.IsAvailable,
+                m.DisplayOrder,
+                avgRating,
+                reviewCount = matched.Count
+            };
+        }).ToList();
 
         var categories = await _db.MenuItems
             .Where(m => m.IsAvailable)
