@@ -1017,11 +1017,10 @@ function clampStars(value) {
 
 function formatDate(val) {
   if (!val) return ''
-  const d = new Date(val)
+  const raw = typeof val === 'string' && !/[zZ]|[+-]\d{2}:\d{2}$/.test(val) ? `${val}Z` : val
+  const d = new Date(raw)
   if (Number.isNaN(d.getTime())) return ''
-  const datePart = d.toLocaleDateString('vi-VN')
-  const timePart = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false })
-  return `${datePart} • ${timePart}`
+  return d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
 }
 
 function formatPrice(p) {
