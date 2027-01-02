@@ -40,7 +40,7 @@ public class CustomerPortalController : ControllerBase
         if (r == null) return NotFound(new { message = "Chưa có thông tin nhà hàng." });
 
         var activeReviews = await _db.Reviews
-            .Where(rv => rv.RestaurantID == r.RestaurantID && rv.RecordStatus == "Active" && rv.DataOrigin == "Operational" && rv.Source == "WebCustomer")
+            .Where(rv => rv.RestaurantID == r.RestaurantID && rv.RecordStatus == "Active")
             .ToListAsync();
 
         var rated = activeReviews.Where(rv => rv.Rating.HasValue).Select(rv => rv.Rating!.Value).ToList();
@@ -136,9 +136,10 @@ public class CustomerPortalController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 15)
     {
+        var customerUserIds = _db.Users.Where(u => u.Role.RoleCode == "Customer").Select(u => u.UserID);
         var query = _db.Reviews
             .Include(r => r.Replies).ThenInclude(rp => rp.RepliedByUser)
-            .Where(r => r.RecordStatus == "Active" && r.DataOrigin == "Operational" && r.Source == "WebCustomer")
+            .Where(r => r.RecordStatus == "Active" && r.CreatedBy.HasValue && customerUserIds.Contains(r.CreatedBy.Value))
             .AsQueryable();
 
         if (rating.HasValue)
@@ -253,7 +254,7 @@ public class CustomerPortalController : ControllerBase
         var r = await _db.Reviews
             .Include(x => x.Restaurant)
             .Include(x => x.Replies).ThenInclude(rp => rp.RepliedByUser)
-            .FirstOrDefaultAsync(x => x.ReviewID == id && x.RecordStatus == "Active" && x.DataOrigin == "Operational" && x.Source == "WebCustomer");
+            .FirstOrDefaultAsync(x => x.ReviewID == id && x.RecordStatus == "Active");
 
         if (r == null) return NotFound(new { message = "Không tìm thấy đánh giá." });
 
@@ -485,8 +486,9 @@ public class CustomerPortalController : ControllerBase
             .ThenBy(m => m.MenuItemID)
             .ToListAsync();
 
+        var customerUserIds = _db.Users.Where(u => u.Role.RoleCode == "Customer").Select(u => u.UserID);
         var activeReviews = await _db.Reviews
-            .Where(r => r.RecordStatus == "Active" && r.DataOrigin == "Operational" && r.Source == "WebCustomer")
+            .Where(r => r.RecordStatus == "Active" && r.CreatedBy.HasValue && customerUserIds.Contains(r.CreatedBy.Value))
             .Select(r => new { r.Rating, r.ReviewText })
             .ToListAsync();
 
