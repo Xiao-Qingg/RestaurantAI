@@ -147,12 +147,20 @@
                   </button>
                 </div>
               </div>
-              <div v-if="restaurant.summary?.avgRating != null" class="hero-rating-note">
+              <button
+                v-if="restaurant.summary?.avgRating != null"
+                type="button"
+                class="hero-rating-note"
+                style="cursor:pointer;font-family:inherit;text-align:right;"
+                title="Xem đánh giá từ thực khách"
+                @click="goSection('list')"
+              >
+                <span class="rating-note-label">Điểm hài lòng thực khách</span>
                 <span class="rating-note-score">
-                  {{ restaurant.summary.avgRating }}<small>/5</small>
+                  {{ restaurant.summary.avgRating }}<small>/5 ★</small>
                 </span>
-                <span class="rating-note-count">{{ totalPublicReviews }} đánh giá</span>
-              </div>
+                <span class="rating-note-count">từ {{ totalPublicReviews }} đánh giá</span>
+              </button>
             </div>
             <div class="hero-dots" role="tablist" aria-label="Chọn ảnh banner">
               <button
