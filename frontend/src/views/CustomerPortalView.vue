@@ -151,15 +151,14 @@
                 v-if="restaurant.summary?.avgRating != null"
                 type="button"
                 class="hero-rating-note"
-                style="cursor:pointer;font-family:inherit;text-align:right;"
                 title="Xem đánh giá từ thực khách"
                 @click="goSection('list')"
               >
-                <span class="rating-note-label">Điểm hài lòng thực khách</span>
                 <span class="rating-note-score">
                   {{ restaurant.summary.avgRating }}<small>/5 ★</small>
                 </span>
-                <span class="rating-note-count">từ {{ totalPublicReviews }} đánh giá</span>
+                <span class="rating-note-label">Đánh giá chung nhà hàng</span>
+                <span class="rating-note-count">{{ totalPublicReviews }} lượt • Món ăn, phục vụ &amp; không gian</span>
               </button>
             </div>
             <div class="hero-dots" role="tablist" aria-label="Chọn ảnh banner">
@@ -2256,36 +2255,50 @@ onUnmounted(() => {
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 14px;
-  padding: 18px 22px;
+  padding: 16px 20px;
   color: #ffffff;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 210px;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.hero-rating-note:hover {
+  background: rgba(20, 17, 14, 0.84);
+  border-color: rgba(255, 255, 255, 0.36);
 }
 
 .rating-note-score {
-  font-size: 36px;
+  font-size: 34px;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 
 .rating-note-score small {
   font-size: 18px;
   font-weight: 600;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .rating-note-label {
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.92);
-  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  margin: 0;
 }
 
 .rating-note-count {
-  font-size: 12px;
+  font-size: 11.5px;
   color: #f3d7b8;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 /* Sections */
