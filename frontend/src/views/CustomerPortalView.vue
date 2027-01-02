@@ -181,7 +181,7 @@
             <div class="bestseller-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
               <div>
                 <h2 class="section-title">Món Bestseller nên thử</h2>
-                <p class="section-sub">Lựa chọn được thực khách gọi nhiều và yêu thích nhất tại Sen Việt.</p>
+                <p class="section-sub">Tự động đề xuất từ những món nhận nhiều đánh giá tích cực nhất của thực khách.</p>
               </div>
               <button type="button" class="btn-portal-outline btn-compact" @click="goSection('menu')">
                 Xem toàn bộ thực đơn ({{ allDishes.length }}) →
@@ -1240,9 +1240,27 @@ const loginLinkTarget = computed(() => {
 
 const allDishes = ref([])
 const bestsellerDishes = computed(() => {
-  const sig = allDishes.value.filter(d => d.isSignature)
-  const pool = sig.length >= 3 ? sig : allDishes.value
-  return pool.slice(0, 3)
+  const positiveRated = allDishes.value
+    .filter(d => (d.positiveCount ?? 0) > 0 || ((d.reviewCount ?? 0) > 0 && (d.avgRating ?? 0) >= 4))
+    .sort((a, b) =>
+      (b.positiveCount ?? 0) - (a.positiveCount ?? 0) ||
+      (b.avgRating ?? 0) - (a.avgRating ?? 0) ||
+      (b.reviewCount ?? 0) - (a.reviewCount ?? 0)
+    )
+
+  if (positiveRated.length >= 3) return positiveRated.slice(0, 3)
+
+  const pickedIds = new Set(positiveRated.map(d => d.menuItemID))
+  const otherRated = allDishes.value
+    .filter(d => !pickedIds.has(d.menuItemID) && (d.reviewCount ?? 0) > 0)
+    .sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || (b.reviewCount ?? 0) - (a.reviewCount ?? 0))
+
+  const merged = [...positiveRated, ...otherRated]
+  if (merged.length >= 3) return merged.slice(0, 3)
+
+  const mergedIds = new Set(merged.map(d => d.menuItemID))
+  const fallbackSig = allDishes.value.filter(d => !mergedIds.has(d.menuItemID) && d.isSignature)
+  return [...merged, ...fallbackSig].slice(0, 3)
 })
 const menuLoading = ref(false)
 

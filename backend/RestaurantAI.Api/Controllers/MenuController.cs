@@ -89,6 +89,7 @@ public class MenuController : ControllerBase
                 .Where(r => r.ReviewText.Contains(m.Name, StringComparison.OrdinalIgnoreCase))
                 .ToList();
             double? avgRating = matched.Count > 0 ? Math.Round(matched.Average(r => r.Rating), 1) : null;
+            int positiveCount = matched.Count(r => r.Rating >= 4);
             return new
             {
                 m.MenuItemID,
@@ -102,7 +103,8 @@ public class MenuController : ControllerBase
                 m.IsAvailable,
                 m.DisplayOrder,
                 avgRating,
-                reviewCount = matched.Count
+                reviewCount = matched.Count,
+                positiveCount
             };
         }).ToList();
 
