@@ -79,7 +79,7 @@ public class MenuController : ControllerBase
             .ToListAsync();
 
         var ratedReviews = await _db.Reviews
-            .Where(r => r.RecordStatus == "Active" && r.Rating.HasValue)
+            .Where(r => r.RecordStatus == "Active" && r.DataOrigin == "Operational" && r.Source == "WebCustomer" && r.Rating.HasValue)
             .Select(r => new { r.ReviewText, Rating = r.Rating!.Value })
             .ToListAsync();
 

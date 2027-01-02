@@ -40,7 +40,7 @@ public class CustomerPortalController : ControllerBase
         if (r == null) return NotFound(new { message = "Chưa có thông tin nhà hàng." });
 
         var activeReviews = await _db.Reviews
-            .Where(rv => rv.RestaurantID == r.RestaurantID && rv.RecordStatus == "Active")
+            .Where(rv => rv.RestaurantID == r.RestaurantID && rv.RecordStatus == "Active" && rv.DataOrigin == "Operational" && rv.Source == "WebCustomer")
             .ToListAsync();
 
         var rated = activeReviews.Where(rv => rv.Rating.HasValue).Select(rv => rv.Rating!.Value).ToList();
@@ -138,7 +138,7 @@ public class CustomerPortalController : ControllerBase
     {
         var query = _db.Reviews
             .Include(r => r.Replies).ThenInclude(rp => rp.RepliedByUser)
-            .Where(r => r.RecordStatus == "Active")
+            .Where(r => r.RecordStatus == "Active" && r.DataOrigin == "Operational" && r.Source == "WebCustomer")
             .AsQueryable();
 
         if (rating.HasValue)
@@ -253,7 +253,7 @@ public class CustomerPortalController : ControllerBase
         var r = await _db.Reviews
             .Include(x => x.Restaurant)
             .Include(x => x.Replies).ThenInclude(rp => rp.RepliedByUser)
-            .FirstOrDefaultAsync(x => x.ReviewID == id && x.RecordStatus == "Active");
+            .FirstOrDefaultAsync(x => x.ReviewID == id && x.RecordStatus == "Active" && x.DataOrigin == "Operational" && x.Source == "WebCustomer");
 
         if (r == null) return NotFound(new { message = "Không tìm thấy đánh giá." });
 
@@ -486,7 +486,7 @@ public class CustomerPortalController : ControllerBase
             .ToListAsync();
 
         var activeReviews = await _db.Reviews
-            .Where(r => r.RecordStatus == "Active")
+            .Where(r => r.RecordStatus == "Active" && r.DataOrigin == "Operational" && r.Source == "WebCustomer")
             .Select(r => new { r.Rating, r.ReviewText })
             .ToListAsync();
 
